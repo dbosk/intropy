@@ -17,11 +17,21 @@ and no deck build notices.  This check needs no book build.  It fails on
   chapter);
 - a foundation chapter whose label is not exported with that chapter's
   number (a renamed label);
-- an \\xcref or \\xCref to a label no deck defines (an unknown label),
-  or to another deck's label the export does not have yet.
+- an \\xcref or \\xCref, in a deck or in the shared method chapter
+  (modules/metodkapitel.tex), to a label no deck defines (an unknown
+  label), or to another deck's label the export does not have yet;
+- a section whose number the sources give differently from the export (a
+  section added, removed or moved inside a chapter): it counts the
+  \\section, \\subsection and \\subsubsection headings of each chapter
+  as the teacher's edition sets them (the documentation chunks of a
+  deck's contents.nw, without \\mode<presentation> and the false branch
+  of \\ifbool{ltnote}), and numbers each sec: label by the heading
+  before it.
 
-It cannot see a chapter that is not a deck (a part added to the book
-from elsewhere): the shift it causes shows only after a book build.
+It does not number tables, figures or the didactic environments, and it
+cannot see a chapter that is not a deck (a part added to the book from
+elsewhere): those shifts show only after a book build, which
+compare_numbers.py then holds against the decks' notes.
 
 Usage: check_xref.py [book-body.tex] [bok-xref.tex]
 """
@@ -59,9 +69,14 @@ def chapter_label(path):
 
 def xcref_targets(deck_dir):
     """Return the labels the deck's \\xcref's name, with the file."""
-    targets = []
     sources = [deck_dir / "contents.nw", deck_dir / "abstract.tex"]
     sources += sorted((deck_dir / "bilagor").glob("*.tex"))
+    return file_xcref_targets(sources)
+
+
+def file_xcref_targets(sources):
+    """Return the labels the files' \\xcref's name, with the file."""
+    targets = []
     for path in sources:
         if not path.exists():
             continue
@@ -70,6 +85,95 @@ def xcref_targets(deck_dir):
             for label in group.split(","):
                 targets.append((label.strip(), path.name))
     return targets
+
+
+def source(deck, name):
+    """Name a file that holds an \\xcref: a deck's file, or the method
+    chapter."""
+    return name if deck == name else f"{deck}/{name}"
+
+
+def group_end(text, start):
+    """Return the index after the brace group that opens at text[start]."""
+    depth, i = 0, start
+    while i < len(text):
+        if text[i] == "\\":
+            i += 2
+            continue
+        depth += (text[i] == "{") - (text[i] == "}")
+        i += 1
+        if depth == 0:
+            return i
+    raise ValueError("unbalanced braces")
+
+
+MODE = re.compile(r"\\(?:mode|only)<presentation>\s*\{|"
+                  r"\\ifbool\{ltnote\}\s*\{")
+
+
+def teacher_text(text):
+    """The text as the teacher's edition sets it: without
+    \\mode<presentation>{...} and \\only<presentation>{...}, and with the
+    true branch of \\ifbool{ltnote}{...}{...}."""
+    out, i = [], 0
+    while True:
+        m = MODE.search(text, i)
+        if not m:
+            out.append(text[i:])
+            return "".join(out)
+        out.append(text[i:m.start()])
+        j = group_end(text, m.end() - 1)
+        if m.group(0).startswith("\\ifbool"):
+            out.append(teacher_text(text[m.end():j - 1]))
+            k = j
+            while k < len(text) and text[k].isspace():
+                k += 1
+            if k < len(text) and text[k] == "{":
+                j = group_end(text, k)
+        i = j
+
+
+def documentation(nw):
+    """The documentation chunks of a noweb file, without the code it
+    quotes ([[...]], \\mintinline) or holds (pycode, minted)."""
+    out, code = [], False
+    for line in nw.split("\n"):
+        if re.match(r"^<<.*>>=\s*$", line):
+            code = True
+            continue
+        if code and re.match(r"^@(\s|$)", line):
+            code, line = False, line[1:]
+        if not code:
+            out.append(line)
+    text = "\n".join(out)
+    text = re.sub(r"\\begin\{(pycode|minted|pyfig|verbatim)\}.*?"
+                  r"\\end\{\1\}", "", text, flags=re.S)
+    text = re.sub(r"\[\[.*?\]\]", "", text)
+    return re.sub(r"\\mintinline\{[^}]*\}(\{[^{}]*\}|\|[^|]*\||!.*?!)", "",
+                  text)
+
+
+HEADING = re.compile(r"\\(section|subsection|subsubsection)(\*?)\s*"
+                     r"(?:\[[^\]]*\])?\s*\{|\\label\{(sec:[^}]*)\}")
+
+
+def section_numbers(text, chapter):
+    """Return {sec: label: number} as the headings of one chapter's text
+    number them, the chapter being number chapter."""
+    text = teacher_text(check_labels.strip_comments(text))
+    count, level, found = [0, 0, 0], 0, {}
+    for m in HEADING.finditer(text):
+        if m.group(1):
+            if m.group(2):
+                continue
+            level = ("section", "subsection",
+                     "subsubsection").index(m.group(1)) + 1
+            count[level - 1] += 1
+            count[level:] = [0] * (3 - level)
+        else:
+            parts = [chapter] + [str(n) for n in count[:level]]
+            found[m.group(3)] = ".".join(parts)
+    return found
 
 
 def main():
@@ -151,6 +255,41 @@ def main():
                          f"{numbers.get(label)}, its chapter as {number} "
                          "(a renamed label?)")
 
+    # The sections inside each chapter: numbered from the sources as the
+    # export numbers them.
+    grund_numbers = {(deck, name): str(number)
+                     for deck, name, number in exported_grund}
+    chapters = []
+    for deck in decks:
+        if f"book:{deck}" in numbers:
+            chapters.append((modules / deck / "contents.nw",
+                             numbers[f"book:{deck}"], True))
+        for name, _ in foundation_chapters(modules / deck):
+            if (deck, name) in grund_numbers:
+                chapters.append((modules / deck / "bilagor" / f"{name}.tex",
+                                 grund_numbers[deck, name], False))
+    if method is not None:
+        chapters.append((modules / "metodkapitel.tex", method, False))
+    sections = 0
+    for path, chapter, noweb in chapters:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        try:
+            found = section_numbers(documentation(text) if noweb else text,
+                                    chapter)
+        except ValueError:
+            stale.append(f"{path.relative_to(modules)}: cannot number its "
+                         "sections (unbalanced braces)")
+            continue
+        sections += len(found)
+        for label, number in found.items():
+            if label in numbers and numbers[label] != number:
+                stale.append(f"{path.relative_to(modules)}: {label} is "
+                             f"section {number} in the sources, "
+                             f"{numbers[label]} in the export (a moved "
+                             "section?)")
+
     # Every \xcref names a label some deck defines, and one in another deck
     # is in the export.
     owners = {}
@@ -163,14 +302,17 @@ def main():
                 method_file.read_text(encoding="utf-8"))):
             owners.setdefault(label, set()).add("metodkapitel.tex")
     unknown = 0
-    for deck in decks:
-        for label, where in xcref_targets(modules / deck):
+    referrers = [(deck, xcref_targets(modules / deck)) for deck in decks]
+    referrers.append(("metodkapitel.tex",
+                      file_xcref_targets([method_file])))
+    for deck, targets in referrers:
+        for label, where in targets:
             if label not in owners:
-                stale.append(f"{deck}/{where}: \\xcref to {label}, "
+                stale.append(f"{source(deck, where)}: \\xcref to {label}, "
                              "which no deck defines (an unknown label)")
                 unknown += 1
             elif deck not in owners[label] and label not in numbers:
-                stale.append(f"{deck}/{where}: \\xcref to {label} "
+                stale.append(f"{source(deck, where)}: \\xcref to {label} "
                              "(defined in "
                              f"{', '.join(sorted(owners[label]))}), "
                              "not in the export")
@@ -178,7 +320,8 @@ def main():
     for line in stale:
         print(line)
     print(f"{len(decks)} decks, {len(expected)} foundation chapters, "
-          f"{len(stale)} problems ({unknown} unknown labels) in {export}")
+          f"{sections} section labels, {len(stale)} problems "
+          f"({unknown} unknown labels) in {export}")
     return 1 if stale else 0
 
 

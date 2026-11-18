@@ -21,7 +21,7 @@ Compare with the edition the deck's notes match: the teacher's edition
 Usage: compare_numbers.py <book aux> <book pdf> <deck dir> ...
        (deck dirs as modules/<module>/<deck>, each built: notes.pdf and
         ltxobj/notes.aux)
-Exit status 1 if any deck differs.
+Exit status 1 if any deck differs, or defines a label the book lacks.
 """
 import collections
 import pathlib
@@ -193,7 +193,9 @@ def main():
                   + (" ..." if len(missing) > 12 else ""))
         for line in text_diff:
             print(line)
-        failed += bool(wrong or text_diff)
+        # A label the book lacks is a label renamed or added since the
+        # book build: its number is not checked, so it fails too.
+        failed += bool(wrong or text_diff or missing)
     return 1 if failed else 0
 
 

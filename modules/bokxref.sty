@@ -12,11 +12,14 @@
 % its last build (book/bok-xref.tex, committed, made by
 % book/export_xref.py): its text chapter, the method chapter and its own
 % foundation chapters get the book's numbers, and \xcref{app:kiss} prints
-% "kapitel 41" for a label the deck does not define itself.  Page numbers
+% "kapitel <n>", the book's number of that chapter, for a label the deck
+% does not define itself.  Page numbers
 % are the deck's own.  Without the export, or for a deck the book does not
 % bind yet, the notes look as they did before the book: chapter 1, the
 % foundation chapters as appendices A, B, ..., and a pointer to another
-% deck prints ??.
+% deck prints ??.  The fallback is for a checkout without the export:
+% its wording is mixed (the prose says "kapitlet", a pointer to the
+% deck's own foundation chapter "bilaga B"), and that is accepted.
 %
 % A deck's notes.tex:
 %
@@ -75,9 +78,13 @@
 % The exported labels, relative to a deck directory
 % modules/<module>/<deck>.
 \providecommand\bokxreffile{../../../book/bok-xref.tex}
+% Without the export, the log says "No file ...", as \input does for a
+% missing file: latexmk records the file as missing, and reruns pdflatex
+% once it appears, which \InputIfFileExists alone would not make it do.
 \AtBeginDocument{%
   \InputIfFileExists{\bokxreffile}{}
-    {\PackageWarningNoLine{bokxref}{%
+    {\typeout{No file \bokxreffile.}%
+     \PackageWarningNoLine{bokxref}{%
       No \bokxreffile: the notes keep their own\MessageBreak
       numbering, and references to other decks print ??.\MessageBreak
       Build the book (make -C book) to export its labels}}}

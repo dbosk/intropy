@@ -146,7 +146,9 @@ volumes: ${VOLUMES}
 # of its own: tex.mk's pattern rules would build it with pdflatex in this
 # directory, clobbering the PDF and leaving PythonTeX files behind.
 bok-xref.tex: bok-larare.pdf export_xref.py
-	python3 export_xref.py ltxobj/bok-larare.aux > $@
+	python3 export_xref.py ltxobj/bok-larare.aux book-body.tex > $@.tmp \
+	  || { ${RM} $@.tmp; exit 1; }
+	mv $@.tmp $@
 
 # The export still fits the sources: no deck moved, no foundation chapter
 # added or removed since the last book build, and every \xcref names a

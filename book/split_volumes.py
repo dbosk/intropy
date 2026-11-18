@@ -6,8 +6,12 @@ The book is one document; \\bokvolym{2}{...} (preamble.tex) starts volume
 physical page it starts on in the .aux: \\bokvolymsida{2}{<page>}.  This
 script cuts the PDF there with pdftk, keeps each volume's bookmarks
 (moved to the volume's own pages) and its page labels, so that a viewer
-shows the book's page numbers, which continue into volume 2.  Links from
-one volume to the other do not survive the cut; the full PDF keeps them.
+shows the book's page numbers, which continue into volume 2.  A link
+from one volume into the other stays in the PDF as an annotation without
+a destination (a viewer says "Bad annotation destination" and the link
+does nothing): pdftk cannot remove annotations, and no PDF library for
+it (pikepdf, pypdf) is installed here.  The full PDF keeps every link.
+Volume 1 keeps the book's table of contents, which lists volume 2 too.
 
 Usage: split_volumes.py <edition.pdf> <edition.aux> <volume1.pdf> <volume2.pdf>
 """

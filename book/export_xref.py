@@ -15,10 +15,20 @@ numbers:
 The teacher's edition, because its chapters are the student edition's
 plus the teacher-only foundation chapters, which come last.
 
-Usage: export_xref.py ltxobj/bok-larare.aux > bok-xref.tex
+It refuses an .aux whose foundation chapters are not every
+\\grundkapitel of the decks' sokprotokoll.tex, teacher-only ones included:
+the student edition's .aux, or one of a build that stopped early.
+
+Usage: export_xref.py ltxobj/bok-larare.aux [book-body.tex] > bok-xref.tex
+(the Makefile writes to a temporary file and moves it into place, so a
+failed export leaves the committed bok-xref.tex as it was)
 """
+import pathlib
 import re
 import sys
+
+import check_labels
+import check_xref
 
 # The kinds of label \xcref may name in another deck: the deck's chapter
 # (book:<deck>), the foundation chapters (app:), sections, tables and
@@ -77,9 +87,21 @@ def read(aux):
 
 def main():
     plain, cref, grund = read(sys.argv[1])
-    if not grund:
-        sys.exit(f"{sys.argv[1]}: no \\bokxrefgrund records: "
-                 "not a complete book build")
+    body = pathlib.Path(sys.argv[2] if len(sys.argv) > 2
+                        else "book-body.tex")
+    decks = check_labels.DECK.findall(
+        check_labels.strip_comments(body.read_text(encoding="utf-8")))
+    modules = check_labels.modules_dir(body)
+    wanted = {(deck, name) for deck in decks
+              for name, _ in check_xref.foundation_chapters(modules / deck)}
+    have = {(deck, name) for deck, name, _ in grund}
+    if wanted - have:
+        missing = sorted("/".join(c) for c in wanted - have)
+        missing = ", ".join(missing[:4]) + (", ..." if len(missing) > 4
+                                            else "")
+        sys.exit(f"{sys.argv[1]}: no number for {len(wanted - have)} "
+                 f"foundation chapters ({missing}): not the teacher's "
+                 "edition of a complete build")
     out = sys.stdout
     out.write("% The course book's numbers for the decks' standalone notes"
               " (modules/bokxref.sty).\n"
