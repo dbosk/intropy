@@ -44,16 +44,21 @@
 % set by memoir's \afterchaptertitle, so it belongs to the heading: the
 % chapter's precis follows it (without memoir's pull-up, which would put
 % the precis on top of the line), then the text.  #1 the text chapter's
-% label, #2 its title.  Local: the caller keeps it to one chapter.
+% label, #2 its title.  Local, and the caller keeps it to one chapter;
+% the patched \afterchaptertitle restores the original after one heading,
+% and a second \bokxref@claimline before a heading only replaces the line.
 \newcommand\bokxref@claimline[2]{%
-  \let\bokxref@afterchaptertitle\afterchaptertitle
-  \renewcommand\afterchaptertitle{%
-    \bokxref@afterchaptertitle
-    \noindent{\normalfont\normalsize Påståendet görs i \xcref{#1},
-      \emph{#2}.}\par\nobreak
-    \medskip
-    \let\afterchaptertitle\bokxref@afterchaptertitle}%
+  \ifx\afterchaptertitle\bokxref@patchedafterchaptertitle\else
+    \let\bokxref@afterchaptertitle\afterchaptertitle
+  \fi
+  \def\bokxref@line{Påståendet görs i \xcref{#1}, \emph{#2}.}%
+  \let\afterchaptertitle\bokxref@patchedafterchaptertitle
   \prechapterprecisshift=0pt\relax}
+\newcommand\bokxref@patchedafterchaptertitle{%
+  \bokxref@afterchaptertitle
+  \noindent{\normalfont\normalsize\bokxref@line}\par\nobreak
+  \medskip
+  \let\afterchaptertitle\bokxref@afterchaptertitle}
 
 \ifbokxref@book
   \NewDocumentCommand\xcref{m}{\cref{#1}}
