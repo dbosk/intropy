@@ -331,6 +331,51 @@ def book_leave_deck():
   \book@grundchapters
   \book@lastgrund}
 \makeatother
+% Two volumes (author, 2026-11-18).  The book is one document, typeset as
+% one, and cut into two PDFs afterwards (split_volumes.py, make volumes)
+% at the page where \bokvolym{2}{<title>} starts: a title page naming the
+% volume, then the volume's own table of contents, parts and chapters as
+% in the book's.  Chapter and page numbers continue; the full PDF stays.
+% The physical page goes to the .aux (\bokvolymsida{2}{<page>}), for
+% the cut.  The table of contents of the book lists the whole book; the
+% volume's lists only what follows \bokvolym, through etoc's tags, which
+% book-body.tex starts with volym1 after the book's table of contents.
+\makeatletter
+\newcommand{\bokvolymsida}[2]{}
+\newcommand{\bokvolym}[2]{%
+  \clearpage
+  \immediate\write\@auxout{\string\bokvolymsida{#1}%
+    {\the\numexpr\ReadonlyShipoutCounter+1\relax}}%
+  \pdfbookmark[-1]{Volym #1: #2}{volym#1}%
+  % A page of the book, without its number: not memoir's titlingpage,
+  % which starts the page numbers again at 1.  As the book's title page.
+  \thispagestyle{empty}%
+  \begingroup
+    \centering
+    \vspace*{0.1\textheight}
+    {\LARGE En introduktion till programmering i Python\par}
+    \vskip 2em
+    {\Large Volym #1: #2\par}
+    \vskip 2em
+    {\large Daniel Bosk\par}
+    \vskip 1em
+    {\large KTH EECS\par}
+    \ifbool{ltnote}{\vskip 1ex{\large Lärarutgåva, med didaktiska
+      kommentarer\par}}{}%
+  \endgroup
+  \clearpage
+  \etocdepthtag.toc{volym#1}%
+  \begingroup
+  \etocsettagdepth{volym1}{none}%
+  \etocsettagdepth{volym#1}{chapter}%
+  \renewcommand{\contentsname}{Innehåll i volym #1}%
+  \tableofcontents*
+  \endgroup
+  \etocsettagdepth{volym1}{all}%
+  \etocsettagdepth{volym#1}{all}%
+  \clearpage}
+\makeatother
+
 % The learning objectives restart in every chapter, as standalone, so their
 % hyperlink targets must name the chapter.
 \AtBeginDocument{\def\theHlo{\theHchapter.\arabic{lo}}}

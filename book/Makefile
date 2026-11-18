@@ -128,6 +128,16 @@ bok.pdf: bok.tex
 bok-larare.pdf: bok-larare.tex
 
 
+# The two volumes of each edition (author, 2026-11-18), cut from the
+# typeset edition at the page \bokvolym{2} starts (split_volumes.py,
+# which reads it from the edition's .aux); the full PDF stays.
+VOLUMES=	bok-volym1.pdf bok-volym2.pdf
+VOLUMES+=	bok-larare-volym1.pdf bok-larare-volym2.pdf
+.PHONY: volumes
+volumes: ${VOLUMES}
+%-volym1.pdf %-volym2.pdf: %.pdf split_volumes.py
+	python3 split_volumes.py $< ltxobj/$*.aux $*-volym1.pdf $*-volym2.pdf
+
 # The labels the decks' standalone notes read (modules/bokxref.sty), so
 # that a deck's notes carry the book's chapter numbers without a book
 # build: exported from the teacher's edition, whose chapters are the
@@ -147,7 +157,7 @@ check-xref: ${DECK_TEX}
 
 .PHONY: clean
 clean:
-	${RM} bok.pdf bok-larare.pdf ltnotes.bib
+	${RM} bok.pdf bok-larare.pdf ltnotes.bib ${VOLUMES}
 
 .PHONY: distclean
 distclean: clean
