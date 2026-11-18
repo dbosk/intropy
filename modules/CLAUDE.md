@@ -23,9 +23,22 @@ Three decks still lack a backed-claim chapter: `containers/slides-lists`,
 `slides-tuples` and `slides-dicts` — run the claim audit there in their
 next rounds.
 
-Canonical deck titles, used when one deck points at another in prose
-(`\cref` cannot cross documents; write "föreläsningen \emph{Funktioner},
-bilaga B" and say what that appendix answers; the four week-44 decks
+The course book (`book/`) binds the decks (skill `didactic-decks`,
+`references/book-binding.md`). Its last part, *Den vetenskapliga
+grunden*, holds the shared method chapter (`modules/metodkapitel.tex`)
+and one foundation chapter per backed claim (a deck's
+`bilagor/<name>.tex`, listed in its `sokprotokoll.tex`); each deck's
+claims table and *Fortsatt arbete* close its own text chapter, in a
+section "Svaren, med förbehåll" (author, 2026-11-18). Volume 2 starts at
+that part (`\bokvolym` in `book-body.tex`). A deck's notes print the
+book's numbers from `book/bok-xref.tex`: after a book build that moves a
+number, commit the new export (`make -C book bok-xref.tex`) and run
+`make -C book check-xref`.
+
+Canonical deck titles, used when one deck names another in prose (a
+pointer to another deck's chapter or section is `\xcref{<label>}`, which
+prints "kapitel 41" or "avsnitt 14.3", without the deck's name, and says
+what the chapter answers: author, 2026-11-18; the four week-44 decks
 that are no longer lectured --- *Behållare: Mängder, stackar och köer*,
 *Behållare: Ett gissningsspel*, *Operatoröverlagring*, *Praktiska
 tillämpningar av klasser* --- are "anteckningarna \emph{X}" instead,
@@ -64,7 +77,7 @@ chapter, after week 46, in a part of its own, author, 2026-10-22),
 tillämpningar av klasser*, its Övning.
 Week 45: *Arbeta med filer*, its Övning. Week 46: *Grafiska
 användargränssnitt*, its Övning. A tutorial deck is named in a pointer by
-its title: "i \emph{Övning: Funktioner och variabler}, bilaga~B".
+its title: "i \emph{Övning: Funktioner och variabler}".
 
 The reMarkable review family of a deck is `<Titel> — notes (review) vN`
 (the Hello World family keeps its old spelling); a tutorial deck's family
@@ -96,10 +109,10 @@ objectives carry the week page's Lo-codes in a comment
 - The author's own misconceptions manuscript is cited as
   `SooriBosk2026` (`@unpublished`, provenance block in the decks that use
   it), never by nickname.
-- Every backed-claim appendix chapter (B onwards; not the method chapter
-  A) opens with the verbatim
-  `\chapterprecis{Författaren har ännu inte granskat resultaten i den här
-  bilagan i sin helhet.}`.
+- Every foundation chapter (not the shared method chapter) opens with
+  the verbatim
+  `\chapterprecis{Författaren har ännu inte granskat resultaten i det här
+  kapitlet i sin helhet.}`.
 - "Laboration (0): Hello, world och remix! (kamratgranskning)" is the name
   of a Canvas item; it keeps its spelling.
 - Practise what has been taught (author, 2026-09-18: "once we've said
@@ -161,111 +174,112 @@ objectives carry the week page's Lo-codes in a comment
 
 A claim already backed in another deck is not redone: cite the same
 source with the provenance block copied (plus `% FOUND-VIA (here): backed
-in <deck>, bilaga <X>`) and point to it in a footnote anchored at the
-claim, saying what the appendix answers, with the claim stated in the
-prose at the strength the appendix supports (author, 2026-09-20: pointer
+in <deck>, <label>`) and point to it with `\xcref` in a footnote
+anchored at the claim, saying what the chapter answers, with the claim
+stated in the prose at the strength the chapter supports (author,
+2026-09-20: pointer
 sentences go in footnotes; the decks written before that date still
 carry them in the body and are converted when next revised).
 
 Backed so far (question → answer):
-- *Algoritmiskt tänkande* B: algorithm components → sequence, selection,
+- *Algoritmiskt tänkande* `app:sokprotokoll`: algorithm components → sequence, selection,
   repetition, data hold across three traditions, two reservations on
-  use; C: stepwise refinement → Wirth's, established for getting
-  started, a simplification as a full design method; D: literate
-  programming → Knuth's, noweb is Ramsey's form, never dominant; E: DRY →
+  use; `app:stegvis-forfining`: stepwise refinement → Wirth's, established for getting
+  started, a simplification as a full design method; `app:literate-programming`: literate
+  programming → Knuth's, noweb is Ramsey's form, never dominant; `app:dry`: DRY →
   Hunt and Thomas, the risk is real when copies change inconsistently,
   but no absolute rule (both origin and benefit are covered).
-- *Funktioner* B: SRP → Martin 2003 (not 2000), established, "one
-  responsibility" is a judgement; C: KISS → NOT Kelly Johnson's (in
+- *Funktioner* `app:srp`: SRP → Martin 2003 (not 2000), established, "one
+  responsibility" is a judgement; `app:kiss`: KISS → NOT Kelly Johnson's (in
   print 1958, attribution rests on a memoir), simplicity as a design
   value is established.
-- *Inmatning och felhantering* B: input and type misconceptions →
-  backed, frequencies in this population unknown; C: exception
-  misconceptions → backed (Java, late-stage students); D: catch-all → a
+- *Inmatning och felhantering* `app:missuppfattningar`: input and type misconceptions →
+  backed, frequencies in this population unknown; `app:nyborjare`: exception
+  misconceptions → backed (Java, late-stage students); `app:catchall`: catch-all → a
   known bad habit, but the actual bugs are rarer than the habit, so the
   advice is "fånga det du vet hur du ska svara på", not "aldrig".
-  E: when pupils meet integer division and decimals → both Lgr11 (the
+  `app:lgr22`: when pupils meet integer division and decimals → both Lgr11 (the
   cohort's curriculum, `Skolverket2019Lgr11`) and Lgr22
   (`Skolverket2022Lgr22`) place the four operations with natural numbers
   in årskurs 1–3 and decimal form in 4–6; "rest" does not occur, the
   curriculum names content not outcomes, schooling abroad is the caveat.
   *Variabler och utskrifter* makes the same `/` vs `//` contrast and
   should point here.
-- *Övning: Funktioner och variabler* B: productive failure → moderate
+- *Övning: Funktioner och variabler* `app:produktivt`: productive failure → moderate
   effect, from comparing the attempt with the answer, not from delay
   itself (moved here from *Upprepningar* C on 2026-09-22, the first deck
   that makes the claim).
-- *Upprepningar* B: loop misconceptions → five of six backed in primary
+- *Upprepningar* `app:missuppfattningar-upprepningar`: loop misconceptions → five of six backed in primary
   sources.
-- *Hello, World!* B: origin → Kernighan (B tutorial), tradition
-  questioned since 1996; C: interpreter reads statement by statement →
-  yes, but bytecode first; D: error messages → a real obstacle, first
-  errors are mostly typos, rewritten messages not shown to help; E:
+- *Hello, World!* `app:hello-world`: origin → Kernighan (B tutorial), tradition
+  questioned since 1996; `app:python-tolkat`: interpreter reads statement by statement →
+  yes, but bytecode first; `app:felmeddelanden`: error messages → a real obstacle, first
+  errors are mostly typos, rewritten messages not shown to help; `app:sprakhistoria`:
   chronology → holds, only two of seven years are clean release dates.
-- *Villkor* B: misconceptions → backed, frequencies in this population
+- *Villkor* `app:missuppfattningar-villkor`: misconceptions → backed, frequencies in this population
   unknown.
-- *Arbeta med filer* B: misconception backed (one source no longer open);
-  C: memory hierarchy orders of magnitude → textbook values; D: Python's
-  file functions → as stated, default encoding platform-dependent; E:
-  CSV is not a standard (informational RFC), JSON is; F: JPEG's leading
+- *Arbeta med filer* `app:missuppfattningar-filer`: misconception backed (one source no longer open);
+  `app:minne`: memory hierarchy orders of magnitude → textbook values; `app:dokumentation`: Python's
+  file functions → as stated, default encoding platform-dependent; `app:format`:
+  CSV is not a standard (informational RFC), JSON is; `app:jpeg`: JPEG's leading
   bytes → FF D8 FF always (T.81), the fourth depends on the file format
   (JFIF E0, Exif E1), and the bytes do not prove a file is an image;
-  G: write-and-read-back → a simple and common test (property-based
+  `app:rundgang`: write-and-read-back → a simple and common test (property-based
   testing practice studies), NOT backed as "the simplest", and it only
-  shows writer and reader agree; H: established format + ready module
+  shows writer and reader agree; `app:standardformat`: established format + ready module
   instead of own parsing → partly: ad hoc parsing is a known bug source
   and reused code mostly has fewer defects (sparse, industrial), but CSV
   files often deviate from RFC 4180, JSON parsers disagree, and the
   modules do not stop formula injection; no study of novices (added
   2026-10-23).
-- *Övning: Filhantering* B: rövarspråket → NOT verified against the
+- *Övning: Filhantering* `app:rovarspraket`: rövarspråket → NOT verified against the
   books (nytid #549); tertiary sources point to the 1951 sequel and an
   older origin, so the deck says only that the children in the Blomkvist
-  books speak it; C: EAFP → the Python glossary calls it common, nobody
+  books speak it; `app:eafp`: EAFP → the Python glossary calls it common, nobody
   has measured it.
-- *Moduler och paket* B: modules/import as a novice difficulty → NOT
+- *Moduler och paket* `app:moduler`: modules/import as a novice difficulty → NOT
   backed (no direct study).
-- *Klasser och objekt* B: class/object misconceptions → three backed
-  (Java, Smalltalk); C: novices' conceptions of class and object
+- *Klasser och objekt* `app:missuppfattningar-klasser`: class/object misconceptions → three backed
+  (Java, Smalltalk); `app:fenomenografi-klasser`: novices' conceptions of class and object
   (phenomenography, variation theory) → three levels (program text,
   active at run time, model of reality) with their critical aspects;
   small Java studies, the levels need not be reached in order, and the
   reality level can mislead (added 2026-10-03; C and D became D and E);
-  D: encapsulation → established, from Parnas, loosely defined and
-  contested in its classic form; E: composition over inheritance →
+  `app:inkapsling`: encapsulation → established, from Parnas, loosely defined and
+  contested in its classic form; `app:komposition`: composition over inheritance →
   Design Patterns, established, maintenance experiments on inheritance
   point both ways (moved here from *Praktiska tillämpningar av klasser*
   B on 2026-09-22; *Klasser och objekt* is the first deck that
   recommends composition).
-- *Variabler och utskrifter* B: PEP 8 helps the reader → partly and
+- *Variabler och utskrifter* `app:pep8`: PEP 8 helps the reader → partly and
   weaker than assumed: names, short lines, indentation supported; the
   guide as a whole and several rules (four spaces) not.
-- *Repetition: kursens grunder* B: retrieval practice → backed in
+- *Repetition: kursens grunder* `app:recap-retrieval`: retrieval practice → backed in
   classrooms (g ≈ 0.5, more with feedback), mostly for what was asked,
-  untested in programming; C: spacing → moderate (d = 0.54), varies
-  between courses; D: prequestions (preview) → only for the concept
-  asked, ≈ 5 points in 30 real classes, fades in 1–2 weeks; E: response
+  untested in programming; `app:recap-spacing`: spacing → moderate (d = 0.54), varies
+  between courses; `app:recap-pretest`: prequestions (preview) → only for the concept
+  asked, ≈ 5 points in 30 real classes, fades in 1–2 weeks; `app:recap-polls`: response
   systems → small, contested; the gain is retrieval plus the explanation
-  after the vote; F: flipped vs lecture → ≈ 0.2 SD after bias
+  after the vote; `app:recap-flippat`: flipped vs lecture → ≈ 0.2 SD after bias
   correction, shrinks when the lecture is active (from the Delutvärdering
   prgi26 report).  Not audited: är-en/har-en, queue as deque, "ett
   särfall kan inte glömmas bort".
-- *Operatoröverlagring* B: properties ↔ uniform access → Meyer's
+- *Operatoröverlagring* `app:egenskaper`: properties ↔ uniform access → Meyer's
   principle, the benefit is changeability, readability unmeasured;
-  C: overloading readability → unmeasured, designer consensus "for
-  number-like types, when the meaning is obvious"; D: canonical form →
+  `app:overlagring`: overloading readability → unmeasured, designer consensus "for
+  number-like types, when the meaning is obvious"; `app:kanonisk`: canonical form →
   equality and hashing easier, debugging unbacked (only the deck's own
   run); the sign in the numerator is the convention of libraries and
   language standards (no mathematical source read).
-- *Praktiska tillämpningar av klasser* B: classes give better structure
+- *Praktiska tillämpningar av klasser* `app:underhall`: classes give better structure
   and maintainability → partly: early experiments and field studies yes,
   the most cited comparison no general advantage, novices both ways,
-  "especially as the program grows" untested; C: the rule of thumb
+  "especially as the program grows" untested; `app:tumregel`: the rule of thumb
   dictionary → class → Fowler's data clumps, a practitioner heuristic,
-  not tested; D: reuse → yes with reservations, mostly when a class is
-  used as is, it does not come by itself; E: abstraction → established,
+  not tested; `app:ateranvandning`: reuse → yes with reservations, mostly when a class is
+  used as is, it does not come by itself; `app:abstraktion`: abstraction → established,
   the benefit supported but thinly.
-- *Behållare: Mängder, stackar och köer* B: choose the container by the
+- *Behållare: Mängder, stackar och köer* `app:valja-behallare`: choose the container by the
   operations the program needs, not by what the data is about → yes:
   the textbook procedure (Shaffer) with roots in ADTs, and the choice
   measurably matters (Java energy and performance studies, mostly read
@@ -276,17 +290,17 @@ Backed so far (question → answer):
   Uppslagslistor* (`sec:valja-uppslag`), which makes the claim first,
   when that deck is audited (nytid #511, prgi27).
 - *Behållare: Ett gissningsspel*: audited 2026-10-12, no chapter of its
-  own: its advice is reused (container choice → Mängder B; named
-  constants in one place → DRY, *Algoritmiskt tänkande* E, as in
-  *Upprepningar*; SRP → *Funktioner* B), the rest is Python's docs or
+  own: its advice is reused (container choice → `app:valja-behallare`;
+  named constants in one place → DRY, `app:dry`, as in *Upprepningar*;
+  SRP → `app:srp`), the rest is Python's docs or
   shown by running the program.
-- *Grafiska användargränssnitt* B: event-driven programs and callbacks →
+- *Grafiska användargränssnitt* `app:grafik-handelser`: event-driven programs and callbacks →
   partly: novices' uncertainty about who calls a handler and when, and
   taking attaching a handler for running it, are documented (JavaScript,
   adult novices); "event-driven programming is hard" per se is not (the
   mapping review finds no consensus and blames the tools; events-first
   CS1 reports success); the `mainloop` and `command=f()` forms are
-  unstudied. C: keeping UI and logic apart → established (MVC,
+  unstudied. `app:grafik-separation`: keeping UI and logic apart → established (MVC,
   Reenskaug 1979, Krasner and Pope 1988; separation of concerns is
   Dijkstra's broader idea), but that it makes a program easier to test
   and debug is backed only indirectly (GUI testing is costly and
@@ -294,7 +308,7 @@ Backed so far (question → answer):
   questions on the `mainloop`/callback misconceptions and on debugging
   without the GUI can point here.
 - No backed-claim chapters yet: *Behållare: Listor*, *Behållare: Tupler*
-  and *Behållare: Uppslagslistor* (method chapter only) — run the claim
+  and *Behållare: Uppslagslistor* (closing section only) — run the claim
   audit there.
 
 ## Build environment
