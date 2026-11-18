@@ -121,18 +121,24 @@ def main():
         if sorted(n for *_, n in exported_grund) != want_numbers:
             stale.append("the exported foundation chapters do not follow "
                          f"the method chapter ({method}) without gaps")
-        for i, (want, have) in enumerate(zip(expected, got)):
+        for deck, name in expected:
+            if (deck, name) not in got:
+                stale.append(f"{deck}: bilagor/{name}.tex not in the "
+                             "export (a new foundation chapter?)")
+        for deck, name in got:
+            if (deck, name) not in expected:
+                stale.append(f"{deck}: bilagor/{name}.tex exported, but "
+                             "not in its sokprotokoll.tex (a removed "
+                             "chapter?)")
+        # The same chapters in another order: a moved deck or chapter.
+        common = [c for c in expected if c in got]
+        for i, (want, have) in enumerate(
+                zip(common, [c for c in got if c in expected])):
             if want != have:
-                stale.append(f"foundation chapter {int(method) + 1 + i}: "
-                             f"the sources give {'/'.join(want)}, the "
-                             f"export {'/'.join(have)}")
+                stale.append(f"the {i + 1}th foundation chapter: the "
+                             f"sources give {'/'.join(want)}, the export "
+                             f"{'/'.join(have)} (a moved chapter?)")
                 break
-        for deck, name in expected[len(got):]:
-            stale.append(f"{deck}: bilagor/{name}.tex not in the export "
-                         "(a new foundation chapter?)")
-        for deck, name in got[len(expected):]:
-            stale.append(f"{deck}: bilagor/{name}.tex exported, but not "
-                         "in its sokprotokoll.tex (a removed chapter?)")
     for deck, name, number in exported_grund:
         path = modules / deck / "bilagor" / f"{name}.tex"
         if not path.exists():
