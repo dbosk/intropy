@@ -39,9 +39,13 @@ SKIP = re.compile(r"(^bok-|@cref$|^thmt@@|^NW|^LT|^tab:sok-|^tab:hits|"
 WORDS = (r"kapit(?:el|len|lets?)|avsnitt(?:et|en)?|tabell(?:en|erna)?|"
          r"figur(?:en|erna)?|övningsuppgift(?:en|erna)?|exempel|"
          r"definition(?:en)?|sats(?:en)?")
+# A list of references is "4.1, 4.2 och 4.3" (a space after the comma: a
+# footnote mark after a comma has none); a number followed by a letter is
+# a noweb chunk's page tag ("tabellen 31c"), not a reference.
+NUMBER = r"\d+(?:\.\d+)*(?![\d.]*[a-zåäö])"
 REFERENCE = re.compile(
-    rf"\b(?:{WORDS})\s+((?:\d+(?:\.\d+)*)(?:(?:,\s*|\s+och\s+|\s*[–-]\s*)"
-    r"\d+(?:\.\d+)*)*)", re.I)
+    rf"\b(?:{WORDS})\s+({NUMBER}(?:(?:,\s+|\s+och\s+|\s*[–-]\s*)"
+    rf"{NUMBER})*)", re.I)
 
 
 def labels(aux):
@@ -79,13 +83,24 @@ def pdf_pages(pdf, first, last):
                           "-l", str(last), str(pdf), "-"],
                          capture_output=True, text=True, check=True).stdout
     # A page's running head ("Kapitel 4. Funktioner 5") is not a
-    # reference; a chapter's first page has none.
-    head = re.compile(r"^(?:Kapitel|Bilaga) \S+\. .* \d+\n")
+    # reference; a chapter's first page has none.  A long title may wrap
+    # onto a second line, and the page number may follow without a space.
+    head = re.compile(r"^(?:Kapitel|Bilaga) \S+\. [^\n]*?(?:\n[^\n]*?)? ?"
+                      r"\d+\n")
     out = "\f".join(head.sub("", page) for page in out.split("\f"))
     out = re.sub(r"(\w)-\n(\w)", r"\1\2", out)
     # pdftotext sometimes runs a margin note into the body text
     # ("arguExempel 4.29"): split such words.
-    return re.sub(r"([a-zåäö])([A-ZÅÄÖ])", r"\1 \2", out)
+    # A footnote mark sticks to the next word ("5Kapitel 54").
+    out = re.sub(r"([a-zåäö\d])([A-ZÅÄÖ])", r"\1 \2", out)
+    return out
+
+
+# How many parts each kind of number has: a chapter one, a section up to
+# three (4.3.2), the numbered environments, tables and figures two
+# (4.12).  A footnote mark printed right after a number ("15.21.2") is
+# not part of it.
+PARTS = {"kapit": 1, "avsni": 3}
 
 
 def references(text):
@@ -96,6 +111,7 @@ def references(text):
             continue
         word = re.match(r"\w+", m.group(0)).group(0).lower()[:5]
         for number in re.findall(r"\d+(?:\.\d+)*", m.group(1)):
+            number = ".".join(number.split(".")[:PARTS.get(word, 2)])
             found[f"{word} {number}"] += 1
     return found
 
