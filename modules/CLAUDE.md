@@ -36,9 +36,9 @@ number, commit the new export (`make -C book bok-xref.tex`) and run
 `make -C book check-xref`.
 
 Canonical deck titles, used when one deck names another in prose (a
-pointer to another deck's chapter or section is `\xcref{<label>}`, which
-prints "kapitel 41" or "avsnitt 14.3", without the deck's name, and says
-what the chapter answers: author, 2026-11-18; the four week-44 decks
+pointer to another deck's chapter or section is not prose: it follows
+`didactic-decks/references/house-style-sv.md`, "The appendix pointer";
+the four week-44 decks
 that are no longer lectured --- *Behållare: Mängder, stackar och köer*,
 *Behållare: Ett gissningsspel*, *Operatoröverlagring*, *Praktiska
 tillämpningar av klasser* --- are "anteckningarna \emph{X}" instead,
@@ -59,8 +59,10 @@ Upprepningar, listor och moduler*; *Övning: Klasser och objekt*; *Övning:
 Fler behållare och mer om klasser*; *Övning: Filhantering*; *Övning:
 Grafiskt gränssnitt*.
 
-**Reading order** (what "an earlier deck" means, e.g. for appendix
-pointers, which may only point to the current deck or an earlier one):
+**Reading order** (what "an earlier deck" means, for the rule that a
+pointer goes only to the current deck or an earlier one; a pointer into
+the book's last part, *Den vetenskapliga grunden*, is the exception in
+`backing-claims/references/appendix-guide.md`, "Point only backwards"):
 week by week, and within a week the lectures in the order listed above,
 then the week's tutorial. Week 37: *Algoritmiskt tänkande*, *Hello,
 World!*. Week 38: *Variabler och utskrifter*, *Funktioner*, *Övning:
@@ -76,7 +78,7 @@ chapter, after week 46, in a part of its own, author, 2026-10-22),
 *Behållare: Ett gissningsspel*, *Operatoröverlagring*, *Praktiska
 tillämpningar av klasser*, its Övning.
 Week 45: *Arbeta med filer*, its Övning. Week 46: *Grafiska
-användargränssnitt*, its Övning. A tutorial deck is named in a pointer by
+användargränssnitt*, its Övning. A tutorial deck is named in prose by
 its title: "i \emph{Övning: Funktioner och variabler}".
 
 The reMarkable review family of a deck is `<Titel> — notes (review) vN`
@@ -174,12 +176,9 @@ objectives carry the week page's Lo-codes in a comment
 
 A claim already backed in another deck is not redone: cite the same
 source with the provenance block copied (plus `% FOUND-VIA (here): backed
-in <deck>, <label>`) and point to it with `\xcref` in a footnote
-anchored at the claim, saying what the chapter answers, with the claim
-stated in the prose at the strength the chapter supports (author,
-2026-09-20: pointer
-sentences go in footnotes; the decks written before that date still
-carry them in the body and are converted when next revised).
+in <deck>, <label>`) and point to it as `house-style-sv.md`, "The
+appendix pointer", says. Older provenance lines name the decks'
+appendices by their letters before the book (`book-binding.md`).
 
 Backed so far (question → answer):
 - *Algoritmiskt tänkande* `app:sokprotokoll`: algorithm components → sequence, selection,
@@ -207,7 +206,7 @@ Backed so far (question → answer):
   should point here.
 - *Övning: Funktioner och variabler* `app:produktivt`: productive failure → moderate
   effect, from comparing the attempt with the answer, not from delay
-  itself (moved here from *Upprepningar* C on 2026-09-22, the first deck
+  itself (moved here from *Upprepningar* on 2026-09-22, the first deck
   that makes the claim).
 - *Upprepningar* `app:missuppfattningar-upprepningar`: loop misconceptions → five of six backed in primary
   sources.
@@ -244,13 +243,13 @@ Backed so far (question → answer):
   (phenomenography, variation theory) → three levels (program text,
   active at run time, model of reality) with their critical aspects;
   small Java studies, the levels need not be reached in order, and the
-  reality level can mislead (added 2026-10-03; C and D became D and E);
+  reality level can mislead (added 2026-10-03);
   `app:inkapsling`: encapsulation → established, from Parnas, loosely defined and
   contested in its classic form; `app:komposition`: composition over inheritance →
   Design Patterns, established, maintenance experiments on inheritance
   point both ways (moved here from *Praktiska tillämpningar av klasser*
-  B on 2026-09-22; *Klasser och objekt* is the first deck that
-  recommends composition).
+  on 2026-09-22; *Klasser och objekt* is the first deck that recommends
+  composition).
 - *Variabler och utskrifter* `app:pep8`: PEP 8 helps the reader → partly and
   weaker than assumed: names, short lines, indentation supported; the
   guide as a whole and several rules (four spaces) not.
