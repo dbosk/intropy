@@ -29,6 +29,10 @@ import re
 import subprocess
 import sys
 
+# Footnotes are numbered per chapter, and the book's chapter holds the
+# deck's abstract, which the notes set before the chapter: a footnote's
+# number may differ by the abstract's footnotes, and only within the PDF.
+LAYOUT = re.compile(r"^fn:|footnote")
 NEWLABEL = re.compile(r"\\newlabel\{([^}]*)\}\{\{([^}]*)\}\{([^}]*)\}")
 SKIP = re.compile(r"(^bok-|@cref$|^thmt@@|^NW|^LT|^tab:sok-|^tab:hits|"
                   r"^sub@|^mentipy|^pytx)")
@@ -57,21 +61,27 @@ def chapter_starts(aux):
     text = pathlib.Path(aux).read_text(encoding="utf-8",
                                        errors="surrogateescape")
     starts = {}
+    # Only the chapters' own labels: the decks' text chapters (book:) and
+    # the foundation chapters (app:).  A section's label set before its
+    # \section, right after the heading, has the chapter's type too.
     for name, page in re.findall(
             r"\\newlabel\{([^}]*)@cref\}\{\{\[(?:chapter|appendix)\]"
             r"\[[^\]]*\]\[[^\]]*\][^}]*\}\{\[\d+\]\[(\d+)\]", text):
-        starts[name] = int(page)
+        if name.startswith(("book:", "app:")):
+            starts[name] = int(page)
     return starts
 
 
 def pdf_pages(pdf, first, last):
-    out = subprocess.run(["pdftotext", "-f", str(first), "-l", str(last),
-                          str(pdf), "-"], capture_output=True, text=True,
-                         check=True).stdout
-    # Each page's first line is its running head ("Kapitel 4. Funktioner"
-    # in the book, something else standalone): not a reference.
-    out = "\f".join(page.split("\n", 1)[1] if "\n" in page else ""
-                     for page in out.split("\f"))
+    # -raw: in the order of the content stream, so that a margin note is
+    # not read into the lines of the body text beside it.
+    out = subprocess.run(["pdftotext", "-raw", "-f", str(first),
+                          "-l", str(last), str(pdf), "-"],
+                         capture_output=True, text=True, check=True).stdout
+    # A page's running head ("Kapitel 4. Funktioner 5") is not a
+    # reference; a chapter's first page has none.
+    head = re.compile(r"^(?:Kapitel|Bilaga) \S+\. .* \d+\n")
+    out = "\f".join(head.sub("", page) for page in out.split("\f"))
     out = re.sub(r"(\w)-\n(\w)", r"\1\2", out)
     # pdftotext sometimes runs a margin note into the body text
     # ("arguExempel 4.29"): split such words.
@@ -131,7 +141,8 @@ def main():
         pdf = deck / "notes.pdf"
         own = labels(aux)
         wrong = [(n, num, book[n][0]) for n, (num, _) in own.items()
-                 if n in book and book[n][0] != num]
+                 if n in book and book[n][0] != num
+                 and not LAYOUT.search(n)]
         missing = sorted(n for n in own if n not in book)
         starts = chapter_starts(aux)
         last = pages(pdf)
