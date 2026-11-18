@@ -1,0 +1,109 @@
+\chapter{Inleds en JPEG-fil med bestämda byte?}
+\label{app:jpeg}
+\chapterprecis{Författaren har ännu inte granskat resultaten i den här
+  bilagan i sin helhet.}
+
+I \cref{sec:typer} skriver programmet \texttt{bytes\_as\_text.py} fyra
+byte, \texttt{FF D8 FF E0}, som en JPEG-fil kan börja med, och filen
+får därför heta \texttt{bild.jpg}.  Bakom det står ett påstående om ett
+filformat: att en JPEG-fil inleds med bestämda byte.  Frågan har två
+delar: \emph{inleds varje JPEG-fil med samma byte, och i så fall vilka?}
+och \emph{räcker de byten för att avgöra att en fil är en JPEG-bild?}
+
+\section{Metod}
+\label{sec:jpeg-metod}
+
+Det här är en fråga om vad ett format föreskriver, och den avgörs av
+formatets egna specifikationer, inte av en studie eller en webbsida med
+en tabell över filers inledande byte.  Tre specifikationer hämtades som
+kända dokument den 22 oktober 2026 och lästes i fulltext: JPEG-standarden
+själv, ITU-T:s rekommendation T.81 från 1992\autocite{ITUT81}, som
+beskriver hur bilddata kodas och hur de inleds; specifikationen för
+filformatet JFIF\autocite{Hamilton1992JFIF}; och specifikationen för
+filformatet Exif, som digitalkameror och telefoner använder\autocite{CIPA2016Exif}.
+För ett känt dokument motsvaras motsökningen av att läsa också det som
+tillåter variation \emph{i samma dokument}: vad standarden låter vara
+valfritt mellan de första byten.  Ingen litteratursökning gjordes.
+
+% Author's note (verification and reproduction): no scholar session.
+% Fetched 2026-10-22 with backing-claims/scripts/fetch_pdf.py into
+% scholar's PDF cache: https://www.w3.org/Graphics/JPEG/itu-t81.pdf
+% (CCITT T.81 (09/92), pdftotext; passages in B.1.1.2 p. 31, Table B.1
+% p. 32, B.2.1 p. 34), https://www.w3.org/Graphics/JPEG/jfif3.pdf (JFIF
+% 1.02, p. 3), and CIPA DC-008-Translation-2016 (Exif 2.31) from
+% https://people.cs.umass.edu/~liberato/courses/2017-spring-compsci365/files/DC-008-Translation-2016-E.pdf
+% (sec. 4.7 and Table 22, pp. 85--86; the CIPA download page did not
+% answer a direct fetch).
+% Bib keys: ITUT81 Hamilton1992JFIF CIPA2016Exif (Richter2018JPEG is
+% the H-session hit cited in the discussion).
+
+\section{Resultat}
+\label{sec:jpeg-resultat}
+
+\paragraph{De tre första byten.}  Ja, de är alltid desamma.  Standarden
+säger att en kodad bild i dess utbytesformat
+\textcquote[34]{ITUT81}{shall begin with an SOI marker}, och markören
+SOI har koden \texttt{FFD8}\autocite[32]{ITUT81}.  Efter SOI kommer
+nästa markör, och alla markörer börjar med samma byte:
+\textcquote[31]{ITUT81}{All markers are assigned two-byte codes: an X'FF'
+byte followed by a byte which is not equal to 0 or X'FF'}.  Det som
+standarden tillåter mellan markörerna ändrar inte det, eftersom
+\textcquote[31]{ITUT81}{Any marker may optionally be preceded by any
+number of fill bytes, which are bytes assigned code X'FF'}.  En fil som
+följer standarden inleds alltså med \texttt{FF D8 FF}.
+
+\paragraph{Den fjärde byten.}  Den beror på filformatet.  I JFIF är
+\textcquote[3]{Hamilton1992JFIF}{The JPEG FIF APP0 marker is
+mandatory right after the SOI marker}, och APP0 har koden
+\texttt{FFE0}\autocite[32]{ITUT81}: en JFIF-fil inleds med \texttt{FF
+D8 FF E0}, de fyra byte som \cref{sec:typer} skriver.  I Exif ska i
+stället \textcquote[91]{CIPA2016Exif}{APP1 shall be recorded
+immediately after the SOI marker indicating the start of the file}, och APP1 har koden
+\texttt{FFE1}\autocite[86]{CIPA2016Exif}: en bild från en kamera inleds
+med \texttt{FF D8 FF E1}.
+
+\paragraph{Räcker byten?}  Nej.  Specifikationerna säger hur en JPEG-fil
+måste börja, inte att en fil som börjar så är en bild.  Programmet i
+\cref{sec:typer} visar det själv: filen \texttt{bild.jpg} som det skriver
+innehåller de fyra byten och ingenting mer, och den är ingen bild.  Ett
+program som jämför de första byten kan alltså säga att en fil
+\emph{inte} är en JPEG-fil, eller att den \emph{inleds} som en.
+
+\section{Diskussion och begränsningar}
+\label{sec:jpeg-diskussion}
+
+Svaret gäller filer som följer specifikationerna.  Att de som skriver
+JPEG-filer i praktiken avviker från standardens dokument är känt:
+Richter och Clark, som arbetade med en referensimplementation av
+standarden, skriver om \textcquote{Richter2018JPEG}{how far the
+\enquote{living standard} deviates from the ISO documents}
+(sammanfattning).  Ingen räkning av verkliga filers inledning har gjorts
+här.  Av T.81 lästes 1992 års utgåva och av Exif utgåva 2.31; nyare
+utgåvor och den senare ITU-T-utgåvan av JFIF är inte lästa.
+
+\section{Slutsats}
+\label{sec:jpeg-slutsats}
+
+Ja, för de tre första byten: en JPEG-fil som följer standarden inleds
+alltid med \texttt{FF D8 FF}\autocite[31, 34]{ITUT81}.  Den fjärde byten
+beror på filformatet --- \texttt{FF E0} i JFIF\autocite[3]{Hamilton1992JFIF},
+\texttt{FF E1} i Exif\autocite[86, 91]{CIPA2016Exif} --- och byten räcker inte
+för att avgöra att en fil är en bild.  Materialet säger därför att
+\texttt{bytes\_as\_text.py} skriver fyra byte som en JPEG-fil
+\emph{kan} börja med, inte de byte en JPEG-fil börjar med.
+
+\section{Fortsatt arbete}
+\label{sec:jpeg-fortsatt}
+
+Kontrollen läste specifikationerna, inte filerna.  Den nyare utgåvan av
+JFIF som ITU-T gett ut som egen rekommendation, och Exif i dess senaste
+utgåva, är inte lästa, och ingen undersökning av hur JPEG-filer i
+omlopp faktiskt börjar har gjorts.  Det som skulle ge ett säkrare svar
+är en enkel räkning: de inledande byten i ett stort antal bildfiler ur
+verkliga källor --- kamerabilder, bilder från webben, bilder som
+studenterna själva har.  Visar räkningen att filer utan \texttt{FF D8
+FF} är vanliga bland det som kallas JPEG, bör materialet säga att
+standarden föreskriver inledningen, inte att filerna alltid följer den.
+
+
+% ----------------------------------------------------------------------

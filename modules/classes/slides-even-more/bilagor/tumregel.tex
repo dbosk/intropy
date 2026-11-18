@@ -1,0 +1,273 @@
+\chapter{Finns det stöd för tumregeln om när en uppslagslista ska bli en klass?}
+\label{app:tumregel}
+\chapterprecis{Författaren har ännu inte granskat resultaten i den här
+  bilagan i sin helhet.}
+
+I \cref{sec:varor} ger materialet en tumregel: \enquote{om du har en
+uppslagslista med fast struktur som används på många ställen i koden,
+överväg att göra den till en klass}.  En tumregel är ett råd, och ett
+råd påstår två saker: att det finns en grund för det --- någon har
+formulerat det och fältet känner igen det --- och att det lönar sig att
+följa.  Frågan som ska besvaras är därför: \emph{varifrån kommer
+tumregeln, och finns det belägg för att det lönar sig att följa den?}
+Rådets vinst, att klasser ger bättre struktur och underhållbarhet, prövas
+för sig i \cref{app:underhall}; här gäller det regeln själv.
+\Cref{sec:tum-metod} beskriver sökningen, \cref{sec:tum-resultat} vad
+den fann, \cref{sec:tum-diskussion} vad som begränsar svaret,
+\cref{sec:tum-slutsats} ger det och \cref{sec:tum-fortsatt} säger vad
+som återstår att göra; \cref{tab:sok-tumregel} sist i kapitlet listar de
+träffar som rör påståendet.
+
+\section{Metod}
+\label{sec:tum-metod}
+
+Regeln har inget eget namn i forskningen, men det den beskriver har det:
+samma få värden som följer med varandra genom koden kallas \emph{data
+clumps}, enkla värden där ett objekt borde stå \emph{primitive
+obsession}, och omvandlingen av en post till en klass \emph{encapsulate
+record}.  Frågan söktes ämnesdrivet och tvåsidigt den 2 oktober 2026 med
+verktyget \texttt{scholar}, mot OpenAlex, Web of Science, Scopus och IEEE
+Xplore; DBLP svarade inte och Semantic Scholar avvisade sin nyckel.
+Stödfrågorna söker de namnen tillsammans med omstrukturering och klasser
+(S1), med underhållbarhet och felbenägenhet (S2), och Pythons egna
+motsvarigheter --- uppslagslistor, \emph{dataclasses}, namngivna tupler
+--- tillsammans med klasser och design (S3).  Motfrågorna söker samma
+namn tillsammans med ord för utebliven effekt eller kritik (M1), och det
+motsatta felet, för många eller för tunna klasser --- \emph{lazy class},
+\emph{speculative generality}, överdesign (M2).
+\Cref{tab:sok-queries-tumregel} visar frågorna och antalet träffar per
+databas.
+
+% Author's note (verification and reproduction): see the block above the
+% hit-list \input at the end of this chapter.
+\begin{table}[!b]
+  \centering
+  \caption{Sökfrågor och antal träffar per databas, tumregeln om
+    uppslagslistor och klasser, 2 oktober 2026, verktyget
+    \texttt{scholar}.  S = stödfråga, M = motfråga.  Databaser: OpenAlex
+    (OA; inte \foreignlanguage{english}{open access}), Web of Science
+    (WoS), Scopus, IEEE Xplore (IEEE).  Högst 40 träffar hämtades per
+    databas och fråga, så 40 betyder \enquote{minst 40}.  SM står för
+    (\enquote{primitive obsession} \textsc{or} \enquote{data clumps}
+    \textsc{or} \enquote{data class} \textsc{or} \enquote{parameter
+    object} \textsc{or} \enquote{encapsulate record} \textsc{or}
+    \enquote{record type} \textsc{or} dictionary \textsc{or}
+    dictionaries).  Frågan visas i den booleska form som skickades till
+    OpenAlex och IEEE; Web of Science fick samma sträng som
+    \texttt{TS=(\dots)}, Scopus som \texttt{TITLE-ABS-KEY(\dots)}.  DBLP
+    och Semantic Scholar svarade inte och saknas.}
+  \label{tab:sok-queries-tumregel}
+  \footnotesize
+  \begin{tabular}{@{}lp{0.58\linewidth}rrrr@{}}
+    \toprule
+    & Nyckelord & OA & WoS & Scopus & IEEE \\
+    \midrule
+    S1 & SM \textsc{and} (refactoring \textsc{or} \enquote{code smell} \textsc{or} \enquote{code smells}) \textsc{and} (class \textsc{or} classes \textsc{or} \enquote{object-oriented})
+       & 40 & 40 & 40 & 40 \\
+    S2 & SM \textsc{and} (\enquote{code smell} \textsc{or} \enquote{code smells} \textsc{or} refactoring) \textsc{and} (maintainability \textsc{or} \enquote{change-proneness} \textsc{or} \enquote{fault-proneness} \textsc{or} defects \textsc{or} faults)
+       & 40 & 33 & 40 & 25 \\
+    S3 & (Python \textsc{or} \enquote{dynamically typed} \textsc{or} \enquote{dynamic language}) \textsc{and} (dictionary \textsc{or} dictionaries \textsc{or} dataclass \textsc{or} dataclasses \textsc{or} namedtuple \textsc{or} \enquote{named tuple} \textsc{or} record) \textsc{and} (class \textsc{or} classes \textsc{or} \enquote{object-oriented}) \textsc{and} (design \textsc{or} maintainability \textsc{or} readability \textsc{or} \enquote{code quality})
+       & 40 & 38 & 39 & 40 \\
+    \midrule
+    M1 & SM \textsc{and} (\enquote{code smell} \textsc{or} \enquote{code smells} \textsc{or} refactoring) \textsc{and} (\enquote{no impact} \textsc{or} harmless \textsc{or} \enquote{not harmful} \textsc{or} perception \textsc{or} \enquote{do not perceive} \textsc{or} \enquote{false positives} \textsc{or} criticism)
+       & 40 & 0 & 3 & 0 \\
+    M2 & (\enquote{lazy class} \textsc{or} \enquote{speculative generality} \textsc{or} \enquote{too many classes} \textsc{or} \enquote{unnecessary classes} \textsc{or} overengineering \textsc{or} \enquote{over-engineering}) \textsc{and} (\enquote{code smell} \textsc{or} \enquote{code smells} \textsc{or} refactoring \textsc{or} \enquote{object-oriented}) \textsc{and} (maintainability \textsc{or} \enquote{change-proneness} \textsc{or} \enquote{fault-proneness} \textsc{or} defects \textsc{or} design)
+       & 40 & 12 & 17 & 13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Sammanlagt lämnade databaserna 580 poster.  Flera databaser lämnar
+samma arbete, och två poster räknas som ett arbete när titlarna är
+desamma bortsett från versaler och skiljetecken; efter den
+sammanslagningen återstår 314 arbeten, och det är arbeten som räknas här
+och i \cref{tab:sok-tumregel}.  Alla klassades: först med en språkmodell
+mot en beskrivning av frågan och fyra kategorier --- stöder påståendet,
+kvalificerar eller motsäger det, angränsande delämne, annat ämne --- och
+sedan för hand: varje post som modellen satt i den andra kategorin, och
+varje post med konfidens under 0,7, lästes i sammanfattning.  Fjorton
+poster flyttades då till de angränsande, främst verktyg för att hitta
+och åtgärda kodlukter, som förutsätter att lukten är skadlig men inte
+prövar det.  Stödfrågan om Python (S3) gav nästan bara Pythonbibliotek
+för andra ämnen.
+
+Regeln lever i praktikerlitteraturen, som databaserna inte indexerar.
+Den hämtades därför som känt dokument där forskningen pekar: de
+empiriska studierna av \emph{data clumps} anger Fowler med flera som
+källa till begreppet\autocite[tabell~I]{Hall2014Smells}, och Fowlers egen
+korta beskrivning av det\autocite{Fowler2006DataClump} och hans katalog
+över omstruktureringar\autocite{Fowler2018EncapsulateRecord} lästes på
+hans webbplats.  Boken där begreppet först står, \emph{Refactoring},
+fanns inte tillgänglig.  Robert C. Martins \emph{Clean
+Code}\autocite{Martin2008CleanCode} lästes i författarens eget
+exemplar.
+
+\section{Resultat}
+\label{sec:tum-resultat}
+
+\paragraph{Ursprung.}  Regeln är en variant av ett känt praktikerråd.
+Fowler beskriver kodlukten \emph{data clump} som att man
+\textcquote{Fowler2006DataClump}{constantly see[s] the same few data
+items passed around together}, och åtgärden är
+\textcquote{Fowler2006DataClump}{to replace data clumps with objects and
+use the objects whenever you see them}; vinsten kommer sedan, när man
+\textcquote{Fowler2006DataClump}{begin[s] to look for behavior to move
+into the new objects}.  Omstruktureringen \emph{Encapsulate Record},
+tidigare \emph{Replace Record with Data Class}, gör exakt det materialet
+gör: en post med fasta fält, i katalogens exempel
+\mintinline{javascript}|{name: "Acme Gooseberries", country: "GB"}|, blir
+en klass med metoder för att läsa och ändra
+fälten\autocite{Fowler2018EncapsulateRecord}.  Materialets villkor
+--- fast struktur, många ställen i koden --- motsvarar Fowlers
+\enquote{some data items together in lots of places}, som
+forskningen citerar\autocite[tabell~I]{Hall2014Smells}.  Ingen källa i
+sökningen formulerar regeln för just uppslagslistor i Python.
+
+\paragraph{Lönar det sig?}  Ingen studie i sökningen prövar regeln
+själv.  Det som finns är studier av kodlukter.  I allmänhet tycks de
+spela roll: i 30 öppna projekt var klasser med kodlukter mer benägna att
+ändras och att innehålla fel än klasser utan\autocite{Palomba2018Smells},
+men \emph{data clumps} var inte en av de tretton lukter som mättes.  Den
+lukten följer med programmet när det växer: i 16 projekt följda över
+2\,696 versioner levde den kvar och \textcquote{Baumgartner2025DataClumps}{tend[ed]
+to grow into larger clusters, which hinders refactoring}, men sambandet
+med fel återstår enligt författarna att studera.  Där det har mätts är
+det svagt.  Hall med flera mätte
+fem av Fowlers kodlukter i tre öppna system och fann att
+\textcquote{Hall2014Smells}{Data Clumps reduced faults in Apache and
+Eclipse but increased faults in ArgoUML}, och att effekten, där den
+fanns, var liten --- under tio procent; deras slutsats är att
+\textcquote{Hall2014Smells}{arbitrary refactoring is unlikely to
+significantly reduce fault-proneness and in some cases may increase
+fault-proneness}.  I ett försök med yrkesverksamma påverkade lukten hur
+lång tid redigeringen tog, men storleken på ändringen betydde mer för
+all tidsåtgång än någon kodlukt\autocite{Soh2016Smells}.  Mått på den
+närliggande lukten \emph{primitive obsession} förbättrade
+felprediktion bara marginellt\autocite{Pengo2021Primitive}.
+
+\paragraph{Motsökningen.}  Tre förbehåll kom fram.  Det första är att
+regeln kräver omdöme: när Hall med fleras två granskare letade efter
+lukten i samma kod var de inte överens alls, och författarna förklarar
+det med att den är \textcquote{Hall2014Smells}{particularly difficult
+to formally define from Fowler et al.'s original definitions}.  Det
+andra är att lukterna inte alltid är fel: många visar sig
+\textcquote{Fontana2016FalsePositives}{not to be as detrimental to
+quality as previously conjectured}, \emph{data clumps} och
+\emph{primitive obsession} kan vara medvetna val av prestanda- eller
+historiska skäl, och en klass som bara håller data --- det man får om
+man gör om uppslagslistan till en klass och inget mer --- är själv en
+kodlukt hos Fowler, men en som flera studier funnit ha
+\textcquote[avsnitt~III]{Fontana2016FalsePositives}{only little
+negative impact on maintainability}.  Vinsten kommer, med Fowlers ord,
+först när man flyttar beteende till den nya klassen.  Det tredje är att
+det finns ett motsatt råd i samma tradition:
+\textcite{Martin2008CleanCode} skriver att
+\textcquote[97]{Martin2008CleanCode}{[s]ometimes you really do want
+simple data structures with procedures operating on them}, och att
+objekt passar när man vill kunna lägga till nya datatyper, enkla
+datastrukturer när man vill kunna lägga till nya funktioner.  Samma
+avvägning gör materialet självt, när det kallar
+\mintinline{python}{Item}-klassen onödigt tung för inköpslistan och
+hänvisar till KISS.
+
+\section{Diskussion och begränsningar}
+\label{sec:tum-diskussion}
+
+Svaret vilar på praktikerkällor för ursprunget och på sex empiriska
+studier av kodlukter, varav tre lästes i
+fulltext\autocite{Hall2014Smells,Soh2016Smells,Fontana2016FalsePositives}
+och tre i
+sammanfattning\autocite{Pengo2021Primitive,Palomba2018Smells,Baumgartner2025DataClumps};
+de två senare är öppet tillgängliga men kunde inte hämtas automatiskt.  De empiriska
+studierna gäller Java, inte Python, och de mäter kodlukten i stora,
+mogna system, inte beslutet att göra en uppslagslista till en klass i
+ett litet program.  Fowlers bok, där begreppet först formulerades och
+där motiveringen för \emph{Encapsulate Record} står, kunde inte läsas;
+webbkatalogen visar bara namn och exempel.  Stödfrågan om Python (S3)
+gav nästan bara Pythonbibliotek för andra ämnen, vilket säger att frågan
+inte är studerad snarare än att den är avgjord.  DBLP och Semantic
+Scholar saknas, och klassningen är modellstödd.
+
+\section{Slutsats}
+\label{sec:tum-slutsats}
+
+Tumregeln har en grund men inget empiriskt test.  Den är en variant av
+Fowlers kodlukt \emph{data clumps} och hans omstrukturering
+\emph{Encapsulate Record}
+\autocite{Fowler2006DataClump,Fowler2018EncapsulateRecord}, ett etablerat
+praktikerråd; att det lönar sig att följa den är inte visat.  Kodlukter
+i allmänhet hänger ihop med fler fel och ändringar
+\autocite{Palomba2018Smells}, och \emph{data clumps} växer med
+programmet \autocite{Baumgartner2025DataClumps}, men där just den
+lukten har mätts är effekterna små och motsägande
+\autocite{Hall2014Smells,Soh2016Smells,Pengo2021Primitive}, och en
+klass som bara håller data vinner lite
+\autocite{Fontana2016FalsePositives}.  Var
+gränsen går är en bedömning, som erfarna granskare inte är överens om
+\autocite{Hall2014Smells}, och det finns ett motsatt råd för enkla data
+\autocite{Martin2008CleanCode}.  Materialets formulering ---
+\enquote{överväg} --- håller därför; regeln bör presenteras som
+författarens och fältets bedömning, inte som ett forskningsresultat.
+
+\section{Fortsatt arbete}
+\label{sec:tum-fortsatt}
+
+Sökningen lämnade tre saker ogjorda.  DBLP och Semantic Scholar svarade
+inte.  Fowlers \emph{Refactoring}, där kodlukten och omstruktureringen
+motiveras, lästes inte; den bör läsas för att se vilket kriterium
+Fowler själv ger för när en post ska bli en klass.  Och tre studier lästes bara i
+sammanfattning\autocite{Pengo2021Primitive,Palomba2018Smells,Baumgartner2025DataClumps};
+de två senare finns öppet hos Springer och bör läsas i fulltext.
+
+För ett säkrare svar saknas studier av själva beslutet: får program där
+en uppslagslista med fast struktur som används på många ställen har
+gjorts om till en klass färre fel eller lättare ändringar än samma
+program utan klassen, och var går gränsen i antal användningar och
+programstorlek?  Ett försök där nybörjare ändrar båda versionerna av
+samma Pythonprogram skulle besvara det.  Visar det en fördel kan
+materialet säga att regeln är prövad; visar det ingen, är regeln en
+fråga om smak och tydlighet, och det bör materialet då säga.
+
+\section{Träffar som rör påståendet}
+\label{sec:tum-traffar}
+
+\Cref{tab:sok-tumregel} listar de poster som rör påståendet ---
+citerade, stödjande och kvalificerande --- med skälet till varje beslut;
+de angränsande och de felträffar som uteslöts anges som antal i
+tabelltexten, och antalet träffar per fråga står i
+\cref{tab:sok-queries-tumregel}.
+% Author's note (verification and reproduction):
+%   scholar session : oo-tumregel
+%   exports         : litteratursokning/oo-tumregel.csv,
+%                     litteratursokning/oo-tumregel-full.tex
+%   searched        : 2026-10-02; providers openalex wos scopus ieee
+%                     (dblp: bot challenge, then HTTP 429 -- absent;
+%                     s2: key rejected HTTP 403 -- absent); limit 40
+%   classification  : scholar llm context + scholar llm classify
+%                     --no-examples --no-enrich, model
+%                     openai-codex/gpt-5.6-sol; human overrides via
+%                     scholar sessions decide: 6 cited rows kept with
+%                     themes vinst / omdome; 14 rows (smell-detection
+%                     tools, generic smell surveys, Detienne1997) moved
+%                     from supports/qualifies to adjacent-subtopic after
+%                     reading the abstracts
+%   hit-list table  : scholar sessions export oo-tumregel -f table
+%                     --bearing-only --lang sv --label sok-tumregel
+%                     --track "tumregeln om uppslagslistor och klasser"
+%                     --theme vinst="vinst" --theme omdome="omdöme"
+%                     -o litteratursokning/oo-tumregel-full
+%   provenance      : ltnotes.bib (from oo-tumregel.bib), keys
+%                     Fowler2006DataClump Fowler2018EncapsulateRecord
+%                     Hall2014Smells Soh2016Smells Pengo2021Primitive
+%                     Palomba2018Smells Baumgartner2025DataClumps
+%                     Fontana2016FalsePositives Martin2008CleanCode
+%   known items     : Fowler2006DataClump, Fowler2018EncapsulateRecord
+%                     (web pages, read 2026-10-02); Martin2008CleanCode
+%                     (book, user's reMarkable, printed p. 97)
+%   full text       : Hall2014Smells (author manuscript, Lancaster
+%                     eprints), Soh2016Smells, Fontana2016FalsePositives
+%                     (CWI repository)
+%   abstract-level  : Pengo2021Primitive, Palomba2018Smells,
+%                     Baumgartner2025DataClumps (the last two OA at
+%                     Springer; automated fetch blocked)
+\input{litteratursokning/oo-tumregel-full}

@@ -1,0 +1,315 @@
+\chapter{Är egenskaper bättre än läsmetoder?}
+\label{app:egenskaper}
+\chapterprecis{Författaren har ännu inte granskat resultaten i den här
+  bilagan i sin helhet.}
+
+I \cref{sec:egenskaper} föredrar materialet egenskaper
+(\mintinline{python}{@property}) framför läsmetoder som
+\mintinline{python}{get_numerator()}.  Det är ett omdöme --- lätt att
+uttrycka som att egenskaper är \enquote{renare} eller \enquote{mer
+eleganta} --- och bakom det står ett påstående om nytta: att det är
+bättre för den som läser eller ändrar
+koden att ett värde nås med samma skrivsätt som ett attribut, oavsett om
+det är lagrat eller beräknas.  Idén har ett namn,
+\emph{principen om enhetlig åtkomst}
+(\foreignlanguage{english}{the Uniform Access principle}), efter
+Meyer\autocite{Meyer1997OOSC}, men att principen har ett namn och en
+upphovsman säger inget om huruvida den gör nytta.  Frågan har därför två
+delar: \emph{varifrån kommer idén, och vilken nytta lovar den?}  och
+\emph{finns det belägg för att attributsyntax gör koden lättare att
+läsa, förstå eller ändra än läsmetoder?}  Det som prövas är en
+jämförelse, inte ett påstående om att läsmetoder är fel.
+\Cref{sec:egen-metod} beskriver sökningen, \cref{sec:egen-resultat}
+vad den fann, \cref{sec:egen-diskussion} vad som begränsar svaret,
+\cref{sec:egen-slutsats} ger svaret och \cref{sec:egen-fortsatt} säger
+vad som återstår; \cref{tab:sok-egenskaper} sist i kapitlet listar de
+träffar som rör påståendet.
+
+Inkapslingen som egenskaperna bevarar --- att attributen är privata och
+nås genom klassens gränssnitt --- prövas inte här; den är redan prövad i
+föreläsningen \emph{Klasser och objekt}, bilaga~D, som fann principen
+etablerad, med förbehåll.
+
+\section{Metod}
+\label{sec:egen-metod}
+
+Frågan söktes ämnesdrivet och tvåsidigt med verktyget \texttt{scholar}
+den 2 oktober 2026, mot OpenAlex, IEEE Xplore, Web of Science och Scopus.
+DBLP svarade inte på maskinella frågor den dagen (dess webbplats krävde
+en kontroll av att frågaren inte var en robot) och Semantic Scholar
+avvisade sin nyckel; båda saknas.  Stödfrågorna söker principen under
+dess båda namn (\foreignlanguage{english}{uniform access} och
+\foreignlanguage{english}{uniform reference}), egenskaper mot läs- och
+skrivmetoder (\foreignlanguage{english}{getters}, \foreignlanguage{english}{setters},
+\foreignlanguage{english}{accessor methods}) med läsbarhet, förståelse,
+användbarhet och underhåll, gränssnittsdesign
+(\foreignlanguage{english}{API usability}) och Pythons idiom.
+Motfrågorna använder samma begrepp och söker efter kritik, dolda
+kostnader och sidoeffekter, och efter fältets invändning att läs- och
+skrivmetoder är skadliga.  \Cref{tab:sok-queries-egenskaper} visar frågorna och
+antalet träffar per databas.
+
+% Author's note (verification and reproduction): see the block above the
+% hit-list \input at the end of this chapter.  The query table is
+% transcribed from the per-provider hit counts recorded when the session
+% was run (runq.sh log, matrix.log).
+\begin{table}[!b]
+  \caption{Sökfrågor och antal träffar per databas,
+    egenskaper och enhetlig åtkomst, 2 oktober 2026, verktyget
+    \texttt{scholar}.  S = stödfråga, M = motfråga.  Databaser: OpenAlex
+    (OA; inte \foreignlanguage{english}{open access}), IEEE Xplore
+    (IEEE), Web of Science (WoS), Scopus.  Högst 40 träffar hämtades per
+    databas och fråga, så 40 betyder \enquote{minst 40}.  Frågan visas i
+    den booleska form som skickades till OpenAlex och IEEE Xplore; Web
+    of Science fick samma sträng som \texttt{TS=(\dots)}, Scopus som
+    \texttt{TITLE-ABS-KEY(\dots)}.  DBLP svarade inte och Semantic
+    Scholar avvisade sin nyckel; de saknas.}
+  \label{tab:sok-queries-egenskaper}
+    % \scriptsize: twelve long queries; at \footnotesize the float is
+    % taller than the text block.
+    \centering\scriptsize
+    \begin{tabular}{@{}lp{0.6\linewidth}rrrr@{}}
+      \toprule
+      & Nyckelord & OA & IEEE & WoS & Scopus \\
+      \midrule
+      S1 & (\enquote{uniform access principle} \textsc{or} \enquote{uniform access}) \textsc{and} (property \textsc{or} properties \textsc{or} attribute \textsc{or} attributes)
+         & 40 & 26 & 31 & 39 \\
+      S2 & (property \textsc{or} properties) \textsc{and} (getter \textsc{or} getters \textsc{or} accessor \textsc{or} accessors \textsc{or} \enquote{accessor methods}) \textsc{and} (readability \textsc{or} comprehension \textsc{or} usability \textsc{or} maintainability)
+         & 40 & 1 & 4 & 5 \\
+      S3 & (\enquote{API usability} \textsc{or} \enquote{API design}) \textsc{and} (properties \textsc{or} property \textsc{or} accessor \textsc{or} accessors \textsc{or} getters \textsc{or} fields)
+         & 40 & 40 & 30 & 40 \\
+      S4 & Python \textsc{and} (property \textsc{or} properties \textsc{or} \enquote{property decorator} \textsc{or} descriptors) \textsc{and} (idiom \textsc{or} idioms \textsc{or} idiomatic \textsc{or} pythonic)
+         & 40 & 3 & 2 & 4 \\
+      S5 & \enquote{uniform access principle} \textsc{or} \enquote{uniform reference principle}
+         & 18 & 0 & 3 & 4 \\
+      S6 & (\enquote{uniform reference} \textsc{or} \enquote{uniform access}) \textsc{and} (\enquote{data structures} \textsc{or} \enquote{object-oriented} \textsc{or} \enquote{programming language} \textsc{or} Eiffel \textsc{or} Simula)
+         & 40 & 26 & 19 & 40 \\
+      S7 & (\enquote{getters and setters} \textsc{or} \enquote{getter and setter} \textsc{or} \enquote{accessor methods} \textsc{or} \enquote{accessor method}) \textsc{and} (properties \textsc{or} \enquote{property syntax} \textsc{or} \enquote{field access} \textsc{or} \enquote{attribute access})
+         & 40 & 1 & 0 & 4 \\
+      S8 & (\enquote{C\# properties} \textsc{or} \enquote{Python properties} \textsc{or} \enquote{property accessors} \textsc{or} \enquote{computed properties} \textsc{or} \enquote{property declarations}) \textsc{and} (programming \textsc{or} usability \textsc{or} comprehension \textsc{or} readability)
+         & 40 & 6 & 27 & 29 \\
+      \midrule
+      M1 & (\enquote{uniform access principle} \textsc{or} \enquote{uniform access} \textsc{or} properties \textsc{or} accessor \textsc{or} accessors \textsc{or} getters) \textsc{and} (\enquote{object-oriented} \textsc{or} \enquote{programming language}) \textsc{and} (critique \textsc{or} criticism \textsc{or} harmful \textsc{or} \enquote{hidden cost} \textsc{or} misleading \textsc{or} \enquote{anti-pattern} \textsc{or} smell)
+         & 40 & 40 & 31 & 40 \\
+      M2 & (properties \textsc{or} property \textsc{or} getters \textsc{or} setters \textsc{or} accessor \textsc{or} accessors) \textsc{and} (\enquote{side effects} \textsc{or} performance \textsc{or} \enquote{hidden cost}) \textsc{and} (confusion \textsc{or} misconception \textsc{or} novice \textsc{or} novices \textsc{or} comprehension \textsc{or} readability)
+         & 40 & 40 & 40 & 40 \\
+      M3 & (\enquote{getters and setters} \textsc{or} \enquote{getter and setter} \textsc{or} \enquote{accessor methods} \textsc{or} \enquote{accessor method}) \textsc{and} (harmful \textsc{or} evil \textsc{or} \enquote{code smell} \textsc{or} \enquote{anti-pattern} \textsc{or} criticism \textsc{or} critique)
+         & 40 & 0 & 0 & 1 \\
+      M4 & (\enquote{uniform access} \textsc{or} \enquote{property accessors} \textsc{or} \enquote{computed properties} \textsc{or} \enquote{accessor methods}) \textsc{and} (\enquote{hidden cost} \textsc{or} \enquote{side effects} \textsc{or} performance \textsc{or} surprise) \textsc{and} (\enquote{programming language} \textsc{or} \enquote{object-oriented})
+         & 40 & 5 & 3 & 17 \\
+      \bottomrule
+    \end{tabular}
+\end{table}
+
+Sammanlagt lämnade databaserna 1\,099 poster, vilket efter
+sammanslagning av dubbletter blir 847 arbeten.  Alla klassades först
+med en språkmodell mot en beskrivning av frågan och fyra kategorier ---
+stödjer påståendet, kvalificerar det (motsäger, begränsar eller snävar
+in det), angränsande ämne, felträff --- och sedan för hand för varje
+post som modellen satte i den kvalificerande kategorin och varje post
+med konfidens under 0,7.  Orden \emph{property}, \emph{attribute} och
+\emph{access} betyder annat i nästan alla fält --- materialegenskaper,
+behörighetskontroll, dataintegration --- så de flesta poster är
+felträffar.  Tre slags källor ligger utanför databaserna och hämtades
+som kända dokument: Meyers bok\autocite{Meyer1997OOSC}, i
+författarens egen fulltextkopia; Pythons egna dokument, stilguiden
+PEP~8\autocite{pep8} och van Rossums introduktion av egenskaperna i
+Python~2.2\autocite{vanRossum2001Unifying}; och de
+designriktlinjer för .NET som Cwalina och Abrams skrivit och som Microsoft
+återger på nätet\autocite{Cwalina2008Properties}.  Geschke och Mitchells
+artikel\autocite{GeschkeMitchell1975}, som Meyer anger som principens
+ursprung, kom med i sökningen men är stängd och lästes bara i
+sammanfattning, liksom två andra artiklar ur
+sökningen\autocite{Weiher2013Polymorphic,Stucki2018Truly}; de övriga
+källorna lästes i fulltext.
+
+\section{Resultat}
+\label{sec:egen-resultat}
+
+\paragraph{Ursprung och utlovad nytta.}  Principen formuleras av Meyer:
+\textcquote[57]{Meyer1997OOSC}{All services offered by a module should
+be available through a uniform notation, which does not betray whether
+they are implemented through storage or through computation}.  Skälet
+han ger är inte att skrivsättet är vackrare utan att koden blir lättare
+att ändra.  Om ett värde lagras eller beräknas är ett val som
+utvecklare ofta ändrar sig om, och därför
+\textcquote[56]{Meyer1997OOSC}{for continuity's sake it is desirable to
+have a feature access notation that does not distinguish between the two
+cases; then if you are in charge of x's implementation and change your
+mind at some stage, it will not be necessary to change the modules that
+use f}.  Att avvika från principen kallar han
+\textcquote[176]{Meyer1997OOSC}{a primary source of instability in
+software development}.  Själv anger han att idén kommer från Geschke och
+Mitchell\autocite[64]{Meyer1997OOSC}, som under namnet
+\emph{uniform references} ville att ett program skulle kunna arbeta med
+ett dataobjekt \textcquote{GeschkeMitchell1975}{in a manner which is
+dependent only on its logical or abstract properties and independent of
+its underlying concrete representation}.
+
+\paragraph{Pythons hållning.}  Python har tagit ställning för principen.
+Egenskaperna infördes i Python~2.2 som
+\textcquote{vanRossum2001Unifying}{a neat way to implement attributes
+whose usage resembles attribute access, but whose implementation uses
+method calls}, och stilguiden rekommenderar uttryckligen vanliga
+attribut framför läs- och skrivmetoder, med egenskaper som utväg när
+ett attribut senare behöver beteende:
+\textcquote{pep8}{For simple public data attributes, it is best to
+expose just the attribute name, without complicated accessor/mutator
+methods. [\dots] In that case, use properties to hide functional
+implementation behind simple data attribute access syntax}.  Samma
+hållning finns i den mest spridda designriktlinjen för C\#, vars
+egenskaper liknar Pythons: egenskaper \textcquote{Cwalina2008Properties}{should
+be seen as smart fields. They have the calling syntax of fields, and
+the flexibility of methods}.
+
+\paragraph{Om läsbarheten.}  Påståendet att attributsyntax är lättare
+att läsa än läsmetoder finns i litteraturen, men som omdöme.  Meyer
+upprepar 2022 principen, som han nu kallar \textcquote[6]{Meyer2022RightWrong}{the
+elegant principle}, och menar att läsmetoder är utfyllnad som
+\textcquote[9]{Meyer2022RightWrong}{doubly decreasing readability};
+samtidigt säger han om C\#:s egenskaper, som Pythons liknar, att de
+\textcquote[10]{Meyer2022RightWrong}{[do] not remove the need for getter
+functions}.  Ingen av de 847 arbetena mäter om den som läser kod med
+egenskaper förstår den snabbare eller säkrare än den som läser samma
+kod med läsmetoder.  Användbarhetsstudierna av programmeringsgränssnitt
+som sökningen gav (fråga S3) prövar andra designval, och frågan om
+egenskaper i C\# och Python (S8) gav nästan bara felträffar från andra
+fält.  Den enda mätning som rör läsmetoder alls gäller hur de
+används: i 102 öppna Javaprogram fann Lumpe med flera att läs- och
+skrivmetoder \textcquote[243]{Lumpe2010Properties}{are neither
+commonplace nor \enquote{evil}}, utan väljs efter vad programmets
+område kräver --- men studien jämför inte metoderna med
+attributsyntax.  Att principen fortfarande styr språkdesign visar
+Stucki med flera, som behandlar ett brott mot den i Scala som en brist
+att rätta\autocite{Stucki2018Truly}.
+
+\paragraph{Förbehållet: attributsyntaxen lovar en billig åtkomst.}  Motsökningen
+fann ingen studie som visar att egenskaper skadar, men både Pythons och
+.NET:s riktlinjer bär samma förbehåll.  PEP~8 varnar:
+\textcquote{pep8}{Avoid using properties for computationally expensive
+operations; the attribute notation makes the caller believe that access
+is (relatively) cheap}, och .NET-riktlinjen säger att
+\textcquote{Cwalina2008Properties}{[p]roperty getters should be simple
+operations and should not have any preconditions}.  Förbehållet är
+principens baksida: det skrivsätt som döljer om värdet lagras eller
+beräknas döljer också vad beräkningen kostar och om den kan misslyckas.
+För täljaren och nämnaren i bråkklassen, som bara läser ett lagrat
+värde, gäller förbehållet inte.  Ett annat förbehåll gäller principens räckvidd: Weiher och
+Hirschfeld menar att språkens stöd för enhetlig åtkomst inte har nått
+målet att resurser som filer och webbsidor ska kunna bytas ut utan att
+klienterna ändras, och att försöken kostar
+\textcquote{Weiher2013Polymorphic}{code-duplication and/or performance
+overhead} --- en invändning som gäller andra resurser än ett objekts
+attribut.  Fältets invändning mot läs- och
+skrivmetoder som sådana --- att de urholkar inkapslingen --- gav
+återigen ingen träff som rör påståendet (M3 gav studier av kodlukter i
+allmänhet), som i föreläsningen \emph{Klasser och objekt}, bilaga~D.
+
+\section{Diskussion och begränsningar}
+\label{sec:egen-diskussion}
+
+Svaret vilar på designlitteratur och riktlinjer, inte på mätningar
+(den enda mätningen, av hur läsmetoder används i Java, prövar inte
+läsbarheten):
+Meyers bok och artikel, Pythons stilguide och designanteckning och
+.NET-riktlinjen är argument från dem som utformat språken eller
+gränssnitten, och de säger samma sak.  Att ingen av de 847 arbetena
+mäter läsbarheten är ett fynd om den indexerade litteraturen, men
+sökningen hade luckor: DBLP och Semantic Scholar saknades, de fyrtio
+träffar som hämtades per fråga och databas är ett urval, och orden för
+begreppet är så vanliga i andra fält att en relevant studie kan ha
+hamnat långt ner i rangordningen.  Geschke och Mitchells, Weiher och Hirschfelds och Stucki med
+flera artiklar är lästa bara i sammanfattning.  Klassningen är modellstödd, med
+handgranskning av de kvalificerande posterna och av dem med låg
+konfidens.  Slutligen gäller de flesta källorna Eiffel, C\# och Java;
+bara PEP~8 och van Rossums anteckning gäller Python.
+
+\section{Slutsats}
+\label{sec:egen-slutsats}
+
+Ja, som designprincip, men inte som mätt fördel.  Idén att ett värde
+ska nås med samma skrivsätt oavsett om det lagras eller beräknas är
+Meyers princip om enhetlig åtkomst\autocite{Meyer1997OOSC}, med rötter
+hos Geschke och Mitchell\autocite{GeschkeMitchell1975}, och Python har
+tagit ställning för den: stilguiden rekommenderar attribut och
+egenskaper framför läs- och skrivmetoder\autocite{pep8}.  Den nytta
+principen lovar är att klassens implementation kan ändras utan att koden
+som använder den behöver ändras, inte att den är vackrare.  Att
+attributsyntaxen är lättare att läsa påstås av principens upphovsman men
+har inte mätts, och förbehållet är att syntaxen lovar en billig och
+säker åtkomst\autocite{pep8,Cwalina2008Properties}.  Därför säger
+materialet det som kan beläggas, inte att egenskaper är renare eller mer
+eleganta: att de är det Pythons stilguide rekommenderar, och att de
+låter klassen byta ett lagrat värde mot ett beräknat utan att
+användarna märker det.
+
+\section{Fortsatt arbete}
+\label{sec:egen-fortsatt}
+
+Sökningen lämnade tre saker ogjorda.  DBLP, som indexerar just
+programspråks- och programvarukonferenserna, svarade inte, och Semantic
+Scholar avvisade sin nyckel; en ny körning med dem skulle visa om en
+studie av egenskaper och läsmetoder finns i konferenslitteraturen.
+Geschke och Mitchells artikel\autocite{GeschkeMitchell1975} lästes bara i
+sammanfattning; fulltexten skulle visa hur de motiverade idén.  Och
+Meyers första upplaga från 1988, där principen först trycktes i den
+formen, fanns inte till hands.
+
+För ett säkrare svar saknas ett försök.  Ingen har, såvitt sökningen
+visar, låtit programmerare --- nybörjare eller vana --- läsa och ändra
+samma klass skriven med egenskaper och med läsmetoder och mätt tid och
+fel.  Ett sådant försök i Python, där en uppgift också kräver att ett
+lagrat värde görs om till ett beräknat, skulle pröva både läsbarheten
+och den nytta Meyer faktiskt lovar.  Visar försöket en vinst kan
+materialet säga att egenskaper är lättare att läsa; visar det ingen
+skillnad bör texten stanna vid att de är Pythons konvention och gör
+klassen lättare att ändra.
+
+\section{Träffar som rör påståendet}
+\label{sec:egen-traffar}
+
+\Cref{tab:sok-egenskaper} listar de poster som rör påståendet ---
+citerade, stödjande och kvalificerande --- med skälet till varje beslut;
+de angränsande och de felträffar som uteslöts anges som antal i
+tabelltexten, och antalet träffar per fråga står i
+\cref{tab:sok-queries-egenskaper}.
+% Author's note (verification and reproduction):
+%   scholar session : ovl-property
+%   exports         : litteratursokning/egenskaper.csv,
+%                     litteratursokning/egenskaper-full.tex
+%   searched        : 2026-10-02; providers openalex ieee wos scopus
+%                     (dblp: anti-bot wall, non-JSON reply, not run;
+%                     s2: key rejected HTTP 403, absent); limit 40 per
+%                     provider and query; wos got TS=(<query>), scopus
+%                     TITLE-ABS-KEY(<query>), openalex and ieee the
+%                     boolean string as in tab:sok-queries-egenskaper
+%   known items     : Meyer1997OOSC (author's PDF), pep8,
+%                     vanRossum2001Unifying, Cwalina2008Properties
+%                     (WebFetch of the Microsoft Learn reprint);
+%                     Meyer2022RightWrong and GeschkeMitchell1975 are in
+%                     the session (S5, S6)
+%   classification  : scholar llm context + scholar llm classify
+%                     --no-examples, batches of 50; human review of every
+%                     qualifies-claim row and every row with confidence
+%                     < 0.7 (scholar sessions decide)
+%   theme tags      : origin, readability-claim, accessor-practice,
+%                     uap-limits, uap-design-value
+%   overrides       : 8 (5 LLM keeps discarded: general books, a book
+%                     review, an encyclopedia entry; 3 LLM discards kept:
+%                     Meyer2022RightWrong and the two versions of
+%                     Weiher2013Polymorphic); dec-property.tsv
+%   hit-list table  : scholar sessions export ovl-property -f table
+%                     --bearing-only --lang sv --label sok-egenskaper
+%                     --track "Egenskaper och enhetlig åtkomst"
+%                     --theme origin="principens ursprung"
+%                     --theme readability-claim="läsbarhet, påstådd av
+%                     upphovsmannen"
+%                     --theme accessor-practice="läsmetoder i praktiken,
+%                     mätt" --theme uap-limits="principens gränser"
+%                     --theme uap-design-value="principen som designvärde"
+%                     -o litteratursokning/egenskaper-full
+%   provenance      : ltnotes.bib, keys Meyer1997OOSC GeschkeMitchell1975
+%                     Meyer2022RightWrong pep8 vanRossum2001Unifying
+%                     Cwalina2008Properties Lumpe2010Properties
+%                     Weiher2013Polymorphic Stucki2018Truly
+\input{litteratursokning/egenskaper-full}

@@ -31,7 +31,11 @@ PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 
 SRC+=		preamble.tex
 SRC+=		abstract.tex contents.tex
-SRC+=		sokprotokoll.tex
+SRC+=		sokprotokoll.tex $(wildcard bilagor/*.tex)
+# The method chapter every deck shares, and the course book's numbers
+# (bokxref.sty): a new export from the book rebuilds the notes.
+SRC+=		metodkapitel.tex bokxref.sty
+SRC+=		$(wildcard ../../../book/bok-xref.tex)
 # The appendices \input the generated hit-list tables; a regenerated table
 # must trigger a rebuild even when no .tex source changed.
 SRC+=		$(wildcard litteratursokning/*-full.tex)

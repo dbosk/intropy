@@ -1,0 +1,297 @@
+\chapter{Gör operatoröverlagring koden lättare att läsa?}
+\label{app:overlagring}
+\chapterprecis{Författaren har ännu inte granskat resultaten i den här
+  bilagan i sin helhet.}
+
+Hela materialet vilar på ett antagande som det säger rakt ut i
+\cref{sec:addition-subtraktion}: \enquote{Vi vill kunna skriva
+\mintinline{python}{frac_a + frac_b} precis som vi gör med heltal och
+flyttal.}  Bakom det ligger ett påstående om nytta, att
+\mintinline{python}{frac_a + frac_b} är lättare att läsa och förstå än
+till exempel \mintinline{python}{frac_a.add(frac_b)}.  Påståendet är
+omstritt: operatoröverlagring finns i C++ och Python men lämnades
+medvetet utanför Java.  Frågan är därför: \emph{gör
+operatoröverlagring koden lättare eller svårare att läsa och förstå,
+och under vilka villkor?}  Den prövas i båda riktningarna.
+\Cref{sec:ovl-metod} beskriver sökningen, \cref{sec:ovl-resultat} vad
+den fann, \cref{sec:ovl-diskussion} vad som begränsar svaret,
+\cref{sec:ovl-slutsats} ger svaret och \cref{sec:ovl-fortsatt} säger
+vad som återstår; \cref{tab:sok-overlagring} sist i kapitlet listar de
+träffar som rör påståendet.
+
+\section{Metod}
+\label{sec:ovl-metod}
+
+Frågan söktes ämnesdrivet och tvåsidigt med verktyget \texttt{scholar}
+den 2 oktober 2026, mot OpenAlex, IEEE Xplore, Web of Science och Scopus;
+DBLP svarade inte på maskinella frågor den dagen och Semantic Scholar
+avvisade sin nyckel.  Begreppet söktes under namnen \emph{operator
+overloading}, \emph{overloaded operators}, \emph{user-defined
+operators} och \emph{infix operators}.  Stödfrågorna kombinerar dem med
+läsbarhet och förståelse, med nytta och notation, med undervisning och
+nybörjare, och med empiriska studier av hur operatorerna används;
+motfrågorna med missbruk, förvirring och kritik, med läsbarhet och fel,
+och med beslutet att utesluta operatoröverlagring ur ett språk.
+\Cref{tab:sok-queries-overlagring} visar frågorna och antalet träffar per
+databas.
+
+% Author's note (verification and reproduction): see the block above the
+% hit-list \input at the end of this chapter.
+\begin{table}[!b]
+  \caption{Sökfrågor och antal träffar per databas,
+    operatoröverlagring och läsbarhet, 2 oktober 2026, verktyget
+    \texttt{scholar}.  S = stödfråga, M = motfråga.  Databaser: OpenAlex
+    (OA; inte \foreignlanguage{english}{open access}), IEEE Xplore
+    (IEEE), Web of Science (WoS), Scopus.  Högst 40 träffar hämtades per
+    databas och fråga, så 40 betyder \enquote{minst 40}.  Frågan visas i
+    den booleska form som skickades till OpenAlex och IEEE Xplore; Web
+    of Science fick samma sträng som \texttt{TS=(\dots)}, Scopus som
+    \texttt{TITLE-ABS-KEY(\dots)}.  DBLP svarade inte och Semantic
+    Scholar avvisade sin nyckel; de saknas.}
+  \label{tab:sok-queries-overlagring}
+    % \scriptsize: at \footnotesize the citation notes of the results,
+    % one or two pages on, outrun the margin.
+    \centering\scriptsize
+    \begin{tabular}{@{}lp{0.6\linewidth}rrrr@{}}
+      \toprule
+      & Nyckelord & OA & IEEE & WoS & Scopus \\
+      \midrule
+      S1 & \enquote{operator overloading} \textsc{and} (readability \textsc{or} comprehension \textsc{or} understandability \textsc{or} usability \textsc{or} \enquote{program comprehension})
+         & 40 & 3 & 6 & 13 \\
+      S2 & (\enquote{operator overloading} \textsc{or} \enquote{overloaded operators} \textsc{or} \enquote{user-defined operators}) \textsc{and} (benefits \textsc{or} expressiveness \textsc{or} \enquote{notational convenience} \textsc{or} \enquote{mathematical notation} \textsc{or} \enquote{domain-specific})
+         & 40 & 3 & 28 & 36 \\
+      S3 & (\enquote{operator overloading} \textsc{or} \enquote{overloaded operators} \textsc{or} \enquote{user-defined operators}) \textsc{and} (teaching \textsc{or} education \textsc{or} novices \textsc{or} students \textsc{or} \enquote{introductory programming})
+         & 40 & 4 & 5 & 10 \\
+      S4 & (\enquote{operator overloading} \textsc{or} \enquote{overloaded operators} \textsc{or} \enquote{user-defined operators}) \textsc{and} (\enquote{empirical study} \textsc{or} experiment \textsc{or} usage \textsc{or} \enquote{in practice})
+         & 40 & 9 & 22 & 36 \\
+      S5 & (\enquote{operator overloading} \textsc{or} \enquote{overloaded operators} \textsc{or} \enquote{user-defined operators} \textsc{or} \enquote{infix operators}) \textsc{and} (notation \textsc{or} syntax) \textsc{and} (readability \textsc{or} comprehension \textsc{or} \enquote{mathematical code} \textsc{or} \enquote{numerical code})
+         & 40 & 0 & 3 & 6 \\
+      \midrule
+      M1 & (\enquote{operator overloading} \textsc{or} \enquote{overloaded operators} \textsc{or} \enquote{user-defined operators}) \textsc{and} (harmful \textsc{or} abuse \textsc{or} misuse \textsc{or} confusion \textsc{or} confusing \textsc{or} criticism \textsc{or} \enquote{anti-pattern} \textsc{or} smell \textsc{or} pitfalls)
+         & 38 & 0 & 2 & 1 \\
+      M2 & (\enquote{operator overloading} \textsc{or} \enquote{overloaded operators} \textsc{or} \enquote{method overloading} \textsc{or} overloading) \textsc{and} (readability \textsc{or} comprehension \textsc{or} understandability) \textsc{and} (confusing \textsc{or} confusion \textsc{or} misconception \textsc{or} misconceptions \textsc{or} errors \textsc{or} \enquote{atoms of confusion})
+         & 40 & 21 & 40 & 3 \\
+      M3 & (\enquote{operator overloading} \textsc{or} \enquote{overloaded operators} \textsc{or} \enquote{user-defined operators}) \textsc{and} (Java \textsc{or} Kotlin \textsc{or} Scala \textsc{or} \enquote{C++} \textsc{or} Python) \textsc{and} (design \textsc{or} \enquote{language design}) \textsc{and} (omitted \textsc{or} excluded \textsc{or} controversial \textsc{or} debate)
+         & 40 & 0 & 1 & 1 \\
+      \bottomrule
+    \end{tabular}
+\end{table}
+
+Sammanlagt lämnade databaserna 571 poster, vilket efter
+sammanslagning av dubbletter blir 353 arbeten.  Alla klassades först
+med en språkmodell mot en beskrivning av frågan och fyra kategorier ---
+stödjer påståendet, kvalificerar det (motsäger, begränsar eller snävar
+in det), angränsande ämne, felträff --- och sedan för hand för varje
+post som modellen satte i en av de två första kategorierna och varje
+post med konfidens under 0,7.  Handgranskningen flyttade 30 poster som
+modellen hade räknat som stöd eller förbehåll till de angränsande eller
+felträffarna: de flesta använder operatoröverlagring som teknik men
+säger inget om läsaren.  Orden
+\emph{overload} och \emph{comprehension} ger dessutom många felträffar
+från andra fält (informationsöverflöd, läsförståelse).
+Eftersom sökningen inte gav någon studie som mäter läsbarheten söktes
+också med en allmän webbsökning efter experiment om operatoröverlagring
+och läsbarhet; den gav studier av läsbarhet i allmänhet och av
+bitoperatorer, men ingen av operatoröverlagring.  Språkkonstruktörernas
+egna motiveringar ligger utanför databaserna och hämtades som kända
+dokument i fulltext: Stroustrups historik över
+C++\autocite{Stroustrup1993History}, intervjun där Gosling förklarar
+varför Java saknar operatoröverlagring\autocite{Sutter2000CFamily},
+Pythons förslag om en egen operator för matrismultiplikation,
+PEP~465\autocite{Smith2014PEP465}, och .NET:s designriktlinjer för
+operatorer\autocite{Cwalina2008Operators}.  Meyers artikel om tio val i
+språkdesign\autocite{Meyer2022RightWrong} kom med i sökningen till
+\cref{app:egenskaper} och lästes i fulltext; två designartiklar ur den
+här sökningen\autocite{MilesJohnson1998,IchikawaChiba2017} lästes i
+sammanfattning.
+
+\section{Resultat}
+\label{sec:ovl-resultat}
+
+\paragraph{Ingen mätning.}  Ingen av de 353 arbetena, och inget som den
+allmänna webbsökningen gav, mäter om kod med överlagrade operatorer är
+lättare eller svårare att läsa än samma kod med vanliga metodanrop.
+Den största gruppen träffar använder operatoröverlagring som teknik ---
+särskilt för automatisk derivering och för matris- och tensorbibliotek
+--- och säger inget om läsaren.  Det som finns är språkkonstruktörers,
+stilguiders och forskares argument, och de pekar åt två håll.
+
+\paragraph{För.}  Stroustrup tvekade att införa överlagring i C++,
+bland annat för att den \textcquote[24]{Stroustrup1993History}{was
+reputed to make code incomprehensible}.  Hans svar byggde på erfarna
+kollegers vittnesmål, inte på en undersökning:
+\textcquote[24]{Stroustrup1993History}{several of my friends whose
+opinion I valued and whose experience was measured in decades claimed
+that their code would become cleaner if they had overloading. So what
+if one can write obscure code with overloading? It is possible to write
+obscure code in any language}.  Användningarna han hade i tankarna var
+just taltyper: \textcquote[24]{Stroustrup1993History}{complex numbers,
+matrices, and APL-like vectors}.  Pythons egen motivering när språket
+fick operatorn \mintinline{python}{@} för matrismultiplikation är
+samma: för en operation med en lång tradition av infixnotation är
+\textcquote{Smith2014PEP465}{this notation [\dots] dramatically more
+readable than any function call syntax}, och förslaget visar det med en
+statistisk formel skriven på båda sätten.  Meyer gör samma jämförelse
+för indexering: \mintinline{text}|a [i] := a [i] + 1|
+\textcquote[31]{Meyer2022RightWrong}{is easier to read than its
+default-OO-style equivalent}.  Forskare som bygger verktyg för egna
+operatorer motiverar dem likadant: att använda problemområdets notation
+\textcquote{MilesJohnson1998}{can improve program legibility and code
+comprehension within the problem domain}, och egna operatorer låter
+den som bygger ett inbäddat domänspråk definiera
+\textcquote{IchikawaChiba2017}{domain-natural notation}.
+
+% A paragraph of its own: the library authors' claims about their own
+% code are a different kind of support from the designers' arguments.
+\paragraph{Programbiblioteken.}  Ett dussin artiklar om vetenskapliga
+programbibliotek säger detsamma om sin egen kod, alla lästa i sammanfattning: att operatoröverlagring gör att
+koden kan skrivas med vanliga matematiska symboler\autocite{Weller1998Tensorial}
+eller i matematisk notation utan prestandaförlust\autocite{Hardtlein2009Expression},
+att den förbättrar läsbarheten jämfört med att skriva om
+källkoden\autocite{Kerstan2008Enabling} eller
+\textcquote{Rouson2006Formal}{greatly improved the readability of our
+code}, att den ger kod som är \textcquote{Sala2006Framework}{intuitive,
+easy-to-read, and easy-to-develop}\autocite[liknande][]{Martins2009pyMDO},
+\textcquote{Alnaes2014UFL}{compact, intuitive and readable programs},
+en \textcquote{Filho2019Process}{concise and natural syntax}, en
+\textcquote{Ostiguy1997Automatic}{greatly simplified syntax and highly
+maintainable software}, algoritmer uttryckta
+\textcquote{Kramer2015SciPAL}{in a mathematically intuitive way}, att
+komplexa tal och polynom kan användas \textcquote{Olsson2009Modelica}{in
+a convenient way}, och att den som inte kan använda den måste avstå
+från \textcquote{Ravasi2020PyLops}{the convenient linear-algebra
+syntax}.  Alla gäller talliknande typer, och inget av dem prövar
+påståendet på läsare.
+
+\paragraph{Mot.}  Gosling lämnade operatoröverlagring utanför Java,
+\textcquote{Sutter2000CFamily}{as a fairly personal choice because I had
+seen too many people abuse it in C++}, och Javas konstruktörer räknade
+den bland de \textcquote{Nilsen1998Realtime}{troublesome features} som
+de tog bort ur C och C++.  Han beskriver en informell
+enkät bland programmerare där 20--30 procent såg överlagring som
+\textcquote{Sutter2000CFamily}{the spawn of the devil}, eftersom någon
+\textcquote{Sutter2000CFamily}{used like + for list insertion and it
+makes life really, really confusing}, medan omkring tio procent,
+\textcquote{Sutter2000CFamily}{almost exclusively people who do numerical
+work}, var beroende av den, eftersom \enquote{a + b} för komplexa tal
+eller matriser stämmer med deras intuition.  .NET-riktlinjen säger
+detsamma i form av regler: operatorerna har ofta missbrukats, de ska
+undvikas utom i typer som ska kännas som inbyggda, de ska definieras
+\textcquote{Cwalina2008Operators}{in structs that represent numbers},
+och \textcquote{Cwalina2008Operators}{[o]perator overloading is useful
+in cases in which it is immediately obvious what the result of the
+operation will be}.  Meyer, som försvarar operatorer som alias, kallar
+däremot överlagring av \emph{namn} --- samma metodnamn för olika
+parametertyper --- \textcquote[13]{Meyer2022RightWrong}{useless and
+harmful in an OO context}; det är en annan mekanism än den som
+materialet använder.
+
+\paragraph{Var argumenten möts.}  De två sidorna är oense om
+språket ska tillåta överlagring, men inte om när den hjälper: när typen
+är talliknande och operatorn betyder det den betyder i matematiken.
+Det är Stroustrups exempel, Goslings tio procent, PEP~465:s skäl och
+.NET-riktlinjens regel.  Missbruket som båda sidor nämner är en
+operator vars betydelse inte är uppenbar, som \mintinline{text}|+| för
+att stoppa in i en lista.
+
+\section{Diskussion och begränsningar}
+\label{sec:ovl-diskussion}
+
+Svaret vilar på argument, inte på mätningar.  Stroustrups och Goslings
+erfarenheter är verkliga men oprövade; Goslings procentsatser kommer,
+med hans egna ord, från en \textcquote{Sutter2000CFamily}{informal
+statistical sampling}.  PEP~465 visar sin poäng med ett räknat exempel,
+inte med försökspersoner.  Att ingen av 353 arbeten mäter
+läsbarheten är ett fynd om den indexerade litteraturen, men sökningen
+hade luckor: DBLP, där programspråkskonferenserna finns, och Semantic
+Scholar saknades, IEEE Xplore gav få träffar på de långa frågorna, och
+fyrtio träffar per fråga och databas är ett urval.  Två av de citerade
+artiklarna lästes bara i sammanfattning.  Inga källor gäller nybörjare:
+argumenten gäller vana programmerare i C++, Java och Python.
+
+\section{Slutsats}
+\label{sec:ovl-slutsats}
+
+Ingen vet säkert, men källorna är ense om villkoren.  Ingen studie har
+mätt om operatoröverlagring gör koden lättare eller svårare att läsa.
+Språkkonstruktörer och stilguider på båda sidor är däremot överens om
+att den hjälper för talliknande typer, där operatorn betyder det den
+betyder i matematiken\autocite{Stroustrup1993History,Smith2014PEP465,Sutter2000CFamily,Cwalina2008Operators},
+och att den stjälper när operatorns betydelse inte är uppenbar.  Ett
+bråk är det typiska fallet där den hjälper, så materialets
+\enquote{precis som vi gör med heltal och flyttal} håller som
+designomdöme --- och materialet säger det som ett omdöme med villkor,
+inte som en mätt fördel.  Förbehållet hör till det du lär dig:
+överlagra en operator bara när resultatet är uppenbart.
+
+\section{Fortsatt arbete}
+\label{sec:ovl-fortsatt}
+
+Sökningen lämnade några saker ogjorda.  DBLP och Semantic Scholar
+saknades, och programspråkskonferensernas litteratur är därför sämre
+täckt än tidskrifternas.  Stroustrups utförligare motivering i
+\emph{The Design and Evolution of C++} fanns inte att tillgå, och Miles
+och Johnsons samt Ichikawa och Chibas artiklar\autocite{MilesJohnson1998,IchikawaChiba2017}
+lästes bara i sammanfattning.
+
+För ett säkrare svar saknas ett försök, och det är ovanligt tydligt vad
+det skulle vara.  Låt programmerare läsa och ändra samma program i två
+versioner, en med överlagrade operatorer och en med namngivna metoder,
+och mät tid och fel; variera både typen (talliknande som bråk, och
+icke-talliknande som listor) och programmerarnas vana.  Visar försöket
+att operatorerna hjälper för bråk men stjälper för andra typer, har
+konsensus fått sitt stöd och materialet kan säga det rakt ut; visar det
+ingen skillnad för nybörjare bör texten motivera operatorerna med att de
+är Pythons sätt att låta egna typer bete sig som de inbyggda, inte med
+läsbarhet.
+
+\section{Träffar som rör påståendet}
+\label{sec:ovl-traffar}
+
+\Cref{tab:sok-overlagring} listar de poster som rör påståendet ---
+citerade, stödjande och kvalificerande --- med skälet till varje beslut;
+de angränsande och de felträffar som uteslöts anges som antal i
+tabelltexten, och antalet träffar per fråga står i
+\cref{tab:sok-queries-overlagring}.
+% Author's note (verification and reproduction):
+%   scholar session : ovl-readability
+%   exports         : litteratursokning/overlagring.csv,
+%                     litteratursokning/overlagring-full.tex
+%   searched        : 2026-10-02; providers openalex ieee wos scopus
+%                     (dblp: anti-bot wall, not run; s2: key rejected
+%                     HTTP 403, absent; ieee answered -- zero cells are
+%                     real zeros, checked with a probe query at 17:53);
+%                     limit 40 per provider and query
+%   web complement  : WebSearch 'empirical study "operator overloading"
+%                     readability OR comprehension experiment developers'
+%                     (2026-10-02): readability and bitwise-operator
+%                     studies, none on overloading
+%   known items     : Stroustrup1993History (stroustrup.com/hopl2.pdf),
+%                     Sutter2000CFamily (gotw.ca), Smith2014PEP465,
+%                     Cwalina2008Operators; Meyer2022RightWrong from
+%                     session ovl-property
+%   classification  : scholar llm context + scholar llm classify
+%                     --no-examples, batches of 50; human review of every
+%                     qualifies-claim row and every row with confidence
+%                     < 0.7
+%   hit-list table  : scholar sessions export ovl-readability -f table
+%                     --bearing-only --lang sv --label sok-overlagring
+%                     --track "Operatoröverlagring och läsbarhet"
+%                     --theme designer-for="konstruktör eller forskare för"
+%                     --theme designer-against="språkkonstruktion mot"
+%                     --theme library-notation="bibliotek: notation och
+%                     läsbarhet, påstådd"
+%                     -o litteratursokning/overlagring-full
+%   provenance      : ltnotes.bib, keys Stroustrup1993History
+%                     Sutter2000CFamily Smith2014PEP465
+%                     Cwalina2008Operators Meyer2022RightWrong
+%                     MilesJohnson1998 IchikawaChiba2017 Nilsen1998Realtime
+%                     Weller1998Tensorial Kerstan2008Enabling
+%                     Hardtlein2009Expression Sala2006Framework
+%                     Martins2009pyMDO Alnaes2014UFL Rouson2006Formal
+%                     Filho2019Process Ostiguy1997Automatic
+%                     Kramer2015SciPAL Olsson2009Modelica Ravasi2020PyLops
+%   overrides       : 30 LLM kept rows (supports/qualifies) moved to adjacent-subtopic
+%                     (overloading used as a technique, no reader claim);
+%                     dec-readability*.tsv in the research directory
+\input{litteratursokning/overlagring-full}

@@ -1,0 +1,155 @@
+\chapter{Gör Pythons filfunktioner det materialet säger?}
+\label{app:dokumentation}
+\chapterprecis{Författaren har ännu inte granskat resultaten i den här
+  bilagan i sin helhet.}
+
+Materialet gör en rad påståenden om vad Pythons filfunktioner gör.  I
+\cref{sec:oppna} sägs att filen måste stängas för att det skrivna säkert
+ska nå disken, och att \mintinline{python}{with} stänger den även när ett
+särfall inträffar.  I \cref{sec:saknas} sägs att en saknad fil ger
+\mintinline{python}{FileNotFoundError}.  I \cref{sec:lasa-skriva} sägs
+att \mintinline{python}{write} inte lägger till radbrytningar, att varje
+rad som läses behåller sin radbrytning, att en slinga över filen är
+minnessnål, att \mintinline{python}{read} läser hela filen och att allt
+som läses är strängar.  I \cref{sec:typer} sägs att textläget avkodar
+filens bytes med en teckenkodning medan binärläget ger råa bytes, och
+att standardkodningen beror på datorn.  Frågan som ska besvaras är:
+\emph{stämmer allt detta?}
+
+\section{Metod}
+\label{sec:dok-metod}
+
+Det här är frågor om vad ett verktyg gör, så den avgörande källan är
+Pythons egen dokumentation, hämtad som känt dokument den 3 september
+2026: handledningens avsnitt om att läsa och skriva
+filer\autocite{PythonTutorialFiles}, referensen för
+\mintinline{python}{open}\autocite{PythonOpen} och referensen för de
+inbyggda särfallen\autocite{PythonExceptions}.  Sidorna hämtades som
+text och varje påstående söktes upp i dem ordagrant.  Ingen
+litteratursökning gjordes: dokumentationen är normerande för vad
+funktionerna gör, och en studie som säger något annat skulle beskriva
+ett fel i Python, inte i materialet.
+
+% Author's note (verification and reproduction): no scholar session.
+% Pages fetched with curl 2026-09-03 (tutorial/inputoutput.html,
+% library/functions.html, library/exceptions.html), tags stripped, quotes
+% located with a small Python script (quotes.py in the agent's scratch).
+% Bib keys: PythonTutorialFiles, PythonOpen, PythonExceptions.
+
+\section{Resultat}
+\label{sec:dok-resultat}
+
+\paragraph{Stängning och \mintinline{python}{with}.}  Ja.  Handledningen
+säger att \textcquote{PythonTutorialFiles}{It is good practice to use the
+with keyword when dealing with file objects.  The advantage is that the
+file is properly closed after its suite finishes, even if an exception
+is raised at some point}, och om den som inte gör det:
+\textcquote{PythonTutorialFiles}{If you're not using the with keyword,
+then you should call f.close() to close the file and immediately free up
+any system resources used by it}.  Att det skrivna annars kan utebli står
+i en varning: \textcquote{PythonTutorialFiles}{Calling f.write() without
+using the with keyword or calling f.close() might result in the arguments
+of f.write() not being completely written to the disk, even if the
+program exits successfully}.
+
+\paragraph{En saknad fil.}  Ja.  Referensen definierar
+\mintinline{python}{FileNotFoundError} som det särfall som kastas
+\textcquote{PythonExceptions}{when a file or directory is requested but
+doesn't exist}.
+
+\paragraph{Läsa och skriva.}  Ja, på alla fem punkterna.
+\mintinline{python}{write} lägger inte till något.  Om anropet
+\mintinline{python}|f.write(string)| säger handledningen att det
+\textcquote{PythonTutorialFiles}{writes the contents of string to the
+file, returning the number of characters written}.  Raden
+behåller sin radbrytning: \textcquote{PythonTutorialFiles}{a newline
+character (\textbackslash{}n) is left at the end of the string, and is
+only omitted on the last line of the file if the file doesn't end in a
+newline}.  Slingan är minnessnål: \textcquote{PythonTutorialFiles}{For
+reading lines from a file, you can loop over the file object.  This is
+memory efficient, fast, and leads to simple code}.  Och
+\mintinline{python}{read} utan argument läser allt --- med
+dokumentationens egen brasklapp om att det är vårt problem om filen är
+dubbelt så stor som datorns minne.  Att det lästa är strängar står i
+samma avsnitt, om \mintinline{python}{f.read(size)}:
+\textcquote{PythonTutorialFiles}{returns it as a string (in text mode)
+or bytes object (in binary mode)}.
+
+\paragraph{Text och binärt.}  Ja.  Referensen för
+\mintinline{python}{open} säger att \textcquote{PythonOpen}{Files opened
+in binary mode (including 'b' in the mode argument) return contents as
+bytes objects without any decoding.  In text mode (the default, or when
+'t' is included in the mode argument), the contents of the file are
+returned as str, the bytes having been first decoded using a
+platform-dependent encoding or using the specified encoding if given},
+och om lägena att \mintinline{python}{"w"} öppnar
+\textcquote{PythonOpen}{for writing, truncating the file first} medan
+\mintinline{python}{"a"} öppnar \textcquote{PythonOpen}{for writing,
+appending to the end of file if it exists}.
+
+\paragraph{Det som talar emot.}  Ett förbehåll kommer ur samma sidor,
+och här ändrade kontrollen påståendet: textläget använder inte UTF-8 av
+sig självt.  Referensen säger att
+\textcquote{PythonOpen}{The default encoding is platform dependent
+(whatever locale.\allowbreak getencoding() returns)}, och handledningen att
+UTF-8 är
+\textcquote{PythonTutorialFiles}{the modern de-facto standard} och att
+\mintinline{python}|encoding="utf-8"| därför rekommenderas
+\textcquote{PythonTutorialFiles}{unless you know that you need to use a
+different encoding}.  Därför säger \cref{sec:typer} att kodningen
+beror på datorn och att dokumentationen rekommenderar att ange den.
+
+\section{Diskussion och begränsningar}
+\label{sec:dok-diskussion}
+
+Svaret vilar helt på dokumentationen, som beskriver den aktuella
+utgåvan av Python och kan ändras; datumet står i litteraturlistan.  De
+påståenden materialet gör har varit stabila genom Python 3, men
+standardkodningen är ett exempel på något som är på väg att ändras ---
+dokumentationens rekommendation att alltid ange UTF-8 är just ett tecken
+på det.  Materialets exempelprogram anger ingen kodning, av enkelhet;
+det är ett medvetet val som bilagan här redovisar.
+
+\section{Slutsats}
+\label{sec:dok-slutsats}
+
+Ja, filfunktionerna gör det materialet säger, med förbehållet att
+standardkodningen i textläge beror på datorn och inte alltid är UTF-8.
+Att \mintinline{python}{with} stänger filen även vid fel, att stängningen
+behövs för att det skrivna ska nå disken, att \mintinline{python}{write}
+inte lägger till radbrytningar, att lästa rader behåller sina, att slingan
+över filen är minnessnål och att det lästa är
+strängar\autocite{PythonTutorialFiles}; att en saknad fil ger
+\mintinline{python}{FileNotFoundError}\autocite{PythonExceptions}; och att
+text- och binärläge skiljer sig i avkodningen\autocite{PythonOpen} ---
+allt står i dokumentationen med de ord materialet använder.
+
+
+\section{Fortsatt arbete}
+\label{sec:dok-fortsatt}
+
+Kontrollen gäller dokumentationen som den såg ut en enda dag
+(\cref{sec:dok-diskussion}).  Ingen jämförelse mellan Python-utgåvor
+gjordes, så bilagan vet inte vilka av påståendena som ändrats med
+tiden och vilka som stått still.  Påståendena kontrollerades mot
+dokumentationen, inte genom att köra kod; tre av dem körs ändå i
+materialet självt --- \cref{sec:oppna} kör de två programmen som visar
+att \mintinline{python}{with} stänger filen även när ett särfall
+inträffar, \cref{sec:saknas} kör den saknade filen och \cref{sec:typer}
+läser råa byte som text --- men de körningarna gjordes för
+undervisningens skull och ingår inte i den här kontrollen.
+Standardkodningen är den punkt där dokumentationen själv är i rörelse
+--- rekommendationen att alltid ange kodning är ett tecken på det ---
+och vilken förändring som är på gång har inte följts upp här.
+
+Det som skulle göra svaret hållbart över tid är ingen studie utan en
+kontroll som går att köra om: materialets egna program prövar redan tre
+av påståendena, och det som saknas är dels program för de övriga --- att
+\mintinline{python}{write} inte lägger till något, att en läst rad
+behåller sin radbrytning --- dels att köra dem mot varje Python-utgåva
+kursen stöder, så att kontrollen säger till när något slutar gälla.  En öppen
+fråga av annat slag är om exempelprogrammen borde ange kodning: att
+skriva \mintinline{python}|encoding="utf-8"| i varje anrop är
+tydligare men längre, och vilket som hjälper en nybörjare mest är inte
+undersökt.  Visar en sådan undersökning att den utskrivna kodningen
+inte kostar begriplighet, bör exemplen ange den.

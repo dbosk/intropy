@@ -92,6 +92,10 @@
 \usepackage[colorlinks]{hyperref}
 % cleveref reads its language from its own options, not babel's.
 \usepackage[swedish]{cleveref}
+% Pointers from one deck to another (\xcref, which is \cref in the book),
+% and the line that opens each foundation chapter.  The same file is linked
+% into every deck, where it gives the standalone notes the book's numbers.
+\usepackage[book]{bokxref}
 % memoir and babel call an appendix "bilaga"; cleveref's Swedish names do
 % not.  Registered after cleveref's own hook so ours wins.
 \AtBeginDocument{%
@@ -158,7 +162,6 @@
 \DeclareUnicodeCharacter{03B2}{\ensuremath{\beta}}
 \DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
 
-
 % ------------------------------------------------------------------------
 % What the decks' notes.tex adds to the preamble.
 % ------------------------------------------------------------------------
@@ -169,7 +172,6 @@
 \noweboptions{breakcode,longxref}
 \def\nwidentdefs#1{}
 \def\nwidentuses#1{}
-
 
 % ------------------------------------------------------------------------
 % Binding the decks.
@@ -206,40 +208,12 @@
 \begin{pycode}
 BOOK_DIR = os.getcwd()
 
-
 def book_enter_deck(path):
     os.chdir(os.path.join(BOOK_DIR, path))
-
 
 def book_leave_deck():
     os.chdir(BOOK_DIR)
 \end{pycode}
-
-% The decks' appendices (sokprotokoll.tex) are chapters standalone.  In the
-% book they follow their chapter, one level down: \chapter becomes
-% \section, and so on, and each keeps its letter (A, B, ...), so that a
-% pointer such as "föreläsningen Funktioner, bilaga B" holds in the book
-% too.  Everything is local to the environment.
-\makeatletter
-\newenvironment{deckappendices}{%
-  \begin{subappendices}%
-  \renewcommand{\setthesection}{\Alph{section}}%
-  \crefalias{section}{appendix}%
-  \let\book@section\section
-  \let\book@subsection\subsection
-  \let\book@subsubsection\subsubsection
-  \let\chapter\book@section
-  \let\section\book@subsection
-  \let\subsection\book@subsubsection
-  \let\subsubsection\paragraph
-  % Print the chapter's precis under the section heading, without memoir's
-  % pull-up (meant for a chapter heading) and without a ToC entry.
-  \let\chapterprecis\chapterprecishere
-  \prechapterprecisshift=0pt
-}{%
-  \end{subappendices}%
-}
-\makeatother
 
 % Without the decks' in-chapter page breaks (see \deck), the margin notes
 % of the densest pages no longer fit beside their markers, and a note
@@ -257,10 +231,10 @@ def book_leave_deck():
 % afresh and the chapter ends with its own bibliography) and a TeX group
 % (so a deck's \newcommand's and <setup> stay in its chapter).  <setup> is
 % for the deck-local settings that differ between decks, e.g. cleveref's
-% name for a list item.  The deck's appendices are not part of the
-% chapter: \deck queues them for \scienceappendices, the book's last part.
+% name for a list item.  The deck's foundation chapters are not part of
+% the chapter: \deck queues them for \scienceappendices, the book's last
+% part.
 \makeatletter
-\let\book@appendixchapters\@empty
 \NewDocumentCommand{\deck}{O{}mm}{%
   \begin{refsection}%
   \chapter{#3}%
@@ -281,69 +255,81 @@ def book_leave_deck():
   \clearpage
   \localtableofcontents*
   \clearpage
-  % A deck's few remaining page breaks (\clearpage in contents.nw, and in
-  % the search reports its appendices include) are placed at page
-  % positions of the standalone notes.  In the book the pages fall
-  % elsewhere, so the breaks would only leave short pages.  Within the
-  % chapter a \clearpage is a paragraph end; the next chapter's \chapter,
-  % outside this group, has the real one.  (The decks no longer break pages
-  % to make room for margin notes: didactic splits a crowded note instead.)
+  % A deck's few remaining page breaks (\clearpage in contents.nw) are
+  % placed at page positions of the standalone notes.  In the book the
+  % pages fall elsewhere, so the breaks would only leave short pages.
+  % Within the chapter a \clearpage is a paragraph end; the next chapter's
+  % \chapter, outside this group, has the real one.  (The decks no longer
+  % break pages to make room for margin notes: didactic splits a crowded
+  % note instead.)
   \let\clearpage\par
   \subimport{../modules/#2/}{contents.tex}%
   \printbibliography[heading=subbibintoc]%
   \pyc{book_leave_deck()}%
   \end{refsection}%
-  \g@addto@macro\book@appendixchapters{\book@appendixchapter{#1}{#2}{#3}}%
+  \book@queuedeck{#1}{#2}{#3}%
 }
 
-% The appendices of every deck, at the end of the book (author,
-% 2026-09-27): one chapter per deck, in the order of the decks' chapters,
-% named after the deck.  Inside it the deck's appendices keep their
-% letters A, B, ... (deckappendices), and since labels are global, the
-% chapter text's \cref to them, and pointers such as "föreläsningen
-% Funktioner, bilaga B", stay true.  Each appendix chapter is a refsection
-% of its own, with the bibliography of the appendices' citations.
-\newcommand{\book@appendixchapter}[3]{%
+% Den vetenskapliga grunden, the book's last part (author, 2026-11-18):
+% the method chapter that every deck shares, then one chapter per backed
+% claim, in the order of the decks' chapters and, within a deck, in the
+% order of its sokprotokoll.tex.  A chapter of the teacher's edition only
+% (\grundkapitel[ltnote]) comes after all the others, so that the two
+% editions number every other chapter alike.  Each foundation chapter is
+% a refsection of its own, with the bibliography of its citations.
+\let\book@grundchapters\@empty
+\let\book@lastgrund\@empty
+% A deck's sokprotokoll.tex lists its foundation chapters as
+% \grundkapitel{<file>} lines (bokxref.sty).  \deck reads it with
+% \grundkapitel queueing the chapter, with the deck's setup, path and
+% title, for \scienceappendices.
+\newcommand{\book@queuedeck}[3]{%
+  \begingroup
+  \def\book@q@setup{#1}%
+  \def\book@q@deck{#2}%
+  \def\book@q@title{#3}%
+  \let\grundkapitel\book@queuechapter
+  \subimport{../modules/#2/}{sokprotokoll.tex}%
+  \endgroup}
+\NewDocumentCommand{\book@queuechapter}{om}{%
+  \IfValueTF{#1}
+    {\ifbool{ltnote}{\book@queue\book@lastgrund{#2}}{}}
+    {\book@queue\book@grundchapters{#2}}}
+\newcommand{\book@queue}[2]{%
+  \xappto#1{\noexpand\book@grund
+    {\expandonce\book@q@setup}{\book@q@deck}{\expandonce\book@q@title}%
+    {#2}}}
+% One foundation chapter: bilagor/#4.tex of deck #2, under the line naming
+% the chapter whose claim it backs (bokxref.sty), with the deck's setup.
+% Its precis prints under the heading and not in the book's table of
+% contents (memoir's \chapterprecis writes it there too), followed by the
+% chapter's own table of contents, as every chapter of the book has.  The
+% chapter's number goes to the .aux for export_xref.py, which hands it to
+% the deck's standalone notes.
+\newcommand{\book@grund}[4]{%
   \begin{refsection}%
-  \chapter{#3}%
   #1%
   \pyc{book_enter_deck('../modules/#2')}%
-  % A deck with only the method appendix (A) has no searches of its own
-  % to point to; the count comes from the previous pass (the .aux).
-  \ifnum\book@appendixcount{#2}>1
-    Det här kapitlet samlar bilagorna till \cref{book:#2},
-    \emph{#3}: hur ett påstående kontrolleras mot
-    forskningslitteraturen, och de sökningar som kapitlets påståenden
-    vilar på.
-  \else
-    Det här kapitlet innehåller bilagan till \cref{book:#2},
-    \emph{#3}: hur ett påstående kontrolleras mot
-    forskningslitteraturen.
-  \fi
-  \localtableofcontents*
-  \let\clearpage\par
-  \begin{deckappendices}%
-    \subimport{../modules/#2/}{sokprotokoll.tex}%
-    \book@recordappendixcount{#2}%
-  \end{deckappendices}%
+  \bokxref@claimline{book:#2}{#3}%
+  \renewcommand{\chapterprecis}[1]{%
+    \chapterprecishere{##1}%
+    \localtableofcontents*\medskip}%
+  \subimport{../modules/#2/}{bilagor/#4}%
+  \immediate\write\@auxout{%
+    \string\bokxrefgrund{#2}{#4}{\arabic{chapter}}}%
   \printbibliography[heading=subbibintoc]%
   \pyc{book_leave_deck()}%
   \end{refsection}%
 }
-\newcommand{\scienceappendices}{\book@appendixchapters}
-% How many appendices a deck has, as the section counter stands after its
-% sokprotokoll.tex inside deckappendices (where each appendix is a
-% section).  Written to the .aux and read on the next pass; until then
-% (a first pass) a deck counts as having more than the method appendix.
-\newcommand{\book@setappendixcount}[2]{%
-  \expandafter\xdef\csname book@appcount@#1\endcsname{#2}}
-\newcommand{\book@appendixcount}[1]{%
-  \ifcsname book@appcount@#1\endcsname
-    \csname book@appcount@#1\endcsname
-  \else 2\fi}
-\newcommand{\book@recordappendixcount}[1]{%
-  \immediate\write\@auxout{%
-    \string\book@setappendixcount{#1}{\the\value{section}}}}
+% The method chapter, modules/metodkapitel.tex, which every deck's
+% standalone notes include too.
+\newcommand{\scienceappendices}{%
+  \begin{refsection}%
+  \input{../modules/metodkapitel.tex}%
+  \printbibliography[heading=subbibintoc]%
+  \end{refsection}%
+  \book@grundchapters
+  \book@lastgrund}
 \makeatother
 % The learning objectives restart in every chapter, as standalone, so their
 % hyperlink targets must name the chapter.

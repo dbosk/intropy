@@ -18,7 +18,11 @@ PYTHONTEXFLAGS=	--interpreter python:python3 --rerun=always
 
 SRC+=		preamble.tex
 SRC+=		abstract.tex contents.tex
-SRC+=		sokprotokoll.tex
+SRC+=		sokprotokoll.tex $(wildcard bilagor/*.tex)
+# The method chapter every deck shares, and the course book's numbers
+# (bokxref.sty): a new export from the book rebuilds the notes.
+SRC+=		metodkapitel.tex bokxref.sty
+SRC+=		$(wildcard ../../../book/bok-xref.tex)
 SRC+=		ltnotes.bib
 
 EXAMPLES+=	examples/dubbletter.py
