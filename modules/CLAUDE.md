@@ -174,10 +174,16 @@ objectives carry the week page's Lo-codes in a comment
 
 ## Backed claims (the ledger)
 
-A claim already backed in another deck is not redone: cite the same
-source with the provenance block copied (plus `% FOUND-VIA (here): backed
-in <deck>, <label>`) and point to it as `house-style-sv.md`, "The
-appendix pointer", says. Older provenance lines name the decks'
+A claim already backed in another deck is not redone when that chapter's
+check fits the claim exactly (the same claim, as broad and as strong):
+cite the same source with the provenance block copied (plus `% FOUND-VIA
+(here): backed in <deck>, <label>`) and point to it as
+`house-style-sv.md`, "The appendix pointer", says. When the claim here
+differs in scope or strength and it is not clear the source applies,
+re-read the source for it and say so in the block (author, 2026-11-19:
+"If it fits perfectly and we've already done the work, reuse it. But
+sometimes we might have to reread the source to see if it applies.";
+the student-facing form is `metodkapitel.tex`, sec:metod-aterbruk). Older provenance lines name the decks'
 appendices by their letters before the book (`book-binding.md`).
 
 Backed so far (question → answer):
@@ -261,8 +267,9 @@ Backed so far (question → answer):
   systems → small, contested; the gain is retrieval plus the explanation
   after the vote; `app:recap-flippat`: flipped vs lecture → ≈ 0.2 SD after bias
   correction, shrinks when the lecture is active (from the Delutvärdering
-  prgi26 report).  Not audited: är-en/har-en, queue as deque, "ett
-  särfall kan inte glömmas bort".
+  prgi26 report).  Not audited: är-en/har-en, "ett särfall kan inte
+  glömmas bort" (the deque-as-queue claim left the deck on 2026-10-18,
+  with its sets, stacks and queues, 7b61910).
 - *Operatoröverlagring* `app:egenskaper`: properties ↔ uniform access → Meyer's
   principle, the benefit is changeability, readability unmeasured;
   `app:overlagring`: overloading readability → unmeasured, designer consensus "for
