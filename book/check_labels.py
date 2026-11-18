@@ -3,7 +3,7 @@
 
 Every deck builds standalone, where its labels only have to be unique within
 the deck.  The book puts all decks into one document, so a label such as
-`app:verifiera` defined in two decks makes every `\\cref` to it resolve to
+`sec:fortsatt` defined in two decks makes every `\\cref` to it resolve to
 whichever definition LaTeX saw last.  LaTeX only warns about that, so this
 script turns it into a build failure, and says which decks collide.
 
@@ -32,8 +32,10 @@ RESTATABLE = re.compile(r"\\begin\{restatable\}(?:\[[^\]]*\])?\{[^}]*\}\{([^}]*)
 NOWEB = re.compile(r"\\sublabel\{([^}]*)\}")
 SIDECAPTION = re.compile(r"\\begin\{sidecaption\}\s*(?:\[[^\]]*\])?\s*\{")
 # The deck's sources as the book reads them.  contents.tex is woven from
-# contents.nw, so it carries the deck's own labels and noweb's.
+# contents.nw, so it carries the deck's own labels and noweb's; the
+# foundation chapters are bilagor/*.tex, listed in sokprotokoll.tex.
 SOURCES = ["abstract.tex", "contents.tex", "sokprotokoll.tex"]
+FOUNDATION = "bilagor/*.tex"
 
 
 def strip_comments(text):
@@ -58,8 +60,10 @@ def sidecaption_labels(text):
 def deck_labels(deck):
     """Return {label: kind} for one deck directory."""
     found = {}
-    for name in SOURCES:
-        path = deck / name
+    paths = [deck / name for name in SOURCES]
+    paths += sorted(deck.glob(FOUNDATION))
+    for path in paths:
+        name = path.name
         if not path.exists():
             if name == "contents.tex":
                 sys.exit(f"{path}: not woven yet; run make -C {deck} first")
