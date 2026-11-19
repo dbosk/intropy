@@ -10,8 +10,9 @@ shows the book's page numbers, which continue into volume 2.  A link
 from one volume into the other stays in the PDF as an annotation without
 a destination (a viewer says "Bad annotation destination" and the link
 does nothing): pdftk cannot remove annotations, and no PDF library for
-it (pikepdf, pypdf) is installed here.  The full PDF keeps every link.
-Volume 1 keeps the book's table of contents, which lists volume 2 too.
+it (pikepdf, pypdf) is installed here (intropy#418).  The full PDF keeps
+every link.  Volume 1 keeps the book's table of contents, which lists
+volume 2 too; volume 2 should carry it as well (intropy#417).
 
 Usage: split_volumes.py <edition.pdf> <edition.aux> <volume1.pdf> <volume2.pdf>
 """
