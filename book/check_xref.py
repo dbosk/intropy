@@ -28,6 +28,11 @@ and no deck build notices.  This check needs no book build.  It fails on
   of \\ifbool{ltnote}), and numbers each sec: label by the heading
   before it.
 
+The labels a deck defines come from its woven contents.tex
+(check_labels.deck_labels), so the check fails when a deck's
+contents.tex is older than its contents.nw; `make check-xref` weaves the
+decks first, a direct run needs current weaves.
+
 It does not number tables, figures or the didactic environments, and it
 cannot see a chapter that is not a deck (a part added to the book from
 elsewhere): those shifts show only after a book build, which

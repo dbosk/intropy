@@ -18,6 +18,12 @@ then scans each deck's sources for
 - noweb's chunk labels in the woven `contents.tex` (`NW<prefix>-...`), which
   collide when two decks are woven under the same file name.
 
+It reads the woven `contents.tex`, not `contents.nw`, so it fails when a
+deck's `contents.tex` is missing or older than its `contents.nw`: a stale
+weave would hide a label renamed in the source.  `make check-labels` and
+`make check-xref` weave the decks first; run directly, weave them
+yourself (`make -C <deck> contents.tex`).
+
 Usage: check_labels.py [book-body.tex]
 """
 
@@ -68,6 +74,12 @@ def deck_labels(deck):
             if name == "contents.tex":
                 sys.exit(f"{path}: not woven yet; run make -C {deck} first")
             continue
+        if name == "contents.tex":
+            source = deck / "contents.nw"
+            if (source.exists()
+                    and path.stat().st_mtime < source.stat().st_mtime):
+                sys.exit(f"{path}: older than contents.nw; run "
+                         f"make -C {deck} contents.tex first")
         text = strip_comments(path.read_text(encoding="utf-8"))
         for label in LABEL.findall(text) + sidecaption_labels(text):
             found[label] = "label"
