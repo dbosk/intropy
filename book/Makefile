@@ -108,6 +108,8 @@ DECK_SRC:=	$(filter-out %/slides.tex %/notes.tex,${DECK_SRC})
 # per key without looking at the others, so a key must mean the same in
 # every deck: check_bib.py fails the merge when it does not.
 DECK_BIBS=	$(addsuffix /ltnotes.bib,${DECK_DIRS})
+# The shared method chapter's sources (modules/metodkapitel.bib).
+DECK_BIBS+=	../modules/metodkapitel.bib
 ltnotes.bib: ${DECK_BIBS} book-body.tex
 	python3 check_bib.py book-body.tex
 	${RM} $@

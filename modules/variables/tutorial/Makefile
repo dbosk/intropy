@@ -35,7 +35,7 @@ SRC+=		sokprotokoll.tex $(wildcard bilagor/*.tex)
 # The method chapter every deck shares, and the course book's numbers
 # (bokxref.sty): a new export from the book, or one that appears where
 # there was none, rebuilds the notes.
-SRC+=		metodkapitel.tex bokxref.sty
+SRC+=		metodkapitel.tex bokxref.sty metodkapitel.bib
 SRC+=		$(wildcard ../../../book/bok-xref.tex)
 # The appendices \input the generated hit-list tables; a regenerated table
 # must trigger a rebuild even when no .tex source changed.

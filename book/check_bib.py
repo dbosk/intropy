@@ -9,6 +9,8 @@ version of the source.  This script compares the entries field by field
 entries differ, with the decks and the fields.  Make the entries identical
 at the source: the fuller, verified entry wins.
 
+The shared method chapter's modules/metodkapitel.bib is compared too.
+
 Usage: check_bib.py [book-body.tex]
 """
 
@@ -68,6 +70,9 @@ def main():
     decks = DECK.findall(strip_comments(body.read_text(encoding="utf-8")))
     modules = body.parent / ".." / "modules"
     bibs = {d: entries(modules / d / "ltnotes.bib") for d in decks}
+    # The shared method chapter's sources, which the book merges too.
+    bibs["metodkapitel.bib"] = entries(modules / "metodkapitel.bib")
+    decks = decks + ["metodkapitel.bib"]
     keys = set().union(*bibs.values())
     differing = 0
     for key in sorted(keys):
