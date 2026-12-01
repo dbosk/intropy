@@ -3,11 +3,15 @@
 The tables of the section "Who passed" are the output of the analysis
 exam-patterns.nw (repository vt-prog-misconceptions), written to its
 data directory's out/.  This script copies the tables the report
-inputs, unchanged except for one layout change in the wide ones: a
-smaller font and a width that reaches into the margin, so that they
-fit the notes' text block.  It then checks that every copied file
-differs from its source only in those layout lines, and fails
-otherwise, so that a recopy can never carry stale or edited numbers.
+inputs, unchanged except for one layout change in the tables that are
+wider than the notes' text block at the source's small font: they are
+set flush left in a box that reaches from the text block's left edge
+into the margin column, at the largest of small and footnotesize that
+fits text block and margin (measured, see WIDE).  A table that fits the
+text block keeps the source's layout, centred in the text block.  The
+script then checks that every copied file differs from its source only
+in those layout lines, and fails otherwise, so that a recopy can never
+carry stale or edited numbers.
 
 Usage: python3 patterns/recopy.py OUT_DIRECTORY
 """
@@ -29,29 +33,39 @@ TABLES = [
     "terminal",
     "missing",
 ]
-WIDE = {"bivariate_graded", "bivariate_q20", "flow", "within", "missing"}
+# Natural widths, measured on 1 December 2026 against the notes' text
+# block of 360pt and text block plus margin of 524pt: flow 406pt,
+# within 408pt and missing 390pt at small; bivariate_graded 572pt at
+# small, 523pt at footnotesize; bivariate_q20 561pt and 513pt.
+WIDE = {
+    "flow": "small",
+    "within": "small",
+    "missing": "small",
+    "bivariate_graded": "footnotesize",
+    "bivariate_q20": "footnotesize",
+}
 OPEN_OLD = "  \\centering\n  \\small\n  \\begin{tabular}"
-OPEN_NEW = (
-    "  \\footnotesize\n"
+ADJUST = (
     "  \\begin{adjustwidth}{0pt}"
-    "{-\\dimexpr\\marginparwidth+\\marginparsep\\relax}\n"
-    "  \\centering\n  \\begin{tabular}"
+    "{-\\dimexpr\\marginparwidth+\\marginparsep\\relax}"
 )
 CLOSE_OLD = "  \\end{tabular}\n\\end{table}"
 CLOSE_NEW = "  \\end{tabular}\n  \\end{adjustwidth}\n\\end{table}"
 LAYOUT_LINES = {
+    "\\centering",
     "\\footnotesize",
     "\\small",
     "\\end{adjustwidth}",
-    OPEN_NEW.split("\n")[1].strip(),
+    ADJUST.strip(),
 }
 
 
 def widen(text, name):
-    """Return text with the wide-table layout, or fail if it does not fit."""
+    """Return text set flush left into the margin, or fail if it differs."""
     if text.count(OPEN_OLD) != 1 or text.count(CLOSE_OLD) != 1:
         sys.exit(f"{name}: the table's layout lines are not as expected")
-    return text.replace(OPEN_OLD, OPEN_NEW).replace(CLOSE_OLD, CLOSE_NEW)
+    open_new = f"  \\{WIDE[name]}\n{ADJUST}\n  \\begin{{tabular}}"
+    return text.replace(OPEN_OLD, open_new).replace(CLOSE_OLD, CLOSE_NEW)
 
 
 def changed_lines(old, new):
@@ -76,7 +90,8 @@ def main():
             sys.exit(f"{name}: non-layout changes: {rest}")
         (target / f"{name}.tex").write_text(copy, encoding="utf-8")
         print(
-            f"{name}: copied" f"{', layout widened' if name in WIDE else ''}"
+            f"{name}: copied"
+            f"{', flush left into the margin' if name in WIDE else ''}"
         )
 
 
