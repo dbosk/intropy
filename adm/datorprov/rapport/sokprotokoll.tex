@@ -1693,3 +1693,65 @@ ages the same way.
     4.2 \#2 & \texttt{54e41efd97} & H & H & H &  &  & & & & &  \\
 \end{longtable}
 }
+
+
+\chapter{The analysis of who passed}
+\label{app:patterns}
+
+The study of \cref{sec:patterns} is a literate program,
+\texttt{exam-patterns.nw}, in the public research repository
+vt-prog-misconceptions, on its branch
+\texttt{exam-patterns}.\footnote{\patternsprogram{}; a commit named
+  here by its hash is at \patternscommits{} followed by the hash.}
+Its first section states the hypotheses and the fixed analysis and was
+committed before any measure was joined with any exam result, in commit
+\commitPrereg{}; the tests were fixed in the code committed at
+21:47 the same evening\commitTests{}, also before any such join.  A later
+subsection lists what was looked at before the first of these commits,
+and another
+the deviations from the plan.  The program tangles to
+\texttt{exam\_patterns.py} and its tests, and reuses the sibling
+debugging study's code for consent, the R-SPQ-2F scores and the
+background quiz.
+
+The program runs in three stages, each reading only what the stage
+before wrote.
+\begin{description}
+  \item[Fetch] reads Canvas, read-only, with the credentials of the
+    command-line client \texttt{canvaslms}, and writes one raw file per
+    instrument holding only the consenting students' rows; the exam
+    totals of all students are counted in memory and kept as counts.
+  \item[Derive] turns the raw files into one table with a row per
+    consenting student, keyed by login and holding no name.
+  \item[Analyse] reads that table alone and writes the aggregate
+    tables, as \LaTeX{} files and a short summary.
+\end{description}
+Every per-student file lives in a data directory outside every
+repository, readable by its owner alone.  The consent set is applied
+both when the raw files are written and when the table is derived, so
+a student who withdraws consent disappears from every file at the next
+run.  In the repository, \texttt{make test-exam-patterns} runs the
+tests, on invented data only, and \texttt{make exam-patterns} runs the
+three stages; the Makefile builds the Python environment it needs.
+The analysis is to be run again when the final grades are set and if
+a list of regular attenders arrives.
+
+The tables of \cref{sec:patterns} are the program's output as it
+wrote them, under the program's own disclosure rules.  A script in the
+report's \texttt{patterns} directory copies them and changes only the
+layout of the widest tables, a smaller font and a width into the margin;
+it checks that nothing else differs from the program's output.
+\begin{itemize}
+  \item A count of one to four is printed as \enquote{$<5$}.
+  \item A cell that a printed row or column total would give away is
+    hidden as well, the smallest other one in its line, until every
+    hidden small cell could hold at least two values; a hidden cell of
+    five or more prints as \enquote{---}.
+  \item A count beside a known total prints as a bound, such as
+    \enquote{$>97$} of 102, when the rest would be one to four.
+  \item A statistic for a group of fewer than five students is withheld
+    and printed as \enquote{---}.
+  \item The time a student spent on the exam is kept only as whether
+    they used the whole hour, and never used as a measure, since the
+    minutes could identify students.
+\end{itemize}

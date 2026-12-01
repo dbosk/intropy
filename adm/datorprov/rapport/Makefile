@@ -38,6 +38,8 @@ SRC+=		$(wildcard litteratursokning/*-full.tex)
 SRC+=		ltnotes.bib
 # The three example exams, typeset from their Canvas exports.
 SRC+=		$(wildcard exempelprov/*.tex)
+# The tables of the study of who passed, copied from the analysis's output.
+SRC+=		$(wildcard patterns/*.tex)
 
 # One line per tangled example program.  Recaps re-display these files
 # with \inputminted, so they must be built before the PDFs.
