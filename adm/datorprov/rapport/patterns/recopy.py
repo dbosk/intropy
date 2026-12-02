@@ -34,13 +34,16 @@ TABLES = [
     "missing",
     "schools-contrasts-graded",
     "schools-followup-models",
+    "zoom-contrasts-graded",
+    "zoom-followup-graded",
 ]
 # Natural widths, measured on 1 December 2026 against the notes' text
 # block of 360pt and text block plus margin of 524pt: flow 406pt,
 # within 408pt and missing 390pt at small; bivariate_graded 572pt at
 # small, 523pt at footnotesize; bivariate_q20 561pt and 513pt.  On
 # 2 December 2026: schools-contrasts-graded 543pt and 497pt;
-# schools-followup-models 390pt at small.
+# schools-followup-models 390pt at small; zoom-contrasts-graded 478pt
+# and zoom-followup-graded 420pt at small.
 WIDE = {
     "flow": "small",
     "within": "small",
@@ -49,6 +52,8 @@ WIDE = {
     "bivariate_q20": "footnotesize",
     "schools-contrasts-graded": "footnotesize",
     "schools-followup-models": "small",
+    "zoom-contrasts-graded": "small",
+    "zoom-followup-graded": "small",
 }
 OPEN_OLD = "  \\centering\n  \\small\n  \\begin{tabular}"
 ADJUST = (
