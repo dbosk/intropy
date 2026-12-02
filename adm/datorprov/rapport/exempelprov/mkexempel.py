@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Typeset the two practice exams (New Quizzes exports) as LaTeX.
+"""Typeset an exam (a New Quizzes export) as LaTeX.
 
-Usage: mkexempel.py EXPORT.json OUT.tex PREFIX
+Usage: mkexempel.py EXPORT.json OUT.tex PREFIX [--no-feedback]
+                    [--shares SHARES.json]
+
+--no-feedback leaves the items' feedback out; --shares names a JSON file
+mapping each position to the share of the students who got it right,
+printed beside the question.
 
 Every item becomes a subsection: the stem (HTML converted: paragraphs,
 lists, emphasis, inline code as \\texttt, code blocks as minted), the
@@ -202,7 +207,7 @@ def choices_list(entry, keys, feedback):
     return "\n".join(lines) + "\n"
 
 
-def render_item(item, prefix):
+def render_item(item, prefix, feedback_on=True, shares=None):
     entry = item["entry"]
     kind = entry["interaction_type_slug"]
     lo = round(math.log10(item["points_possible"])) + 1
@@ -213,6 +218,8 @@ def render_item(item, prefix):
            f"point{'s' if points != '1' else ''}, {kind}"
            + (f", drawn from bank {esc(entry['title'].split()[0])}"
               if re.match(r"\d\.\d ", entry.get("title") or "") else "")
+           + (f"; right for {shares[str(item['position'])]}"
+              if shares else "")
            + ".}\n"]
     body = entry["item_body"]
     if kind == "rich-fill-blank":
@@ -223,7 +230,7 @@ def render_item(item, prefix):
     stem = re.sub(BLANK, BOX, stem)
     out.append(stem)
     scoring = entry["scoring_data"]
-    feedback = entry.get("answer_feedback") or {}
+    feedback = (entry.get("answer_feedback") or {}) if feedback_on else {}
     if kind == "choice":
         out.append("The options; the key is marked:")
         out.append(choices_list(entry, {scoring["value"]}, feedback))
@@ -268,7 +275,7 @@ def render_item(item, prefix):
         out.append("\\end{description}")
     else:
         out.append(f"(Item type {esc(kind)} not shown.)\n")
-    general = entry.get("feedback") or {}
+    general = (entry.get("feedback") or {}) if feedback_on else {}
     names = [("neutral", "General feedback"),
              ("correct", "Feedback on a right answer"),
              ("incorrect", "Feedback on a wrong answer")]
@@ -284,13 +291,21 @@ def render_item(item, prefix):
 
 def main():
     export, target, prefix = sys.argv[1:4]
+    options = sys.argv[4:]
+    feedback_on = "--no-feedback" not in options
+    shares = None
+    if "--shares" in options:
+        with open(options[options.index("--shares") + 1],
+                  encoding="utf-8") as file:
+            shares = json.load(file)
     with open(export, encoding="utf-8") as file:
         quiz = json.load(file)
     items = sorted(quiz["items"], key=lambda i: i["position"])
-    text = ("% Generated from a `canvaslms quizzes export` of the practice\n"
+    text = ("% Generated from a `canvaslms quizzes export` of the\n"
             "% exam by mkexempel.py; do not edit by hand.\n"
             "\\begin{otherlanguage}{swedish}\n"
-            + "\n".join(render_item(i, prefix) for i in items)
+            + "\n".join(render_item(i, prefix, feedback_on, shares)
+                        for i in items)
             + "\\end{otherlanguage}\n")
     with open(target, "w", encoding="utf-8") as file:
         file.write(text)
