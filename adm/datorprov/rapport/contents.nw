@@ -1,0 +1,4000 @@
+\mode*
+
+\section[Exam]{The exam and why its question banks mattered}
+\label{sec:exam}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOStakes}.
+
+  The report opens with the exam as a whole --- its scoring, its banks,
+  its deadline --- before any single item, because a defect can only be
+  weighed against what one item counts for in this exam.  The scoring is
+  met as an exercise (\cref{ex:digits}): the digit encoding is what a
+  colleague is least likely to know, and reading a total oneself shows
+  why partial credit is impossible faster than a stated rule would.
+}%
+The Python part of DD1317 is examined by a computer exam, the
+\foreignlanguage{swedish}{\emph{Datorprov}}: a Canvas New Quiz of 60
+minutes, written in a computer room under Safe Exam Browser.  The browser
+lets the student reach the quiz and nothing else, so the tools the student
+needs are embedded in the quiz: a Python terminal that runs in the browser
+with Pyodide, written by Vahid Mosavat,\autocite{Mosavat2026} and the
+Python documentation.
+
+\begin{frame}
+  \begin{block}{The \foreignlanguage{swedish}{Datorprov}}
+    The exam is a Canvas New Quiz:
+    \begin{itemize}
+      \item 60 minutes in a computer room, under Safe Exam Browser;
+      \item a Python terminal and the Python documentation embedded in
+        the quiz;
+      \item 21 positions, three for each of the learning objectives 1--7;
+      \item each position draws one question at random from a bank of its
+        own.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+Each of the course's seven learning objectives has three positions in
+the exam,\footnote{The design with three questions per learning
+objective is Emma Riese's.} and each position draws one question at
+random from a bank of its own.  A student passes an objective with two
+of its three questions right, and the exam with every objective passed.
+Canvas gives a quiz a single total, so the points have to carry the
+objectives.  Before you read how, try it.
+
+\begin{frame}
+  \begin{exercise}\label{ex:digits}
+    A question at learning objective $L$ is worth $10^{L-1}$ points, so
+    full marks are 3\,333\,333.  To pass, a student needs two of the
+    three questions right for every objective.
+    \begin{enumerate}
+      \item A student scores 3\,213\,332.  Did the student pass?
+      \item Why may no question give partial credit?
+    \end{enumerate}
+  \end{exercise}
+\end{frame}
+
+The total holds one digit per objective, objective~1 in the units and
+objective~7 in the millions, and the pass rule becomes \enquote{every
+digit at least 2}.
+
+\begin{frame}
+  \begin{solution}[Reading the digits]
+    From objective~7 down to objective~1 the digits of 3\,213\,332 are 3,
+    2, 1, 3, 3, 3, 2.  Objective~5 has one question right of three, so
+    the student failed, high as the total looks.
+
+    Half a point at objective~2 would be 5 points, and they land in the
+    digit of objective~1.  Any fraction corrupts the digit below it, so
+    every question is scored all or nothing.
+  \end{solution}
+\end{frame}
+
+A grading script, \texttt{datorprov.sh}, a literate Bash program in the
+course repository, reads the digits from the Canvas results.  The scheme
+also fixes how much a single item weighs.  A student may get one question
+of three wrong per objective, and a defective item at a position uses up
+that one question for every student who draws it.  And since every student
+draws a single item from each bank, a defective item hits some students
+and not others.  Flawed items can change who passes, in either
+direction: a flaw that makes an item harder can fail students who know
+the material, and a cue that gives the key away can pass students who do
+not.  In one study of four medical-school exams, items that broke the
+standard rules for writing them --- mostly flaws that make items harder,
+such as negative stems and \enquote{none} or \enquote{all of the above}
+--- may have failed up to 10--15 per cent of the students tested, though
+the effect ranged from none to large between the
+exams.\autocite[133, 141]{Downing2005}\footnote{Across studies the
+effects of flawed items are usually smaller\autocite[209]{Rodriguez2011}.
+The scientific basis is in \cref{app:item-flaws}, which asks whether cues
+and options that refer to other options are flaws and whether flaws
+matter.}
+
+\begin{frame}
+  \begin{block}{Why the banks mattered}
+    One defective item decides a digit:
+    \begin{itemize}
+      \item it uses up the one question a student may miss per objective;
+      \item only the students who draw it are hit.
+    \end{itemize}
+    And the banks were hard to reach:
+    \begin{itemize}
+      \item 21 banks, 218 items, written with others and shared with
+        another course (DD1310);
+      \item Canvas's programming interface answered \texttt{Not Found}:
+        the only way in was an export from the web interface, as QTI.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The banks were shared with another course, DD1310, and written with others.
+Canvas's programming interface, which our tools use, answered
+\texttt{Not Found} for them; the only way to read them was to export the
+live quiz from the web interface as a QTI archive.  The next sitting was
+on 26 November 2026.  The work this report describes took place from 9 to
+13 November, in one long Claude Code session, with the author steering
+from the terminal and from the Canvas web interface.
+
+
+\section[Flaws]{Find the flaw: four invented items}
+\label{sec:items}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOFlaws}.
+
+  The colleagues judge the items before they hear about any defect
+  (try first, tell later), so that the four checks of
+  \cref{sec:workflow} answer something they have just tried to do.  The
+  question stays the same for all four, \enquote{Would you keep the
+  item?}, and does not say where to look.
+
+  \textbf{Variation pattern}: contrast, four values of one dimension at
+  once.
+  \textbf{What varies} across \cref{ex:item-crash,ex:item-order,%
+  ex:item-cue,ex:item-nota}: the check that exposes the flaw ---
+  running the program, trying every order, measuring the bank, seeing the
+  item as one student sees it.
+  \textbf{What stays invariant}: a plausible item on a beginner's topic,
+  shown with its key, that reads as correct.
+
+  The items are invented because the repository is public; each copies
+  the flaw of a real item, not its content.
+}%
+Before the workflow, four items for you to judge.  They are invented ---
+none of them is a real exam question --- but each has a flaw we found in
+the real banks.  Answer each item, then decide whether you would
+keep it on the exam.
+
+\begin{frame}[fragile]
+  \begin{exercise}[Item 1]\label{ex:item-crash}
+    \mode<presentation>{\setminted{fontsize=\scriptsize}}%
+    \begin{columns}[T]%
+    \begin{column}{0.66\linewidth}%
+    The item shows a program:
+<<[[vowels.py]]>>=
+def count_vowels(word):
+    """Return the number of vowels in word"""
+    count = 0
+    for letter in word:
+        if letter in vowels:
+            count += 1
+    return count
+
+
+def main():
+    """Print the number of vowels in a word"""
+    vowels = "aeiouy"
+    print(count_vowels("banana"))
+
+
+if __name__ == "__main__":
+    main()
+@
+    \end{column}%
+    \begin{column}{0.32\linewidth}%
+    It asks: \enquote{What does it print?}  Options: (A)~\texttt{3},
+    (B)~\texttt{0}, (C)~\texttt{6}, (D)~an error message; key: A.
+
+    Would you keep the item?
+    \end{column}
+    \end{columns}
+  \end{exercise}
+\end{frame}
+
+The item looks like an ordinary reading exercise: a loop, a condition, a
+counter.  The quickest way to answer it is also the way to check it.
+
+\begin{frame}[fragile]
+  \begin{solution}[Item 1: the key crashes]
+    Running the program settles it:
+    \runpython[showcommand]{examples/vowels.py}
+    The key is wrong: the right answer is D.
+  \end{solution}
+\end{frame}
+
+The variable [[vowels]] is local to [[main]], and [[count_vowels]] cannot
+see it.  The item's author read the program as if it could --- the very
+misconception about scope that an item at this objective might test.  In
+the real banks one keyed program used the caller's variables and stopped
+with a [[NameError]]; another never printed its \enquote{not found}
+message, because a flag was set outside the [[if]] that should have set
+it.  A reader who reads such a program the way its author meant it sees
+nothing wrong; anyone who runs it sees the defect at once.
+
+\begin{frame}[fragile]
+  \begin{exercise}[Item 2]\label{ex:item-order}
+    The item asks you to put these lines in order, so that the program
+    prints \texttt{27}:
+\begin{minted}{python}
+print(total)
+for number in numbers:
+total = 0
+    total += number
+numbers = [4, 8, 15]
+\end{minted}
+    The key is the order in which the lines must be.  Would you keep the
+    item?
+  \end{exercise}
+\end{frame}
+
+An ordering item, also called a Parsons problem, is graded against the
+one order its author keyed.  That is safe only if no other order works.
+
+\begin{frame}[fragile]
+  \begin{solution}[Item 2: two orders work]
+    A program that tries every order of the lines finds two that print
+    \texttt{27}:
+    \runpython[showcommand]{examples/parsons.py}
+  \end{solution}
+\end{frame}
+
+Canvas accepts one of them; a student who chooses the other gets no
+points for a working program.
+
+Such items are used on programming exams, and in the first study of
+them as exam questions their scores correlated notably with the scores
+for writing code,\autocite{denny2008} though later work shows that the
+two are not interchangeable.\autocite{wu2024,newar2025} That an ordering
+item can have more than one valid order is known: Ihantola and Karavirta,
+who named the problem, called such ambiguous solutions perhaps the
+biggest problem of assessing Parsons problems automatically, when the
+assessment is based on the order of the
+lines.\autocite[IIP-127]{ihantola2011}%
+\footnote{The scientific basis is in \cref{app:parsons}, which asks how
+ordering items are used in exams and whether one order is enough.}
+Two assignments whose order does not matter are one way for an ordering
+item to get a second solution.  The real banks also had the
+opposite: items where no order worked at all, because a stray apostrophe
+or a double space in one of the given lines broke every arrangement of
+them.  The program that found the two orders is developed in
+\cref{sec:checker}.
+
+\begin{frame}
+  \begin{exercise}[Item 3]\label{ex:item-cue}
+    The item asks: \enquote{What happens when a function reaches its end
+    without a \texttt{return} statement?}  The options are
+    \begin{itemize}
+      \item[A] It returns \texttt{0}.
+      \item[B] It raises an error.
+      \item[C] It returns the last value it computed.
+      \item[D] It returns \texttt{None}, which the caller gets as the
+        value of the call.
+    \end{itemize}
+    and the key is D.  Would you keep the item?
+  \end{exercise}
+\end{frame}
+
+Item~3 is correct: its key is right, and every distractor is wrong.  Its
+flaw is in the form of the options.
+
+\begin{frame}
+  \begin{solution}[Item 3: the key is the longest option]
+    A student who knows nothing about return values can still pick D: it
+    is the longest option and the only qualified one.  In one item that
+    is a small cue.  In a bank it is a pattern:
+    \begin{itemize}
+      \item in two real banks the key was the longest option in nine of 11
+        and in eight of 10 items;
+      \item in a third, the same pattern of correct answers held in six of
+        its seven items.
+    \end{itemize}
+  \end{solution}
+\end{frame}
+
+Item-writing guidelines advise keeping the options about equal in
+length and free of clues to the key.\autocite{HaladynaDowningRodriguez2002}
+The advice rests mostly on consensus rather than
+tests,\autocite[204]{Rodriguez2011} but where it has been tested, a
+longer key made items easier,\autocite[209]{Rodriguez2011} and in a
+series of experiments examinees answered cued items right far more often
+when they could compare the options than when they saw them one at a
+time.\autocite[247]{Willing2015}\footnote{Other studies of the length
+cue found weak or no effects.\autocite{Martinez2009,Casu2019} The
+scientific basis, and its reservations, are in \cref{app:item-flaws}.}
+A cue like this one is found by looking at the bank as a test-wise student
+would, not at a single item: count how often the key is the longest
+option, the only one written in the course's style, or the odd one out in
+a near-identical pair.  The fix is a matter of design: make the
+distractors as specific as the key, or the key as plain as the
+distractors.
+
+\begin{frame}
+  \begin{exercise}[Item 4]\label{ex:item-nota}
+    The item asks: \enquote{Which of these can you use as a variable name
+    in Python?}  Its author wrote the options in this order:
+    \begin{itemize}
+      \item[A] \texttt{2nd\_place}
+      \item[B] \texttt{my-score}
+      \item[C] \texttt{class}
+      \item[D] None of the above
+    \end{itemize}
+    The key is D.  Canvas shuffles the options for each student.  Would
+    you keep the item?
+  \end{exercise}
+\end{frame}
+
+The item is correct as its author wrote it: [[2nd_place]] starts with a
+digit, [[my-score]] holds a minus sign and [[class]] is a keyword.  But
+the author's order is not the order the students see.
+
+\begin{frame}
+  \begin{solution}[Item 4: \enquote{above} after shuffling]
+    One student sees the options in this order:
+    \begin{itemize}
+      \item[A] None of the above
+      \item[B] \texttt{class}
+      \item[C] \texttt{2nd\_place}
+      \item[D] \texttt{my-score}
+    \end{itemize}
+    For this student \enquote{the above} is nothing at all.  An option
+    that refers to the other options depends on their order, and the
+    platform does not keep the order.
+  \end{solution}
+\end{frame}
+
+The guidelines advise avoiding \enquote{all of the above} and using
+\enquote{none of the above} with care,\autocite[205--206]{Rodriguez2011}
+and the studies disagree about the harm: in one experiment \enquote{none
+of the above} made items harder only when it was the
+key.\autocite{Pachai2015}\footnote{A formal analysis concludes that
+there seems to be no harm in it.\autocite[271]{Persson2025} The
+scientific basis is in
+\cref{app:item-flaws}.}  Shuffling gives a reason that holds whatever one
+thinks of those.  The rewritten banks have
+no option that refers to other options.
+
+\begin{frame}
+  \begin{summary}
+    Four flaws, and four checks that expose them:
+    \begin{enumerate}
+      \item run the program;
+      \item try every order;
+      \item measure the bank;
+      \item look at the item as one student sees it.
+    \end{enumerate}
+    Reading an item the way its author meant it shows none of them.
+  \end{summary}
+\end{frame}
+
+
+\section[Workflow]{The workflow}
+\label{sec:workflow}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOWorkflow}.
+
+  The workflow is shown whole, as one figure, before its steps
+  (\cref{fig:workflow}), and every step is then paired with what it guards
+  against (\cref{tab:workflow}), so that the four checks of
+  \cref{sec:items} reappear as parts of the steps rather than as a list
+  to remember.
+}%
+The four checks are cheap for one item.  A bank of 218 items needs all of
+them on every item, and more: the rewritten items must be written in the
+course's own style, verified on the real platform, given feedback, and
+drawn into an exam.  \Cref{fig:workflow} shows the ten steps, and
+\cref{tab:workflow} what each of them guards against.
+
+\begin{figure}[htbp]
+  \centering
+  \workflowfigure
+  \caption{The workflow of the rewrite, read as a snake: steps 1--5 in
+    the top row from the left, steps 6--10 in the bottom row from the
+    right.  Steps 2 and 4 are the author's decisions, and the author
+    made the export in step 1; agents did the rest, and the orchestrator
+    checked the result of every step.}
+  \label{fig:workflow}
+\end{figure}
+
+\mode<presentation>{%
+  \begin{frame}
+    \begin{block}{Ten steps}
+      \centering
+      \workflowfigure
+    \end{block}
+  \end{frame}
+}
+
+\begin{table}[htbp]
+  \caption{What each step of the workflow in \cref{fig:workflow} guards
+    against.  The numbers are those of the figure.}
+  \label{tab:workflow}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}WR@{}}
+    \workflowtablehead
+    \workflowrowsA
+    \workflowrowsB
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\mode<article>{\subsection{Export, convert and verify}}
+
+The author exported the live quiz from the web interface: a QTI archive
+with 21 banks and 218 questions of five types --- single choice, multiple
+answers, ordering, matching and fill in the blank.  An agent wrote a
+converter to the JSON format of \texttt{canvaslms}, the command-line tool
+we use for Canvas.  It then uploaded every bank to a sandbox course,
+exported it again, and compared what came back with what went in, field by
+field, with a checker written separately from the converter.  The checker
+was itself tested by planting errors in converted banks (a mutation
+test).  All 218 questions came back as they went in.
+
+A converter that drops a field, or turns a code block's indentation into
+something else, would otherwise have changed questions without anyone
+noticing: the round trip through the real platform is what makes the
+converted banks trustworthy enough to rewrite.
+
+\mode<article>{\subsection{Decide how to draw}}
+
+Canvas has no programming interface for creating New Quiz item banks, so
+rewritten banks could not be put back as banks.  A Classic quiz with
+question groups draws a question per student, but has no ordering
+questions.  The author chose to draw per sitting: one question for each
+position, the same for every student in that sitting, with the answer
+options still shuffled per student.  Each draw leaves a record, so that a
+student who retakes the exam never meets the same question again.
+
+Drawing per sitting also answers the problem of \cref{sec:exam}.  When
+every student draws an item of their own from each bank, students in one
+sitting answer different questions, and a hard or defective item hits only
+the students who draw it.  When the draw is made once for the sitting,
+every student in it meets the same 21 questions, so such an item hits all
+of them, not some.  Sittings still differ from each other, since each
+sitting has a draw of its own.
+
+\mode<article>{\subsection{A style guide from the course itself}}
+
+An item in a style the students never met tests the style, not the
+objective.  One agent, with five reader agents, compiled how the course
+material writes Python --- docstrings, naming, f-strings, [[with open]],
+what is and is not taught --- with a file and line number as evidence for
+every rule.  The author pointed to a second source: every run of code in
+every lecture and tutorial (\foreignlanguage{swedish}{\emph{övning}}) is
+recorded with learnlog, a Python package that stores every run of a
+program --- its source code changes, command-line arguments, standard
+input, output and error, and unhandled exceptions --- in a Git
+repository.\autocite{Bosk2026learnlog}  A second
+agent added that evidence: 18 sessions, about 900 runs, 33 sessions in the
+interactive interpreter.
+
+Where the course was inconsistent, the author decided.  Identifiers are in
+English; docstrings are one line of Swedish naming the parameters and the
+return value; all three ways to expose an attribute --- getters,
+[[@property]] and public attributes --- are allowed, since the students
+saw all three; only constructs the course teaches appear, so negative
+indices are allowed, because they were explained live, and so is
+[[f"{x=}"]], which the recordings show in use in several sessions and
+which, the author confirms, was also explained.
+
+The style guide has a second use, which is about cues.  A distractor may
+break the course's style only in the aspect the item tests.  Otherwise the
+one option written as the course writes it is the key, and a student who
+has merely seen the course's code can find it.
+
+\mode<article>{\subsection{Seven rewriters}}
+
+Seven agents rewrote the banks in parallel, one per learning objective and
+three banks each, all from one written brief.  Its rules turn the checks
+of \cref{sec:items} into requirements.
+
+Every program and every option was run.  Every ordering item was tried in
+every order of its lines and every indentation, so that exactly one
+works.  No option refers to other options, since the answers are shuffled.
+Scoring is all or nothing, as the digits require, and each bank keeps at
+least eight items.  Every change is logged with its evidence, and every
+bank was uploaded to the sandbox and verified by exporting it again.
+
+\mode<article>{\subsection{Trying every order}\label{sec:checker}}
+
+\leavevmode\ltnote{%
+  The checker is developed here, after its run was shown with
+  \cref{ex:item-order}, so that the program answers a question the reader
+  already has: how was the second order found?  The slides show only what
+  it does and its result; the code is for the notes, where it can be read
+  in full.
+}%
+The second order of Item~2 was found by a program.  Testing every
+order is what Ihantola and Karavirta proposed for Parsons problems: an
+environment \textcquote[IIP-127]{ihantola2011}{that tests all the possible
+combinations, alerts the author about alternative solutions, and leaves it
+for the author to decide which of the solutions should be accepted}.  The
+idea is brute force: an ordering item has few lines, five lines have
+$5! = 120$ orders, and running 120 small programs takes a fraction of a
+second.  We give the program's layout first and refine its parts as the
+reasoning needs them.
+
+\mode<presentation>{%
+  \begin{frame}
+    \begin{block}{\texttt{parsons.py}: trying every order}
+      The checker behind Item~2:
+      \begin{itemize}
+        \item builds the program of each of the $5! = 120$ orders of the
+          lines;
+        \item runs each with \texttt{exec} in a fresh namespace and
+          catches what it prints;
+        \item keeps the orders that print what the key prints, after
+          checking that the key itself runs.
+      \end{itemize}
+      Result: 2 of 120 orders print \texttt{27}.  The code is in the
+      notes.
+    \end{block}
+  \end{frame}
+}
+
+\begin{frame}<article>[fragile]
+  \begin{block}{\texttt{parsons.py}}
+    \mode<presentation>{\setminted{fontsize=\scriptsize}}%
+    The layout of the checker:
+<<[[parsons.py]]>>=
+"""Find the orders of a Parsons problem's lines that work"""
+
+<<checker's imports>>
+
+<<the item's lines and key>>
+
+
+<<checker's helper functions>>
+
+
+def main():
+    """Print every order that prints what the key prints"""
+    <<run the key to see what a working order prints>>
+    <<try every order, keep those that print the same>>
+    <<print the working orders>>
+
+
+if __name__ == "__main__":
+    main()
+@
+  \end{block}
+\end{frame}
+
+The item is its lines, in the order the student sees them, and its key,
+the order the item's author accepted, given as positions in that list.
+
+\begin{frame}<article>[fragile]
+  \begin{block}{The item}
+    The lines of Item~2 and its key:
+<<the item's lines and key>>=
+LINES = [
+    "print(total)",
+    "for number in numbers:",
+    "total = 0",
+    "    total += number",
+    "numbers = [4, 8, 15]",
+]
+KEY = (2, 4, 1, 3, 0)
+@
+  \end{block}
+\end{frame}
+
+An order is a tuple of positions, and the program it gives is those lines
+joined.  The indentation is part of each line here, as the student sees
+it; the rewriters' checkers also tried every indentation, for items whose
+lines are shown flush left.
+
+\begin{frame}<article>[fragile]
+  \begin{block}{From an order to a program}
+    An order picks the lines:
+<<checker's helper functions>>=
+def program(order):
+    """Return the program with LINES in the given order"""
+    return "\n".join(LINES[index] for index in order)
+@
+  \end{block}
+\end{frame}
+
+To compare an order with the key we need what each program prints.  We
+run the program inside the checker with [[exec]] and catch what it prints
+with [[redirect_stdout]].  Most orders fail: a [[for]] without a body is
+an [[IndentationError]], a variable used before its assignment a
+[[NameError]].  A failing order is simply not a solution, so any exception
+gives [[None]]; [[SyntaxError]] and [[IndentationError]] are exceptions
+like the others.  Every run gets a fresh, empty namespace ([[{}]]), so an
+order cannot borrow a variable that an earlier order defined.
+
+\begin{frame}<article>[fragile]
+  \begin{block}{What a program prints}
+    Running a program inside the checker:
+<<checker's helper functions>>=
+def output(source):
+    """Return what source prints, or None if it fails"""
+    printed = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(printed):
+            exec(source, {})
+    except Exception:
+        return None
+    return printed.getvalue()
+<<checker's imports>>=
+import contextlib
+import io
+@
+  \end{block}
+\end{frame}
+
+This checker needs no time limit, because its only loop runs over a fixed
+list; an item with a [[while]] loop needs one, since some order may loop
+forever.  Nor does it need more than one run per order, because the
+program reads no input.  For a program that reads input, every order must
+be tried on several inputs: an order can agree with the key on one input
+and not on another.
+
+The key's output is the standard.  The key is not trusted to be the only
+working order --- that is the point of the checker --- but it must work,
+or every failing order would match its failure.  That is Item~1's flaw
+again, and the checker reports it rather than comparing against it.
+
+\begin{frame}<article>[fragile]
+  \begin{block}{The standard to compare with}
+    The key must work:
+<<run the key to see what a working order prints>>=
+expected = output(program(KEY))
+if expected is None:
+    print("The key itself fails.")
+    return
+@
+  \end{block}
+\end{frame}
+
+Then every order is run and compared with the key.  [[permutations]]
+gives all $5! = 120$ orders of the five positions.
+
+\begin{frame}<article>[fragile]
+  \begin{block}{Every order}
+    Try each order and keep those that print what the key prints:
+<<try every order, keep those that print the same>>=
+orders = list(itertools.permutations(range(len(LINES))))
+working = []
+for order in orders:
+    if output(program(order)) == expected:
+        working.append(order)
+<<checker's imports>>=
+import itertools
+@
+  \end{block}
+\end{frame}
+
+Last, the program prints how many orders work, and each of them.  A sound
+item gives one; Item~2 gives two.
+
+\begin{frame}<article>[fragile]
+  \begin{block}{The report}
+    Print the working orders:
+<<print the working orders>>=
+print(f"{len(working)} of {len(orders)} orders print {expected}")
+for order in working:
+    print(program(order))
+    print()
+@
+  \end{block}
+\end{frame}
+
+\begin{frame}<article>[fragile]
+  \begin{example}[The whole checker (\texttt{parsons.py})]
+    \label{ex:checker-whole}
+    Putting each part in place of its name gives the whole program:
+    \inputminted{python}{examples/parsons.py}
+  \end{example}
+\end{frame}
+
+Its run is the one shown with Item~2.
+
+\mode<article>{\subsection{Three independent reviewers}}
+
+Three further agents reviewed the rewritten banks, two or three objectives
+each.  They ran everything with harnesses of their own, read the
+rewriters' change logs only after forming their own view, and looked for
+cues (length, grammar, patterns), wrong keys and personal data.  They
+found no blockers, six major defects and about 40 minor ones; the original
+rewriters fixed all of them in one round.
+
+\mode<article>{\subsection{Feedback on every option}}
+
+Every item got feedback, modelled on the practice exam written the same
+week (\cref{sec:rest}): a neutral text, a text for a right answer, one
+for a wrong answer, and one text per option, 588 option texts in all.
+The neutral text has three parts, in Swedish:
+\foreignlanguage{swedish}{\enquote{Tänk på}} (what to think about),
+\foreignlanguage{swedish}{\enquote{Prova}} (how to check it in the Python
+terminal) and \foreignlanguage{swedish}{\enquote{I kursen}}
+(where in the course to study).  Every pointer into the course was checked
+against a real heading or a recorded live-coding session, and every claim
+about code was run.  A wrong-answer text never names the key.
+
+\Cref{sec:feedback-example} shows the feedback of an invented item as a
+student sees it.  Feedback of this kind, which explains and points to
+what to study, is what meta-analyses of feedback on computer-based items
+find most effective on average: clearly more than feedback that only
+says right or wrong, and somewhat more than showing the correct
+answer.\autocite{vanderkleij2015,mertens2022} The margin over the correct
+answer is small, though, and one analysis found none for multiple-choice
+items;\autocite[1764]{mertens2022} and feedback does not always help: in
+about a third of the studies in two large meta-analyses it lowered
+performance.\autocite[156]{shute2008}\footnote{Students also skip
+explanations, more so when the feedback comes late or when they have
+already been shown the correct
+answer.\autocite{vanderkleij2012,manez2020} The scientific basis is in
+\cref{app:feedback}, which asks whether feedback that explains helps more
+than right or wrong, and when it does not.}  That students who had been
+shown the correct answer seldom opened the explanation\autocite[65]{%
+manez2020} is one reason to keep the key out of the wrong-answer texts,
+though not a measured gain in learning.  Feedback that a student reads
+only after an exam is delayed feedback, where the evidence is mixed; a
+practice exam, with its feedback right after each attempt, is where such
+texts are best supported.
+
+\mode<article>{\subsection{A literate drawing program}}
+
+The draw is done by a program, \texttt{dra.nw}, a literate program in
+Python.  The draw is seeded and reproducible, and every sitting leaves a
+record: the seed, checksums of every input, the version of Python.  An
+option ([[--undvik]], \enquote{avoid}) takes earlier records, so a student
+who retakes the exam never meets the same question twice.  The program
+refuses to write a file that git would track, since the repository is
+public and the drawn exam is exam content, and it never writes to Canvas.
+An independent agent reviewed it twice; it has 38 tests, and every bug we
+planted in it (every mutant) made a test fail.  \Cref{sec:draw-example}
+runs it on an invented exam.
+
+\mode<article>{\subsection{An example exam}}
+
+Finally an example exam was drawn and created, unpublished, in the
+sandbox course for the author to read: 21 items, full marks 3\,333\,333,
+every item checked against the draw after an export.  A second example
+draw, from the banks after the rework of \cref{sec:second-round}, is
+printed in full as Exempelprov~3 (\cref{sec:ep3}).
+
+\mode<article>{\subsection{Who did what}}
+
+About 20 agents took part: one converter, one style agent with five
+readers, one for the live coding, seven rewriters, three reviewers, one
+author and one reviewer of the drawing program.  Most ran on the most
+capable model available.  The orchestrator --- the agent session the
+author talked to --- held the decisions and checked every agent's result
+itself: leak scans, counts, consistency across banks.  We did not measure
+the cost.
+
+
+\section[Output]{What the tools produced, on invented items}
+\label{sec:output}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOWorkflow}.
+
+  The workflow is abstract until a colleague sees what its steps
+  produce, so this section runs the steps on invented material: one item
+  through the rewrite and its feedback, the real drawing program on an
+  invented exam, and the reviewers' measurement of a cue.  Every example
+  is invented because the repository is public.  Each has one slide; the
+  code and the full output are for the notes.
+}%
+The examples in this section are output of the workflow's tools, run on
+invented material when this report was built; no real item appears.  We
+follow one invented item from the style of the old banks to the course's
+style (\cref{sec:rewrite-example}) and show its feedback as a student
+sees it (\cref{sec:feedback-example}); then we draw a small invented exam
+with the real drawing program (\cref{sec:draw-example}) and measure a cue
+in its banks the way the reviewers did (\cref{sec:guess-example}).
+
+\mode<article>{\subsection{A rewrite, before and after}%
+\label{sec:rewrite-example}}
+
+The \enquote{before} is written in the style of the old banks:
+Swedish identifiers, no docstrings, a string built with [[+]] and
+[[str]], and options among which the key is the only full sentence and the
+longest.  The \enquote{after} follows the rules of the course's style
+guide: English identifiers, a one-line Swedish docstring that names the
+parameter and says what is returned, an f-string, formatted by black,
+and options of one form, none of them longer than the key.  It stays a
+short fragment to trace, without [[main]], which the style guide allows
+for such items.
+
+\begin{frame}[fragile]
+  \begin{example}[An invented item, before and after]
+    \label{ex:rewrite}
+    \mode<presentation>{\setminted{fontsize=\tiny}\scriptsize}%
+    Both versions ask \enquote{Vilken utskrift ger programmet?}
+    \begin{columns}[T]%
+    \begin{column}{0.47\linewidth}%
+    Before:
+<<[[before.py]]>>=
+def medel(siffror):
+    summa = 0
+    for s in siffror:
+        summa = summa + s
+    return summa / len(siffror)
+
+
+betyg = [4, 5, 3]
+print("Medel: " + str(medel(betyg)))
+@
+    Options: \texttt{4}; \texttt{12}; \enquote{Ett fel}; key
+    \enquote{Medel: 4.0}.
+    \end{column}%
+    \begin{column}{0.51\linewidth}%
+    After:
+<<[[after.py]]>>=
+def mean(grades):
+    """Returnerar medelvärdet av betygen grades."""
+    total = 0
+    for grade in grades:
+        total += grade
+    return total / len(grades)
+
+
+grades = [4, 5, 3]
+print(f"Medelvärdet är {mean(grades)}.")
+@
+    Options: \enquote{Medelvärdet är 4.}; key \enquote{Medelvärdet är
+    4.0.}; \enquote{Medelvärdet är 12.0.}; \enquote{Medelvärdet är
+    1.0.}
+    \end{column}
+    \end{columns}
+  \end{example}
+\end{frame}
+
+The two programs compute the same thing, and running them shows it; the
+output differs only in its wording, since the course prints whole
+sentences that end with a full stop.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[Both versions run]
+    The old version:
+    \runpython[showcommand]{examples/before.py}
+    and the new:
+    \runpython[showcommand]{examples/after.py}
+  \end{example}
+\end{frame}
+
+The options changed more than the code.  In the old version a student
+who only knows that a program prints sentences picks the key; in the new
+one every option is a sentence, the key is not the longest, and each
+distractor is what a particular misconception gives: integer division
+gives \texttt{4}, forgetting to divide gives \texttt{12.0}, and keeping
+only the last grade gives \texttt{1.0}.
+
+\mode<article>{\subsection{Feedback as the student sees it}%
+\label{sec:feedback-example}}
+
+The rewritten item's feedback, in Swedish as the students read it, laid
+out the way the quiz shows it after an attempt: each option with its own
+text, then the text for a right or a wrong answer and the neutral text.
+The reference in \foreignlanguage{swedish}{\enquote{I kursen}} is real:
+the lecture \foreignlanguage{swedish}{\emph{Variabler och utskrifter}}
+explains, in its section \foreignlanguage{swedish}{\emph{Datatyper}},
+that division with [[/]] always gives a float.  The text for a wrong
+answer, and the texts of the wrong options, do not name the key.
+
+\begin{frame}
+  \begin{example}[The feedback of the rewritten item]
+    \label{ex:feedback-shown}
+    \mode<presentation>{\scriptsize}%
+    \begin{otherlanguage}{swedish}
+    Vilken utskrift ger programmet?
+    \begin{description}
+      \item[Medelvärdet är 4.] Så blir det med heltalsdivision,
+        \texttt{//}.  Vilken division står i funktionen?
+      \item[Medelvärdet är 4.0. (rätt)] Rätt: summan 12 delat med 3 är
+        4.0, eftersom \texttt{/} alltid ger ett flyttal.
+      \item[Medelvärdet är 12.0.] 12 är summan av betygen.  Vad gör
+        funktionen med summan innan den returneras?
+      \item[Medelvärdet är 1.0.] Så blir det om bara det sista betyget
+        räknas.  Vad händer med \texttt{total} i varje varv?
+      \item[Rätt svar] Ja: funktionen summerar betygen och delar med
+        antalet, och \texttt{/} ger alltid ett flyttal.
+      \item[Fel svar] Följ \texttt{total} genom slingan, och tänk på
+        vilken typ divisionen ger.
+      \item[Allmänt] Tänk på: vilken typ \texttt{/} ger, även när
+        divisionen går jämnt ut.  Prova: kör \texttt{print(12 / 3)} i
+        terminalen.  I kursen: föreläsningen \emph{Variabler och
+        utskrifter}, avsnittet \emph{Datatyper}.
+    \end{description}
+    \end{otherlanguage}
+  \end{example}
+\end{frame}
+
+\mode<article>{\subsection{A draw with the real program}%
+\label{sec:draw-example}}
+
+The drawing program reads a template and a directory of banks.  For this
+report we invented three banks of four items each,
+\texttt{draw/banks/1.1.json} to \texttt{1.3.json}, and a template with
+three positions worth a point each, so that the exam's total, three
+points, is the sum the program checks.  The program
+writes its quiz file and its record under [[examples/]], which git
+ignores: it refuses any path that git would track.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[The first draw]
+    \label{ex:draw-first}
+    The first sitting, with a fixed seed:
+    % The run first removes the outputs of an earlier build: dra.py never
+    % overwrites a record, by design.  commandtext shows the dra.py call.
+    \runshell[showcommand, breaklines,
+      commandtext={../dra.py draw/template.json --banker draw/banks
+      --seed 1 --prov examples/q1.json --protokoll examples/r1.json},
+      deps={../dra.py, draw/template.json}]{rm -f examples/q1.json
+      examples/r1.json; ../dra.py draw/template.json --banker draw/banks
+      --seed 1 --prov examples/q1.json --protokoll examples/r1.json}
+    It prints nothing when all goes well.  A small program,
+    \texttt{show\_draw.py} below, prints an excerpt of the two files:
+    \runpython[showcommand, args={examples/r1.json examples/q1.json}]{%
+      examples/show_draw.py}
+  \end{example}
+\end{frame}
+
+The record holds the seed and a checksum of the template and of every
+bank, so that anyone can tell whether a new draw with the same seed would
+give the same exam; the quiz file holds the drawn items with the points
+of their positions.  The program that prints the excerpt is short.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[\texttt{show\_draw.py}]
+    It reads each file named on the command line and prints what kind of
+    file it is:
+<<[[show_draw.py]]>>=
+"""Print an excerpt of dra.py's draw records and quiz files"""
+
+import json
+import sys
+
+
+def show_record(path, record):
+    """Print the seed, the checksums and the drawn titles of a record"""
+    avoided = [entry["path"] for entry in record["avoided"]]
+    print(f"{path}: seed {record['seed']}, avoided {avoided}")
+    checksums = [record["template"]["sha256"][:8]]
+    for bank in record["banks"].values():
+        checksums.append(bank["sha256"][:8])
+    print(f"  checksums: {' '.join(checksums)}")
+    titles = [slot["title"] for slot in record["positions"]]
+    print(f"  drawn: {', '.join(titles)}")
+
+
+def show_quiz(path, quiz):
+    """Print the title, the total and the items of a quiz file"""
+    settings = quiz["settings"]
+    print(f"{path}: {settings['title']}, {settings['points_possible']} p")
+    for item in quiz["items"]:
+        title = item["entry"]["title"]
+        print(f"  {item['position']}: {title}, {item['points_possible']} p")
+
+
+def main():
+    """Print an excerpt of every file named on the command line"""
+    for path in sys.argv[1:]:
+        with open(path, encoding="utf-8") as file:
+            data = json.load(file)
+        if "positions" in data:
+            show_record(path, data)
+        else:
+            show_quiz(path, data)
+
+
+if __name__ == "__main__":
+    main()
+@
+  \end{example}
+\end{frame}
+
+At the next sitting the first record is given to [[--undvik]], and no
+question drawn the first time can be drawn again.
+
+\begin{frame}[fragile]
+  \begin{example}[A second draw that avoids the first]
+    \label{ex:draw-second}
+    \mode<presentation>{\setminted{fontsize=\scriptsize}}%
+    The retake avoids what the first sitting drew:
+    \runshell[showcommand, breaklines,
+      commandtext={../dra.py draw/template.json --banker draw/banks
+      --seed 2 --undvik examples/r1.json --prov examples/q2.json
+      --protokoll examples/r2.json},
+      deps={../dra.py, draw/template.json}]{rm -f examples/q2.json
+      examples/r2.json; ../dra.py draw/template.json --banker draw/banks
+      --seed 2 --undvik examples/r1.json --prov examples/q2.json
+      --protokoll examples/r2.json}
+    \runpython[showcommand, args={examples/r1.json examples/r2.json}]{%
+      examples/show_draw.py}
+  \end{example}
+\end{frame}
+
+With four items per bank and one drawn per sitting, a bank lasts four
+sittings before [[--undvik]] runs out of questions; the program then
+stops with an error, unless it is told explicitly that repeats are
+allowed.  The same mechanism keeps the example draws out of the real exam:
+the record of Exempelprov~3 (\cref{sec:ep3}) is given to [[--undvik]]
+when the real exam is drawn, so none of its 21 items can appear there.
+
+\mode<article>{\subsection{Measuring a cue}\label{sec:guess-example}}
+
+The reviewers measured cues by playing the test-wise student: a guessing
+rule is run against every item of a bank, and the number of keys it finds
+is compared with what random guessing finds.  We wrote some of the
+invented items above with the old banks' cue, the key as the only long
+option, to see whether the measurement shows it.  The program takes the
+banks on its command line.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[\texttt{guess.py}]
+    The layout of the program:
+<<[[guess.py]]>>=
+"""Count how often simple guessing rules find the key in a bank"""
+
+import html
+import json
+import re
+import sys
+
+
+<<guessing rules>>
+
+
+<<reading the items of a bank>>
+
+
+def main():
+    """Print how many keys each rule finds in the banks given"""
+    items = []
+    for path in sys.argv[1:]:
+        items.extend(bank_items(path))
+    <<print what each rule finds>>
+    <<print what random guessing finds>>
+
+
+if __name__ == "__main__":
+    main()
+@
+  \end{example}
+\end{frame}
+
+A rule sees only the options, never the stem, and returns the position
+of the option it would tick.  We give it four rules: the longest option,
+the shortest, the first option of 30 characters or more, and always the
+third, a rule that knows nothing at all.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[The rules]
+    Each rule picks an option by its form alone:
+<<guessing rules>>=
+def longest(options):
+    """Return the position of the longest option, the first if tied"""
+    best = 0
+    for index, option in enumerate(options):
+        if len(option) > len(options[best]):
+            best = index
+    return best
+
+
+def shortest(options):
+    """Return the position of the shortest option, the first if tied"""
+    best = 0
+    for index, option in enumerate(options):
+        if len(option) < len(options[best]):
+            best = index
+    return best
+
+
+def first_long(options):
+    """Return the position of the first option of LONG characters or more"""
+    for index, option in enumerate(options):
+        if len(option) >= LONG:
+            return index
+    return 0
+
+
+def third(options):
+    """Return the position of the third option, whatever it says"""
+    return 2
+
+
+LONG = 30
+RULES = [
+    ("pick the longest", longest),
+    ("pick the shortest", shortest),
+    (f"pick the first of {LONG}+ characters", first_long),
+    ("always pick the third", third),
+]
+@
+  \end{example}
+\end{frame}
+
+The items are on the New Quizzes format, as in the banks: the options are
+HTML fragments, and the key is the identifier of one of them.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[Reading a bank]
+    The options as plain text, and the position of the key:
+<<reading the items of a bank>>=
+def plain(fragment):
+    """Return the text of an HTML fragment, without its tags"""
+    return html.unescape(re.sub(r"<[^>]+>", "", fragment))
+
+
+def bank_items(path):
+    """Return (options, position of the key) for each item of a bank"""
+    with open(path, encoding="utf-8") as file:
+        bank = json.load(file)
+    items = []
+    for item in bank["items"]:
+        entry = item["entry"]
+        choices = entry["interaction_data"]["choices"]
+        options = [plain(choice["item_body"]) for choice in choices]
+        ids = [choice["id"] for choice in choices]
+        items.append((options, ids.index(entry["scoring_data"]["value"])))
+    return items
+@
+  \end{example}
+\end{frame}
+
+Then each rule is run against every item, and random guessing gives the
+standard: one over the number of options, summed over the items.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[The table]
+    What each rule finds, and what chance finds:
+<<print what each rule finds>>=
+print(f"{'Rule':<36}Keys found")
+for name, rule in RULES:
+    found = 0
+    for options, key in items:
+        if rule(options) == key:
+            found += 1
+    print(f"{name:<36}{found} of {len(items)}")
+<<print what random guessing finds>>=
+chance = 0
+for options, key in items:
+    chance += 1 / len(options)
+label = "guessing at random (expected)"
+print(f"{label:<36}{chance:.1f} of {len(items)}")
+@
+  \end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+  \begin{example}[Measuring a cue in the invented banks]
+    \label{ex:guess}
+    Four guessing rules against the 12 invented items:
+    \runpython[showcommand, breaklines,
+      args={draw/banks/1.1.json draw/banks/1.2.json draw/banks/1.3.json}]{%
+      examples/guess.py}
+  \end{example}
+\end{frame}
+
+Ticking the longest option finds five keys of 12, against three for
+random guessing; the rule of 30 characters finds the same five and one
+more by its fallback, the first option.  The cue we planted is there to
+measure.  In the bank that a rewriter tested
+with a dozen rules, the best rule found two keys of nine
+(\cref{sec:lessons}).
+
+\section{Results}
+\label{sec:results}
+
+The 218 questions in the 21 banks became 198, with between eight and 12
+in each bank, as \cref{tab:banks} shows.  The rewriters removed
+duplicates and items that belonged to another objective, and wrote new
+items where a bank was short: three banks grew.
+
+\begin{table}[htbp]
+  \begin{sidecaption}{The number of items per bank before and after the
+    rewrite.  Bank $n$ of objective $L$ is the bank that draws the $n$th
+    question at learning objective $L$; \enquote{$18\to12$} means 18
+    items before and 12 after.}[tab:banks]
+    \footnotesize
+    \banktable
+  \end{sidecaption}
+\end{table}
+
+\mode<presentation>{%
+  \begin{frame}
+    \begin{block}{218 items became 198}
+      \centering
+      \footnotesize
+      \banktable
+    \end{block}
+  \end{frame}
+}
+
+Of the 198, 94 are single choice, 47 multiple answers, 20 fill in the
+blank, 19 ordering and 18 matching.  All 198 have a neutral, a right and a
+wrong feedback text, and the options have 588 texts of their own.
+
+\leavevmode\ltnote{%
+  The defects are grouped by the check that found them, not by bank or
+  by type, so that the four checks of \cref{sec:items} return as the
+  structure of the results: the same dimension, now with the real
+  values.
+}%
+The defects in the live banks, each confirmed by running code, fall into
+the classes of \cref{sec:items} and a few more.
+
+\begin{frame}
+  \begin{block}{Found by running}
+    \begin{itemize}
+      \item Keys that crash: the caller's variables used
+        (\texttt{NameError}).
+      \item A \enquote{not found} message never printed: a flag set
+        outside its \texttt{if}.
+      \item Wrong keys: a loop the key said gives 28 gives 21; two
+        items with no correct option.
+      \item Options that can never work: an \texttt{IndentationError},
+        arguments \texttt{print} does not have.
+      \item \texttt{except} for errors never raised at run time
+        (\texttt{SyntaxError}).
+      \item A harmful fix as key: catching \texttt{TypeError} to hide a
+        missing \texttt{int()}.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The last of these is worth a moment.  The key did make the program
+survive bad input --- by catching the exception that the missing
+conversion caused, so that the program then rejected even valid
+input.  An
+item that rewards that fix teaches it.
+
+\begin{frame}
+  \begin{block}{Found by trying orders, measuring, reading the bank}
+    \begin{itemize}
+      \item Ordering items with two valid orders, or none (a stray
+        apostrophe, a double space).
+      \item The key the longest option in nine of 11 and eight of 10 items
+        of two banks; the same answer pattern in six of seven items of another.
+      \item Exact duplicates, six in one bank alone; items in the wrong
+        bank.
+      \item A note to a colleague, visible to students; real staff names
+        and e-mail addresses in one item.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The reviews of the rewritten banks found no blocker.  The six majors were
+cues (option length, and a near-identical pair of options that always
+contained the key), an ambiguity that a student running the code would
+hit, a made-up personal identity number (\foreignlanguage{swedish}{%
+personnummer}), and a fill-in item that tested the wrong objective.  None
+was a wrong key.
+
+
+\section[Round 2]{A second round: an independent exam, copy and paste,
+  and time}
+\label{sec:second-round}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOFlaws,RapportLOWorkflow}.
+
+  The second round is told in the order it happened: a comparison
+  exposed a property of the banks that none of the four checks of
+  \cref{sec:items} looks for, and the colleagues meet it as a try-first
+  question (\cref{ex:paste}) before the numbers.  The adversarial review
+  is a second try-first (\cref{ex:beat}) on an invented item in the
+  reworked format, so that the ways around it are found, not listed.
+
+  \textbf{Variation pattern}: contrast in one dimension, what a Python
+  terminal can answer: an item it answers (\cref{ex:paste}), an item it
+  does not answer by running the example (\cref{ex:format-h}), an item
+  whose answer it shows but not the reason (\cref{ex:format-n}); and
+  once on real, public items (\cref{ex:pair}), a sibling of an item
+  before the rework against the item after it, so that the invented
+  contrast is seen to hold for the banks.
+  \textbf{What stays invariant}: short programs on taught topics.
+}%
+The banks had passed four kinds of check when a second look, a day
+later, found something none of them looks for.  This section is
+that second round: what an exam written without the banks did
+differently, the property that comparison exposed, the rework that
+followed, the ways around it and a recount after it, and how long the
+exam now takes to read.
+Like the lessons, it is this case's experience.
+
+\mode<article>{\subsection{An exam written without the banks}%
+\label{sec:comparison}}
+
+One agent had written an exam from the course material alone, without
+seeing the banks (\cref{sec:rest}); it is printed in full in
+\cref{sec:ep2}, next to Exempelprov~1, Emma Riese's earlier practice
+exam for the course, meant to correspond to the old shared banks with
+one item per position (\cref{sec:ep1}). A comparison agent then coded
+all 219 items, 198 from the banks and 21 from the independent exam, on a
+scheme written before any coding: cognitive level, the role of the
+exam's Python terminal, the context of the item, the rationale of the
+distractors, and length. A second coder, of the same model family, coded
+51 items again; the agreement (Cohen's $\kappa$) was 0.97 for level,
+0.83 for the terminal's role, 0.74 for context and 0.90 for the
+distractors.
+
+\begin{frame}
+  \begin{block}{The banks against an exam written without them}
+    Coded on a scheme written first; a second coder on 51 items
+    ($\kappa$ 0.74--0.97).
+    \begin{itemize}
+      \item Pasting the code into the terminal gives the key: 88 of 198
+        bank items (44\,\%), six of 21 independent ones.
+      \item Pure recall: 23\,\% against none; filler distractors: 13 items
+        against none.
+      \item Constructs from two weeks or more: 27\,\% against 86\,\%.
+      \item Write a program and run it: none against two.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The independent exam was not better at everything: it took about 1.7
+times as much reading per sitting.  But it differed in kind.  Two of its
+items asked the student to write and run a program, one following a
+\texttt{while} sequence for 113 steps, one counting 500 numbers with a
+dictionary (questions 5 and 16, \cref{ep2:q5,ep2:q16}), and none of the
+banks did.  Its items combined constructs
+from two or more weeks of the course far more often.  And in 88 of the
+198 bank items, pasting the shown code into the exam's terminal gave the
+key; in three learning objectives a student could reach two of three in
+every possible draw that way.  Much of this was inherited: the rewrite
+had kept each bank's formats.
+
+\mode<article>{\subsection{Copy, paste, run}\label{sec:paste}}
+
+The terminal is there so that students can check their reasoning, as they
+would when programming.  Before reading what the comparison counted, try
+the item yourself.
+
+\begin{frame}[fragile]
+  \begin{exercise}[Item 5]\label{ex:paste}
+    The item shows a program and asks what it prints:
+\begin{minted}{python}
+total = 0
+for n in [3, 1, 4, 1, 5]:
+    if n > 2:
+        total += n
+print(total)
+\end{minted}
+    The options are \texttt{14}, \texttt{12}, \texttt{3} and \texttt{5}.
+    A Python terminal is open beside the quiz.  What does the item
+    measure?
+  \end{exercise}
+\end{frame}
+
+The item is correct, and on paper it tests tracing a loop with a
+condition.  With a terminal it tests something else.
+
+\begin{frame}
+  \begin{solution}[Item 5: copy, paste, run]
+    Pasting the program into the terminal prints \texttt{12}.  The item
+    measures whether the student can copy and paste.  The author:
+    \enquote{Copy-pasting code to answer the question is not really
+    testing any skill beyond being able to copy and paste and run the
+    code.  Not what we want to measure.}
+  \end{solution}
+\end{frame}
+
+The one study we found that watched students answer tracing items with an
+interpreter at hand saw exactly this: on computer-based exams
+\textcquote[115]{HassanZilles2021}{students can achieve significantly
+higher scores on tracing problems than they do on similar paper-based
+questions, through brute-force execution of the provided code}, and in
+its small think-aloud sample there was \enquote{effectively no
+correlation} between the two formats.%
+\footnote{A think-aloud study with five tracing sessions; its authors are
+\enquote{cautiously optimistic} about reverse tracing, items that give the
+output and ask for an input.  The scientific basis is in
+\cref{app:komplement}, which asks what an exam with a Python terminal can
+still measure, and what makes a pool of items fair.}  Running code shows
+the output, not the reason for it: students with output alone corrected
+errors in the data flow but not in the control
+flow.\autocite{HassanZilles2022}  The author decided to rework the 88
+items.
+
+\mode<article>{\subsection{Two formats a terminal does not answer}}
+
+The 88 items in 11 banks were reworked into two formats.  In the first,
+H, the stem says what a function should do and gives an example, and the
+question is which version is right for every input: the example passes
+at least two of the options, and an unnamed, natural case separates them.
+In the second, N, the output is shown and the question is why: every
+false explanation agrees with the output and with a quick run.  Filler
+distractors and feedback that named the key were fixed in the same round,
+and items that ask the student to write and run a program were postponed
+to the next sitting, because they would have required a longer exam than
+the 60 minutes already set.
+
+\begin{frame}[fragile]
+  \begin{example}[Format H, invented]\label{ex:format-h}
+    \mode<presentation>{\setminted{fontsize=\scriptsize}}%
+    \enquote{\texttt{largest} should return the largest number of a
+    non-empty list; \texttt{largest([3, 7, 2])} returns \texttt{7}.
+    Which version is right for every list?}
+\begin{minted}{python}
+def largest(numbers):
+    best = ...    # (1)
+    for n in ...: # (2)
+        if n > best:
+            best = n
+    return best
+\end{minted}
+    The options fill the gaps:
+    (A)~\texttt{0}, \texttt{numbers};
+    (B)~\texttt{numbers[0]}, \texttt{numbers};
+    (C)~\texttt{numbers[0]}, \texttt{numbers[:-1]};
+    (D)~\texttt{numbers[-1]}, \texttt{numbers[1:]}.
+  \end{example}
+\end{frame}
+
+The function is shown once, with gaps, and the options carry only the
+lines that differ; we come back to why in \cref{sec:time}.  Running the
+four versions on the stem's example and on a few ordinary lists shows how
+the item works: every version passes the example, and each wrong one
+fails one natural case --- a list of negative numbers, a largest number
+last or first.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[The four versions on four lists]
+    A small program builds each version and runs it:
+<<[[versions.py]]>>=
+"""Run four versions of largest on the stem's example and other lists"""
+
+TEMPLATE = """
+def largest(numbers):
+    best = {start}
+    for n in {loop}:
+        if n > best:
+            best = n
+    return best
+"""
+VERSIONS = {
+    "A": ("0", "numbers"),
+    "B": ("numbers[0]", "numbers"),
+    "C": ("numbers[0]", "numbers[:-1]"),
+    "D": ("numbers[-1]", "numbers[1:]"),
+}
+CASES = [[3, 7, 2], [-3, -1], [1, 2, 9], [9, 1, 2]]
+
+
+def version(start, loop):
+    """Return the function largest with the gaps filled in"""
+    namespace = {}
+    exec(TEMPLATE.format(start=start, loop=loop), namespace)
+    return namespace["largest"]
+
+
+def main():
+    """Print what each version returns for each list"""
+    print(f"{'list':<12}" + "".join(f"{name:>4}" for name in VERSIONS))
+    for case in CASES:
+        row = f"{str(case):<12}"
+        for start, loop in VERSIONS.values():
+            row += f"{version(start, loop)(case):>4}"
+        print(row)
+
+
+if __name__ == "__main__":
+    main()
+@
+    Its run:
+    \runpython[showcommand]{examples/versions.py}
+  \end{example}
+\end{frame}
+
+\begin{frame}[fragile]
+  \begin{example}[Format N, invented]\label{ex:format-n}
+    \mode<presentation>{\setminted{fontsize=\scriptsize}}%
+    The program and its output are shown:
+\begin{minted}{python}
+counts = {}
+for word in ["cat", "dog", "cat"]:
+    counts[word] = counts.get(word, 0) + 1
+print(counts)  # {'cat': 2, 'dog': 1}
+\end{minted}
+    \enquote{Why does \texttt{cat} get 2?}
+    (A)~\texttt{get} gives 0 for a word not yet in \texttt{counts}, and
+    each occurrence adds one.
+    (B)~\texttt{get} first adds the word with the value 0, and the
+    assignment then adds one.
+    (C)~A loop over a list counts repeated elements, and \texttt{get}
+    reads that count.
+  \end{example}
+\end{frame}
+
+In format N, a run confirms the output but cannot tell the explanations
+apart; the student has to know what [[get]] does.  Exempelprov 3, a draw
+from the rewritten banks, has real items in both formats: question 4 is of
+format H (\cref{ep3:q4}) and question 15 of format N
+(\cref{ep3:q15}).  Question 4 was reworked from an item that asked how
+many times a loop prints a word.  That item is not public, but
+Exempelprov~1, the earlier practice exam, has a sibling of it: the same
+template with other numbers, not the very item that was reworked
+(\cref{ep1:q6}).  \Cref{ex:pair} shows the two side by side.
+
+\begin{frame}
+  \begin{example}[A real pair: before and after the rework]\label{ex:pair}
+    \mode<presentation>{\setminted{fontsize=\tiny}\scriptsize}%
+    On the left a sibling of the item before the rework, on the right the
+    item after it.
+    \def\pairbefore{%
+      \textbf{Exempelprov 1, question 6}\only<article>{
+      (\cref{ep1:q6})}: how many times is \texttt{hej} printed, with
+      \texttt{antal = 25} before the loop?
+      \inputminted{python}{examples/ep1-q6.txt}
+      Options \texttt{25}, \texttt{24}, \texttt{15}, \texttt{14}; key
+      \enquote{\foreignlanguage{swedish}{Inga gånger}} (none).}%
+    \def\pairafter{%
+      \textbf{Exempelprov 3, question 4}\only<article>{
+      (\cref{ep3:q4})}: which condition makes \texttt{halvings} right for
+      every whole number of 1 or more?  \texttt{halvings(15)} should give
+      \texttt{3}.
+      \inputminted[breaklines]{python}{examples/ep3-q4.txt}
+      Options \texttt{while} with (A)~\texttt{number \% 2 == 0 and number
+      > 2}; (B, key)~\texttt{number > 1}; (C)~\texttt{number > 2};
+      (D)~\texttt{number // 2 > 1}.}%
+    \mode<presentation>{\textbytext{\pairbefore}{\pairafter}}%
+    \mode<article>{\textbytext*{\pairbefore}{\pairafter}}%
+  \end{example}
+\end{frame}
+
+Pasting question 6 after [[antal = 25]] prints nothing: the run itself
+shows the key, no lines.  Question 4 does not give way to pasting.  On
+the stem's own example, 15, two of the four conditions give 3, and they
+part only on a number that passes 2 on its way to 1, such as 16 or 2,
+which the stem does not name.  The question is shown as the author's
+review of this report left it, after the draw: the example became an odd
+number, so that no student takes the halvings to work for even numbers
+only, and option C was changed so that two options still pass the
+example.  With the old option A beside it, the key would have been the
+option closest to all the others, the centre cue of
+\cref{sec:hypotheses}; the bank's own check rejected that, and A got a
+second bug.
+
+\begin{frame}<article>[fragile]
+  \begin{example}[The pair run]
+    A small program cuts the code of both questions from
+    \cref{app:exempelprov}, runs question 6 and fills the gap of
+    question 4 with each condition:
+<<[[pair.py]]>>=
+"""Run Exempelprov 1 question 6 and Exempelprov 3 question 4"""
+
+import contextlib
+import io
+from pathlib import Path
+
+HERE = Path(__file__).parent
+CONDITIONS = {
+    "A": "number % 2 == 0 and number > 2",
+    "B": "number > 1",
+    "C": "number > 2",
+    "D": "number // 2 > 1",
+}
+
+
+def lines_printed():
+    """Return how many lines question 6 prints after antal = 25"""
+    code = "antal = 25\n" + (HERE / "ep1-q6.txt").read_text()
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        exec(code, {})
+    return len(output.getvalue().splitlines())
+
+
+def halvings(condition):
+    """Return question 4's function with the gap filled by condition"""
+    code = (HERE / "ep3-q4.txt").read_text()
+    namespace = {}
+    exec(code.replace("____", f"while {condition}:"), namespace)
+    return namespace["halvings"]
+
+
+def main():
+    """Print the run of question 6 and the four versions of question 4"""
+    print(f"Question 6 prints {lines_printed()} lines.")
+    print("Question 4, halvings(n):")
+    print(f"{'n':>4}" + "".join(f"{name:>4}" for name in CONDITIONS))
+    for n in [15, 16, 2]:
+        row = f"{n:>4}"
+        for condition in CONDITIONS.values():
+            row += f"{halvings(condition)(n):>4}"
+        print(row)
+
+
+if __name__ == "__main__":
+    main()
+@
+    Its run:
+    \runpython[showcommand]{examples/pair.py}
+  \end{example}
+\end{frame}
+
+Formats of this kind
+have some support: items that give the output and ask for the input held
+up better against an interpreter,\autocite{HassanZilles2021} and items
+asking for the output of inputs that tracing alone cannot reach agreed
+with explaining code in plain English and were more
+reliable.\autocite{AlBluwi2025}  Whether H and N items measure what the
+course wants is not known; the item statistics after the sitting will
+give a first answer.
+
+\mode<article>{\subsection{Adversarial review}}
+
+The reworked items went through three rounds of review by agents told to
+beat them: to find the key without the understanding the item asks for.
+Try it on the invented item.
+
+\begin{frame}[fragile]
+  \begin{exercise}[Beat the format-H item]\label{ex:beat}
+    Take the format-H item about \texttt{largest} again.  You do not know
+    what goes wrong with negative numbers, but you have the terminal.
+    How could you find the key anyway?
+  \end{exercise}
+\end{frame}
+
+In this invented item one way needs no terminal at all: the key is the
+majority of the options, gap by gap.  [[numbers[0]]] stands in two
+options of four and [[numbers]] in two, and only B has both.  The three
+rounds found that and six other ways around the first rework.
+
+\begin{frame}
+  \begin{solution}[Ways around the first rework]
+    The three rounds found:
+    \begin{itemize}
+      \item A line-wise majority vote over the options rebuilds the key.
+      \item A taught debug print, \texttt{print(f"\{line=\}")}, reveals
+        the key.
+      \item A near-twin of the key is killed by the stem's own example.
+      \item A false statement contradicts a printed value.
+      \item A wrong explanation suggests the experiment that refutes it.
+      \item An option loops forever and hangs the exam's terminal.
+      \item One new item has two defensible answers.
+    \end{itemize}
+  \end{solution}
+\end{frame}
+
+Each was fixed and the review repeated.  The last one is a reminder that
+a rework makes new items, and new items have new defects.
+
+\mode<article>{\subsection{Fixing cues creates cues}}
+
+Besides the terminal's role, the first rework also dealt with cues.  One
+cue the reviews had measured was option length: in two of the live banks
+the key was the longest option in nine of 11 and eight of 10 items
+(\cref{sec:results}), so a test-wise student who always picks the
+longest option scores well above chance there. The orchestrator, the
+agent session the author talked to (\cref{sec:workflow}), turned this
+into a rule for every item: the key must not be the longest option. Each
+rewriter applied it item by item. Over a whole bank, the rule produced
+the opposite cue: in some banks the key was never the longest option and
+never the shortest, so a student who dropped both extremes was left with
+a guess between the two in the middle. Items cut to three options had
+the key as the middle length. A cue is a pattern across the items of a
+bank, not a property of one item, so what worked was a check per bank:
+run each guessing rule against the whole bank and compare the keys it
+finds with what random guessing finds, as the reviewers did
+(\cref{sec:guess-example}). The mistake was in the orchestrator's own
+brief, which stated the rule per item. The same brief also invited
+write-and-run items, although the author had decided to leave them for a
+later sitting; one rewriter wrote two, and they were kept as drafts for
+that sitting instead of entering the banks.
+
+\begin{frame}
+  \begin{block}{Fixing cues creates cues}
+    \begin{itemize}
+      \item Rule per item: \enquote{the key is not the longest}.
+      \item Result per bank: the key never the longest nor the shortest;
+        drop both, and a guess between two is left.
+      \item Three options: the key the middle length.
+      \item The fix: a check per bank against chance, as the guessing
+        rules do.
+    \end{itemize}
+    The orchestrator's own brief stated the rule per item, and invited
+    write-and-run items that the author had left for a later sitting.
+  \end{block}
+\end{frame}
+
+\mode<article>{\subsection{A recount after the rework}\label{sec:recount}}
+
+Two days after the comparison, agents coded all 198 items again on the
+terminal's role alone, with the comparison's definition: an item gives
+the key by pasting when running the shown code, or each option, on what
+the item itself states and comparing the result with the stem leaves only
+the key.  Every item with code was run.  \Cref{app:codes} lists the code
+of every item, by its bank position and identifier, in the comparison, in
+the recount and after the rework that followed it.  Four items still gave
+the key by pasting, in two ways.  Two invented items show the two ways in
+\cref{ex:recount-items}: they are not bank items, which stay private, but
+each has the structure of the real ones and gets its code for the same
+reason.
+
+One of the four was a reworked item of format H whose stem stated the
+result for every input the function takes, 12 in all, so trying them all
+left only the key; the invented item about months works the same way.
+The other three were not reworked: they asked which calls of a function
+are fine, and every wrong call ended in an error, so keeping the calls
+that ran gave the key, as with the invented calls of [[area]].
+
+\begin{frame}<article>[fragile]
+  \begin{example}[Two invented items that give the key by pasting]
+    \label{ex:recount-items}
+    Both items are invented, not taken from the banks.  In the first, a
+    function should return the number of days in each month of a year
+    that is not a leap year, and the stem states them all, for the
+    months 1 to 12: 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30 and 31.
+    The function, [[days_in_month]], returns 28 for month 2, then has a
+    gap in [[if ____: return 30]], and otherwise returns 31.  The options
+    fill the gap:
+    \begin{description}
+      \item[(A)] [[month in (4, 6, 9, 11)]]
+      \item[(B)] [[month in (4, 6, 9)]]
+      \item[(C)] [[month % 2 == 0]]
+      \item[(D)] [[month in (4, 6, 9, 11, 12)]]
+    \end{description}
+    In the second, [[area(width, height=1)]] returns [[width * height]],
+    and the question is which calls are fine, that is, store the value
+    and give no error:
+    \begin{description}
+      \item[(A)] [[a = area(3, 4)]]
+      \item[(B)] [[a = area(3)]]
+      \item[(C)] [[a = area(3, 4, 5)]]
+      \item[(D)] [[a = area()]]
+      \item[(E)] [[a = area(height=2)]]
+    \end{description}
+    A small program does what a student who pastes would do:
+<<[[recount.py]]>>=
+"""Run two invented items the way a student who pastes would"""
+
+MONTHS_TEMPLATE = """
+def days_in_month(month):
+    if month == 2:
+        return 28
+    if {condition}:
+        return 30
+    return 31
+"""
+CONDITIONS = {
+    "A": "month in (4, 6, 9, 11)",
+    "B": "month in (4, 6, 9)",
+    "C": "month % 2 == 0",
+    "D": "month in (4, 6, 9, 11, 12)",
+}
+STATED = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+AREA = '''
+def area(width, height=1):
+    """Return the area of a width by height rectangle"""
+    return width * height
+'''
+CALLS = {
+    "A": "a = area(3, 4)",
+    "B": "a = area(3)",
+    "C": "a = area(3, 4, 5)",
+    "D": "a = area()",
+    "E": "a = area(height=2)",
+}
+
+
+def days_in_month(condition):
+    """Return the function with the gap filled by condition"""
+    namespace = {}
+    exec(MONTHS_TEMPLATE.format(condition=condition), namespace)
+    return namespace["days_in_month"]
+
+
+def runs(call):
+    """Return whether call runs after the definition of area"""
+    try:
+        exec(AREA + call, {})
+    except TypeError:
+        return False
+    return True
+
+
+def main():
+    """Print which options survive a run on what each item states"""
+    print("Months: options right for all 12 stated values:")
+    for name, condition in CONDITIONS.items():
+        version = days_in_month(condition)
+        wrong = [m for m in range(1, 13) if version(m) != STATED[m - 1]]
+        result = "all right" if not wrong else f"wrong for {wrong}"
+        print(f"  {name}: {result}")
+    print("Calls: options that run without an error:")
+    print("  " + ", ".join(name for name, call in CALLS.items() if runs(call)))
+
+
+if __name__ == "__main__":
+    main()
+@
+    Its run:
+    \runpython[showcommand]{examples/recount.py}
+  \end{example}
+\end{frame}
+
+In the months item the run leaves only A, and in the calls item only A
+and B, the key, with no input the student had to think of.  The three
+calls items had not changed since the comparison, which coded them as
+items where the terminal only helps, so its count of 88 was probably too
+low: under the recount's coding it is at least 91.
+
+The four were reworked after the recount, the same day: the one of
+format H in three rounds, becoming a new item on the same objective, and
+the three calls items in four, each round with adversarial review.  The
+last round added a check to the bank build that tries every way of
+finding the key by running alone that the reviews had found.  Coded
+again, none of them gives the key by pasting: on each item's own
+examples every option gives the stated result.  So no item of the 198
+now gives the key by pasting; \cref{app:codes} also names the nine near
+misses, where the stem itself states what separates the options.  Of the
+88 reworked items, 87 now leave the terminal a helping role: running
+rules out some options, but which inputs to try, or which experiment to
+run, is the student's choice.  That holds for 51 of the 52 items of
+format N: running the shown code cannot tell the explanations apart, but
+an experiment the student designs can.  No objective can now be passed
+two of three by pasting, in any draw.  A second agent, which did not see
+the first codes, agreed on 39 of a random 42 items (Cohen's $\kappa$
+0.84) and on 11 of 12 borderline items.  The one they split on is the
+real item behind the invented months item, which the second agent coded
+as help: a student must think of trying every month.  Under the
+recount's rules, typing the inputs the stem gives is mechanical, and it
+leaves only the key.
+
+\begin{frame}
+  \begin{block}{After the rework: the same count again}
+    All 198 items coded again on the terminal's role, every item with code
+    run; a second coder on 42 ($\kappa$ 0.84).
+    \begin{itemize}
+      \item Pasting gave the key in four of 198; the comparison had
+        counted 88, at least 91 under the same coding.
+      \item The four reworked the same day, after adversarial review:
+        none of the 198 gives the key by pasting now.
+      \item No objective can be passed two of three by pasting, in any
+        draw.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\mode<article>{\subsection{Time}\label{sec:time}}
+
+Reasoning about code takes longer than pasting it.  We modelled the
+reading time: three reader speeds and 1\,000 simulated draws of one item
+per bank.  A median reader needed 47--49 minutes before the rework and
+52--57 after it, with up to 26 per cent of the draws over 60 minutes.
+Showing each function once, with gaps, and letting the options carry only
+the lines that differ cut one bank's items from 1\,153 to 653 characters,
+and from 32.6 to 12.0 lines of code, on average.  After that shortening
+the median reader needed 53 minutes (95th percentile 60, 4.5 per cent of
+draws over 60, 49 minutes for a reader who skims near-identical code), and
+a slow reader 84.  The independent exam's own estimate of 49 minutes
+matches a fast reader.  This is a model, not a measurement;
+\cref{sec:early-time} compares it with the first measured times, those
+of the students who took the practice exams of \cref{app:exempelprov}.
+
+\begin{frame}
+  \begin{block}{Time: a model, not a measurement}
+    \begin{itemize}
+      \item Median reader: 47--49 minutes before the rework, 52--57
+        after it.
+      \item Function shown once, options only the differing lines: 1\,153
+        $\to$ 653 characters per item in one bank.
+      \item After shortening: median 53 minutes, 4.5\,\% of draws over
+        60; a slow reader 84.
+      \item Decision: 60 minutes on 26 November, two hours from next year.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The author kept 60 minutes for the sitting on 26 November and decided on
+two hours from next year: the exam must be scheduled in advance, and the
+extra time for students with Funka codes R0 and R1 follows from it.
+
+\mode<article>{\subsection{Observations from variation theory}%
+\label{sec:hypotheses}}
+
+\leavevmode\ltnote{%
+  These are presented as hypotheses, with the test that could refute
+  each, because they come from coding one exam against the banks, not
+  from data on students.
+}%
+The comparison also suggested four things that variation theory makes
+visible.  They are hypotheses from one comparison, not findings; each
+says how the item statistics after a sitting could test it.
+\begin{description}
+  \item[Fusion] The two write-and-run items of the independent exam need
+    several critical aspects right at once, and each distractor is the
+    output of a program with exactly one aspect wrong, so the option a
+    student picks names the aspect missed.  No bank item worked like
+    that.  Test: whether students who pick a given distractor also fail
+    the items that test that aspect.  Distractors built from
+    misconceptions are an established design,%
+    \autocites{Sadler1998}{Caceffo2016} not a measured gain.
+  \item[The centre cue] With one bug per distractor, the key is the
+    option closest to all the others: it was so in six of ten of the
+    independent exam's code items, where chance gives about 2.5.  This
+    convergence cue is known,\autocites{WhiteZammarelli1981}%
+    {deLaffolie2017} though one study found such cues rarely led to the
+    key;\autocite{Gettig2006} that one-bug distractors produce it, we
+    found no source for.  Test: whether the closest option is chosen more
+    often by weak students than its difficulty predicts.
+  \item[Aspect-varying banks] A bank whose items test different aspects
+    tests different students on different things.  Variants that change
+    numbers or names stay close in difficulty,%
+    \autocites{FowlerFair2022}{FowlerZilles2021} variants that change
+    what is reasoned about do not.\autocite{Westacott2023}  Test: the
+    spread of difficulty within each bank.
+  \item[Naive tests] Three independent items, questions 4, 6 and 13
+    (\cref{ep2:q4,ep2:q6,ep2:q13}), were built so that naive testing
+    passes a wrong option; none in the banks.  Test: whether
+    such items discriminate better than items a single run decides.
+\end{description}
+
+\begin{frame}
+  \begin{block}{Hypotheses from variation theory}
+    \begin{itemize}
+      \item Fusion: each distractor is a program with one aspect wrong,
+        so the choice names the aspect missed.
+      \item The centre cue: one bug per distractor makes the key the
+        option closest to all others (six of ten, chance 2.5).
+      \item Aspect-varying banks test different students on different
+        things.
+      \item Items where naive testing passes a wrong option.
+    \end{itemize}
+    Hypotheses, to test with the item statistics after the sitting.
+  \end{block}
+\end{frame}
+
+
+\section[Evidence]{Early evidence: how students used the practice
+  exams}
+\label{sec:early}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOFlaws,RapportLOWorkflow}.
+
+  The section is dated and is meant to grow: more attempts will come
+  before the sitting, and the sitting's own item statistics after it.
+  It follows the second round because it gives a first answer to the
+  two questions that round left open, how long the exam takes and
+  whether the reworked items work.  The hardest items are put as
+  \enquote{hard or ambiguous?}, with both readings before the author's
+  verdict, so that the colleagues can weigh the readings themselves.
+}%
+Until students met the items, only agents and the author had checked
+them.  The three practice exams are the first such meeting:
+Exempelprov~1, meant to correspond to the old banks; Exempelprov~2, the
+independent exam; and Exempelprov~3, a draw from the rewritten banks
+(\cref{app:exempelprov}).  A student may take each of them as often as
+they like.  This section reports what the students did with them, from
+data fetched on 25 November 2026 at 20:45, the day before the sitting.
+These are practice attempts, made by the students who chose to make
+them, in their own time and with whatever help they had: they show how
+the items worked for those students, not how they will work in the exam.
+
+\mode<article>{\subsection{Data and method}\label{sec:early-method}}
+
+Two sources hold the attempts.  The submission history of each quiz
+(\texttt{canvaslms submission -{}-json -H}) gives the score of every
+graded attempt, and the student analysis report of New Quizzes gives,
+for every attempt, each response, the points it earned and the time the
+attempt took.  A response counts as right when it earned all the item's
+points, and answered and right are counted separately.  The right
+answers per objective are read from the score's digits, as the grading
+script reads them (\cref{sec:exam}).  One item of Exempelprov~1,
+question 19, gave partial credit until 23 November, so its score is
+decoded with none to four quarters of the item's points taken off, and a
+decoding is kept only when exactly one of them gives valid digits; two
+attempts of 190 were ambiguous and are left out of the counts per
+objective.  The digits agree with the report's responses on all 686
+attempts that the two sources pair up by student, attempt number and
+submission time.
+
+On 23 November the author set a time limit of 60 minutes on
+Exempelprov~1, which had none until then, and corrected its question~19,
+the item that gave partial credit.  Of its 190 attempts, 109 began
+before the change, with no time limit and the old question~19, and 81
+after it.  The report keeps the old question's column beside the new
+one: the 101 answers to the old question~19 are all from attempts begun
+before the change, the 72 to the new one all from attempts begun after
+it, and the two count as one question here.  The earlier attempts lasted
+up to 36 days, so the times of Exempelprov~1 are not used; its other
+figures mix the two periods.  Question~4 of Exempelprov~3, which the
+author revised on 16 November, was created before the first attempt at
+it.
+
+Exempelprov~2 and~3 have 60 minutes, as the exam has.  A later attempt
+does not measure the time to do the whole exam: the student has seen the
+questions before, and at Exempelprov~1 a new attempt has started with
+the previous attempt's answers since 23 November.  Until 25 November the
+instructions of Exempelprov~2 and~3 said the same of them, although
+their settings did not have that option on; that day the author changed
+the sentence to say that each new attempt starts from scratch, so that
+students see how long a whole exam takes them.  So times, unanswered
+questions and the options chosen are counted on first attempts, where
+every answer is the student's own, and a time is counted for a first
+attempt that answered all 21 questions, also when the timer closed it at
+60 minutes.  A count under five is given only as \enquote{fewer than
+five}.
+
+\mode<article>{\subsection{How the practice exams were used}}
+
+Of the 130 students who tried at least one practice exam, 81 tried all
+three, 17 both Exempelprov~1 and~2, and 17 both Exempelprov~2 and~3; 11
+tried only Exempelprov~1, and fewer than five only Exempelprov~2 or both
+Exempelprov~1 and~3. None tried only Exempelprov~3. The first attempt at
+Exempelprov~1 is from 19 October, the first attempts at Exempelprov~2
+and~3 are from 16 November. The attempts grew towards the sitting: 40
+before 16 November, 182 in the week from 16 to 22 November, 100 on 23
+November, 172 on 24 November and 212 on 25 November. The author went
+through Exempelprov~3 in a lecture on 16 November, from 13 to 15.  No
+first attempt at it started before that lecture: 12 started during it
+and 87 after it.  Its figures therefore come mostly from attempts made
+after it had been worked through in a lecture, and its median of 17
+right on complete first attempts (\cref{tab:ep-use}) is not the score of
+students meeting the items for the first time.
+
+\begin{table}[htbp]
+  \caption{The three practice exams on 25 November 2026, one
+    column per exempelprov.  \emph{Students}: students with at least one
+    graded attempt.  \emph{Graded attempts}: attempts in the submission
+    history.  \emph{Passed}: two or three right in every one of the seven
+    objectives, on the student's first attempt or on any attempt; the
+    percentage is of the students.  \emph{Median right} and \emph{under
+    10 right}: the number of questions right of 21 on all first attempts
+    (an unanswered question counts as wrong); the last two rows on the
+    first attempts that answered all 21.  $<5$: a count from one to four,
+    not given.}
+  \label{tab:ep-use}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrr}
+    \toprule
+    Exempelprov & 1 & 2 & 3 \\
+    \midrule
+    Students & 110 & 118 & 99 \\
+    Graded attempts & 190 & 310 & 206 \\
+    Passed on the first attempt & 38 (35\,\%) & $<5$ & 25 (25\,\%) \\
+    Passed on some attempt & 67 (61\,\%) & 29 (25\,\%) & 49 (49\,\%) \\
+    Median right, first attempts & 15 & 8.5 & 14 \\
+    Under 10 right, first attempts & 11 & 67 & 31 \\
+    First attempts that answered all 21 & 96 & 43 & 62 \\
+    Median right, those first attempts & 16 & 11 & 17 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The independent exam was the hardest for the students who took it, as
+\cref{tab:ep-use} shows: fewer than five passed on their first attempt,
+and the first attempts that answered every question had a median of 11
+right of 21, against 16 for Exempelprov~1 and 17 for Exempelprov~3.
+Over all first attempts the medians are lower, 8.5 at Exempelprov~2 and
+14 at Exempelprov~3, because many first attempts were left unfinished.
+The students are not the same in the three columns, so the columns
+compare the exams only roughly.  Per objective
+(\cref{tab:ep-objectives}), objective~6 was the weakest on the first
+attempt at Exempelprov~2 and~3, with 14 and 38 per cent of the students
+two or three right.  At Exempelprov~1 objective~4 was lower than
+objective~6, 57 against 65 per cent, pulled down by its ordering item,
+question 11, which 32 per cent of the answers got right.  Every share
+was higher on the last attempt than on the first.
+
+\begin{table}[htbp]
+  \caption{The share of students, in per cent, with two or
+    three right in each learning objective, on their first graded attempt
+    (\emph{F}) and on their last (\emph{L}), for each exempelprov, on
+    25 November 2026.  Every student with a decoded graded attempt
+    counts, 109, 118 and 99; an unanswered question counts as wrong, and
+    the attempts at Exempelprov~1 whose score could not be decoded are
+    left out (\cref{sec:early-method}).}
+  \label{tab:ep-objectives}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Exempelprov 1}
+      & \multicolumn{2}{c}{Exempelprov 2}
+      & \multicolumn{2}{c}{Exempelprov 3} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    Objective & F & L & F & L & F & L \\
+    \midrule
+    1 & 83 & 92 & 65 & 75 & 76 & 80 \\
+    2 & 89 & 94 & 35 & 53 & 61 & 72 \\
+    3 & 88 & 94 & 45 & 64 & 59 & 71 \\
+    4 & 57 & 75 & 17 & 37 & 64 & 74 \\
+    5 & 86 & 92 & 48 & 69 & 63 & 76 \\
+    6 & 65 & 83 & 14 & 40 & 38 & 54 \\
+    7 & 79 & 89 & 28 & 61 & 54 & 70 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Many attempts were left unfinished.  Of the first attempts at
+Exempelprov~2, 94 of 115 answered question~1 and 54 answered
+question~21; at Exempelprov~3, 81 of 99 and 66; at Exempelprov~1, 106 of
+110 and 101.  \Cref{tab:ep-time} shows how the attempts ended.  At
+Exempelprov~2 and~3, 124 of 310 and 67 of 206 attempts ended exactly at
+the limit, and most of those had answered at most ten questions, 92 and
+53 of them.  Many are practice attempts left open rather than students
+who ran out of time.  First attempts show the same: of the 56 first
+attempts at Exempelprov~2 that ended at the limit, 16 had answered
+nothing and 23 one to ten questions; at Exempelprov~3, of 38, 16 had
+answered nothing and 11 one to ten.  At Exempelprov~3 only six of them
+had answered 11 to 20 questions, the attempts most likely to have run
+out of time.
+
+\begin{table}[htbp]
+  \caption{How the attempts ended, on 25 November 2026.
+    \emph{Attempts}: every attempt in the student analysis report of New
+    Quizzes, graded or not; Exempelprov~1 in two columns, the attempts
+    begun before the author set its time limit on 23 November and those
+    begun after.  \emph{At 60:00}: attempts with an elapsed time of
+    exactly 60 minutes, the time limit.  \emph{Median elapsed}: over all
+    attempts, in minutes.  The lower part takes the first attempts at
+    Exempelprov~2 and~3, those that ended at the limit and those
+    submitted earlier, and splits them by how many of the 21 questions
+    they had answered: none, 1--10, 11--17, 18--20 or all 21.  $<5$: a
+    count from one to four, not given.}
+  \label{tab:ep-time}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Exempelprov & 1, before & 1, after & 2 & 3 & \\
+    \midrule
+    Attempts & 109 & 81 & 310 & 206 & \\
+    At 60:00 & 0 & 11 & 124 & 67 & \\
+    Median elapsed & 40 & 20 & 58 & 49 & \\
+    \midrule
+    First attempts, answered & None & 1--10 & 11--17 & 18--20 & All 21 \\
+    \midrule
+    Exempelprov 2, at 60:00 (56) & 16 & 23 & 8 & 8 & $<5$ \\
+    \quad submitted earlier (59) & $<5$ & 6 & 6 & $<5$ & 42 \\
+    Exempelprov 3, at 60:00 (38) & 16 & 11 & $<5$ & $<5$ & 5 \\
+    \quad submitted earlier (61) & $<5$ & $<5$ & 0 & 0 & 57 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\mode<article>{\subsection{Time, measured}\label{sec:early-time}}
+
+On first attempts, Exempelprov~3 is tight for an hour.  Of its 99 first
+attempts, 62 answered every question, and half of those took 48 minutes
+or more, a quarter 57 or more, and 20 more than 55 minutes, as
+\cref{tab:ep3-times} shows.  Exempelprov~2 was tighter still: a median
+of 54 minutes, and 19 of 43 over 55.  Over all attempts that answered
+every question the times look shorter, a median of 38 minutes at
+Exempelprov~3 and 31 for its later attempts alone, but a later attempt
+does not measure the time to do the whole exam.  Exempelprov~1 gives no
+usable time: 71 of its 110 first attempts were begun before it had a
+time limit.  The reading-time model of \cref{sec:time} gave a median
+reader 53 minutes for a draw from the shortened banks: above the median
+of the complete first attempts at Exempelprov~3, but a quarter of them
+took 57 minutes or more.  The independent exam's own estimate, 49
+minutes, was five minutes short of its median.  These times are from
+practice attempts by students who chose to practise, and an attempt that
+ran out of time before answering every question is missing from them:
+the six first attempts at Exempelprov~3 that ended at the limit with 11
+to 20 answered may be such attempts.  And one draw is not the model's
+thousand.
+
+\begin{table}[htbp]
+  \caption{The time of first attempts, on 25 November 2026.
+    \emph{First}: each student's first attempt; \emph{60:00}: those the
+    timer closed at the limit.  \emph{All 21}: first attempts that
+    answered all 21 questions, also when the timer closed them; the times
+    are theirs, in minutes.  \emph{p25}, \emph{p75}, \emph{p90}: the
+    25th, 75th and 90th percentiles (nearest rank); \emph{${>}55$}: those
+    of them that took more than 55 minutes.
+    The reading-time model gave a median reader 53 minutes
+    (\cref{sec:time}).}
+  \label{tab:ep3-times}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    Exempelprov & First & 60:00 & All 21 & p25 & Median & p75 & p90
+      & ${>}55$ \\
+    \midrule
+    2 & 115 & 56 & 43 & 46 & 54 & 58 & 60 & 19 \\
+    3 & 99 & 38 & 62 & 34 & 48 & 57 & 60 & 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\mode<article>{\subsection{The items of Exempelprov 3: hard or
+  ambiguous?}\label{sec:early-items}}
+
+Exempelprov~3 is the only practice exam drawn from the rewritten banks,
+and its items are public (\cref{sec:ep3}), so \cref{tab:ep3-items} gives
+them one by one.  The overall share counts every attempt, also a
+student's later ones; the first attempts show each student once.
+
+\begin{table}[htbp]
+  \caption{The items of Exempelprov~3 on 25 November 2026.
+    \emph{Q}: the question's number (\cref{sec:ep3}); \emph{Obj.}: its
+    learning objective; \emph{Bank}: the bank it was drawn from, bank
+    $n$ of objective $L$ being $L.n$; \emph{Type}: single choice,
+    multiple answers, matching, ordering or fill in the blank.
+    \emph{Answered}: the answers to it, over all attempts or over first
+    attempts; \emph{Right}: the share of those answers that earned all its
+    points.  The columns for all attempts count a student's answer once
+    per attempt.
+    The lowest shares are those of questions 9, 18 and 17.}
+  \label{tab:ep3-items}
+  \centering
+  \footnotesize
+  \begin{tabular}{rrllrrrr}
+    \toprule
+    & & & & \multicolumn{2}{c}{All attempts}
+      & \multicolumn{2}{c}{First attempts} \\
+    \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+    Q & Obj. & Bank & Type & Answered & Right & Answered & Right \\
+    \midrule
+     1 & 1 & 1.1 & multiple & 157 & 92\,\% & 81 & 86\,\% \\
+     2 & 1 & 1.2 & single & 153 & 93\,\% & 77 & 95\,\% \\
+     3 & 1 & 1.3 & matching & 151 & 93\,\% & 76 & 92\,\% \\
+     4 & 2 & 2.1 & single & 150 & 74\,\% & 74 & 73\,\% \\
+     5 & 2 & 2.2 & single & 143 & 90\,\% & 70 & 86\,\% \\
+     6 & 2 & 2.3 & ordering & 149 & 70\,\% & 73 & 64\,\% \\
+     7 & 3 & 3.1 & single & 142 & 83\,\% & 70 & 76\,\% \\
+     8 & 3 & 3.2 & single & 142 & 98\,\% & 70 & 97\,\% \\
+     9 & 3 & 3.3 & multiple & 144 & 46\,\% & 69 & 45\,\% \\
+    10 & 4 & 4.1 & fill-in & 140 & 94\,\% & 69 & 96\,\% \\
+    11 & 4 & 4.2 & ordering & 139 & 83\,\% & 68 & 84\,\% \\
+    12 & 4 & 4.3 & single & 137 & 81\,\% & 68 & 76\,\% \\
+    13 & 5 & 5.1 & multiple & 136 & 92\,\% & 68 & 87\,\% \\
+    14 & 5 & 5.2 & single & 138 & 74\,\% & 68 & 68\,\% \\
+    15 & 5 & 5.3 & single & 137 & 96\,\% & 68 & 94\,\% \\
+    16 & 6 & 6.1 & single & 138 & 59\,\% & 67 & 52\,\% \\
+    17 & 6 & 6.2 & single & 137 & 58\,\% & 66 & 61\,\% \\
+    18 & 6 & 6.3 & single & 138 & 57\,\% & 65 & 52\,\% \\
+    19 & 7 & 7.1 & multiple & 135 & 71\,\% & 64 & 75\,\% \\
+    20 & 7 & 7.2 & multiple & 134 & 65\,\% & 64 & 58\,\% \\
+    21 & 7 & 7.3 & single & 137 & 93\,\% & 66 & 88\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A low share right can mean that an item is hard, or that it can be read
+in more than one way.  On 23 November, when the author judged them, the
+three items with the lowest shares were questions 18, 9 and 20.  Each
+allows a second reading, and each was run again for this section.  With
+the attempts since, question~9 has the lowest share, 46 per cent, and
+question~20, at 65, has risen above questions 16, 17 and 18.
+
+Question 18 (\cref{ep3:q18}) asks which version of [[total_length_s]]
+gives the total length of every playlist.  Of 138 answers, 79 chose the
+key and 31 option C, which skips a song it has already counted: 22 per
+cent, down from 31 on 23 November.  The two versions that start from the
+first song, B and D, had 11 and 17.  On first attempts, 34 of 65 chose
+the key and 15 C.  Run on an empty playlist, one song, two songs, two
+equal copies of a song and the same song added twice, C differs from the
+key only in the last case: the songs have no equality of their own, so
+two equal copies are two songs to it.  One reading is that the item is a
+hard but fair format~H: a playlist that repeats a song is a natural
+case, and the feedback names it.  The other is that it is borderline:
+the stem does not say that a repeated song counts twice, C is right if
+it does not, and the case that separates C from the key turns on whether
+two songs are the same object.  The author drew a rule for writing items
+from it, rather than calling it a defect of one item: no answer may
+hinge on a definition the course does not give (\cref{sec:lessons}).
+The item stays as it is for now; the rule applies to new and reworked
+items.
+
+Question 20 (\cref{ep3:q20}) asks which calls of [[energy_cost]] are
+suitable, that is \enquote{\foreignlanguage{swedish}{tar hand om
+returvärdet (sparar det i en variabel eller använder det direkt)}} (take
+care of the return value: store it in a variable or use it directly).
+Of 134 answers, 31 included option A, the bare call
+[[energy_cost(2.5, 1.8, 3)]], 20 of 64 on first attempts; 65 per cent of
+the answers were right.  Run as a program, the call prints nothing and
+its value is lost.  Typed at an interactive Python prompt, it prints
+\texttt{13.5}, which a student can read as using the value directly.  The
+stem says that each call \enquote{\foreignlanguage{swedish}{står för sig,
+direkt efter funktionen}} (stands alone, right after the function), but
+not whether in a program or at a prompt.  The exam's terminal runs the
+text of its editor as a program,\autocite{Mosavat2026} so in the exam the
+call would print nothing; a student who practises with another Python,
+at an interactive prompt, sees the value.  The item's own feedback
+mentions the interactive prompt, which the exam's terminal does not
+have, as a hint.  The numbers cannot tell a misconception from a second
+reading of the stem.  The author judged the item fine as it is, and it
+stays unchanged.
+
+Question 9 (\cref{ep3:q9}) asks which statements explain the printout of
+an object without [[__str__]]; options A, B and C are right.  Of 144
+answers, 66 were right (46 per cent).  The two most common wrong answers
+each leave out one right option: AB leaves out C (25 answers), AC leaves
+out B (17); every other wrong combination came seven times or fewer, and
+the false option D was in 23 answers.  Those two options carry the two
+wordings that may count here.  Option C says that the printout is
+\enquote{\foreignlanguage{swedish}{likadan}} (the same) with private
+attributes, while the stem itself says that the number in it differs
+from run to run: run twice in CPython, with and without private
+attributes, the printouts differ only in the address, so C is true of
+the form of the printout, not of its text.  Option B says that the
+address may be another the next time the program runs; whether that is
+what a student sees in the exam's terminal, where Python runs in the
+browser, we have not checked.  The author judged this item fine as it
+is, too.
+
+\mode<article>{\subsection{The independent exam's write-and-run
+  items}\label{sec:early-write}}
+
+Exempelprov~2 has the two items that ask the student to write and run a
+program (\cref{sec:comparison}). Question 16 (\cref{ep2:q16}) asks for
+the most common digit sum among the numbers 1 to 500, counted in a
+dictionary; the key is the digit sum 11, which 44 of the numbers have.
+According to the author, students said during the lecture on 24 November
+that this question was the hardest. It had the fewest answers of the
+exam, 156 in 310 attempts, and 32 of the 183 attempts that answered a
+later question left it blank. The author reads this as students who saw
+the question as hard and put it off; the data are consistent with that
+reading but do not show it. Of the 156 answers, 132 had the right digit
+sum, and 82 of those the right count. The other 50 chose 43 or 45, the
+counts that two faulty counters give: one that sets a digit sum's first
+count to 0, and one that counts with [[counts.get(total, 1) + 1]]. Run,
+the right counter and the two faulty ones give 44, 43 and 45 for the
+digit sum 11. So the digit sum was not the hard part; counting with a
+dictionary was, which the item's distractors were built to separate
+(\cref{sec:hypotheses}). Of the answers, 53 per cent were right, 42 per
+cent on first attempts. The other write-and-run item, question~5
+(\cref{ep2:q5}), did better: 140 of 201 answers right (70 per cent). The
+author had expected it the other way around, question~5 to be the harder
+of the two; in the data question~16 was, with 53 per cent of its answers
+right against 70.
+
+\mode<article>{\subsection{What it means for the workflow}}
+
+The practice exams gave item statistics before the sitting, not only
+after it.  The items they flagged had passed the rewriters' own checks
+and the agents' reviews.  The recount after the rework coded question 20
+as a near miss: the stem's own definition, a call that stores or uses
+the value, rules out the bare call (\cref{sec:recount}).  An interactive
+prompt that shows the value was not part of that reading, and the item's
+feedback mentions it only as a hint.  The items of Exempelprov~3 are
+themselves kept out of the exam's draw (\cref{app:exempelprov}), so for
+the sitting the question is whether other items of the same banks share
+a wording.  What the numbers cannot say is which items are flawed: for
+that, a low share is a reason to read the item again, and the decision
+is the author's.  Here the author kept all three items and turned what
+question 18 showed into a rule for writing items.
+
+\begin{frame}
+  \begin{block}{Early evidence: the practice exams, 25 November}
+    \begin{itemize}
+      \item 130 students, 706 graded attempts: 40 before 16 November, 182
+        in the next week, 484 from 23 to 25 November.
+      \item First attempts that answered all 21: median right 16
+        (Exempelprov~1), 11 (independent), 17 (rewritten banks).
+      \item Most attempts that ended at the limit had answered at most
+        ten questions: left open, not slow.
+      \item Rewritten banks, first attempts that answered all: median
+        48 minutes, a quarter 57 or more.  Tight for an hour.
+    \end{itemize}
+    Practice by the students who chose to practise, not the exam.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Exempelprov 3: hard or ambiguous?}
+    \begin{itemize}
+      \item Question 9, 46\,\% right: the two common errors each leave
+        out one right option; \enquote{the same printout}, though its
+        address changes from run to run.  Kept.
+      \item Question 18, 57\,\% right: 31 of 138 chose a version that
+        skips a song already counted; it differs from the key only for
+        the same song added twice.  Kept; it became a rule.
+      \item Question 20, 65\,\% right: 31 of 134 included the bare call
+        \texttt{energy\_cost(2.5, 1.8, 3)}.  A program drops its value;
+        an interactive prompt shows \texttt{13.5}.  Kept.
+    \end{itemize}
+    Item statistics before the sitting flagged what the reviews passed;
+    the author kept all three.
+  \end{block}
+\end{frame}
+
+\section[Sitting]{The sitting of 26 November}
+\label{sec:sitting}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOStakes,RapportLOWorkflow}.
+
+  The sitting closes the case: \cref{sec:exam} argued that one item can
+  decide a digit, and here an item did.  Its numbers are given without a
+  recommendation from the agents, and the author's decision follows
+  them with its reason, so that the colleagues meet the evidence before
+  the verdict.  Each question is named by its position and points to
+  the appendix that prints the exam, so that the reader can see the
+  question beside its result.
+}%
+The rewritten banks met their first sitting on 26 November 2026.  This
+section reports it from data fetched the same day at 14:55.  The exam
+itself is printed in \cref{app:datorprov}, every question as the
+students saw it and with the share who got it right.  It is published
+on the author's decision of 2 December 2026: the students have seen its
+questions, and no later exam can draw them, since the record of this
+draw is given to [[--undvik]] at every later sitting
+(\cref{sec:draw-example}).  The banks' other items stay private.  A
+question is named here by its position, as in the appendix.
+
+\mode<article>{\subsection{Two changes before the sitting}}
+
+On 25 November the author replaced the question at position~4 with a
+numeric write-and-run question on a loop, the first such question in the
+exam.  The same day the first-attempt times of Exempelprov~3
+(\cref{sec:early-time}) showed that the hour was already tight, and the
+author reverted the change: the sitting used the original draw
+(\cref{dp:q4}), and the new question waits in its bank for a sitting
+with more time.
+
+On the morning of the sitting the author saw, in the exam itself, that
+Canvas New Quizzes shows the statements of a matching question as plain
+text: the markup for code appeared literally, as \texttt{<code>}, in the
+two true-or-false matching questions at positions 17 and 18 (banks 6.2
+and 6.3).  Both were turned into \enquote{check all that are true}
+questions, all or nothing, with the same statements, key and points, so
+that the score's digits still decode; \cref{dp:q17,dp:q18} print them
+as the students saw them.  The new versions were created at
+10:19, about two and a half hours before the exam opened at 13:00, as
+the exam's export records; the seven other such questions in
+bank 6.3 were converted the same day.  The workflow had checked every
+bank by exporting it again (\cref{sec:workflow}), and an export does not
+show how Canvas renders a question to the student.
+
+\mode<article>{\subsection{Results}}
+
+The 132 students who wrote the exam made one attempt each, and every
+score decodes into right answers per objective.  Fifty-five passed, 42
+per cent, with two or three right in every objective; the median was 16
+right of 21.  Of the 77 who failed, 37 failed exactly one objective, 23
+two, 12 three and five four or more.  Of the 37, 18 failed objective~7
+and seven objective~6; each of the other objectives was the only one
+failed for fewer than five.
+
+\begin{table}[htbp]
+  \caption{The sitting of 26 November 2026: the share of the 132 students
+    who got each question right, and the share with two or three right
+    in each learning objective.  The question at position $3(L-1)+n$ is
+    drawn from bank $L.n$, the $n$th bank of objective $L$; \emph{1st},
+    \emph{2nd} and \emph{3rd} are its three positions.  Every question is
+    scored all or nothing.}
+  \label{tab:sitting}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    Objective & 1st & 2nd & 3rd & Two or three right \\
+    \midrule
+    1 & 98\,\% & 83\,\% & 97\,\% & 98\,\% \\
+    2 & 57\,\% & 90\,\% & 92\,\% & 88\,\% \\
+    3 & 80\,\% & 100\,\% & 48\,\% & 86\,\% \\
+    4 & 64\,\% & 90\,\% & 76\,\% & 84\,\% \\
+    5 & 77\,\% & 89\,\% & 92\,\% & 92\,\% \\
+    6 & 94\,\% & 53\,\% & 72\,\% & 79\,\% \\
+    7 & 64\,\% & 29\,\% & 82\,\% & 66\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Objective~7 was the weakest, 66 per cent, and one question decided it, as
+\cref{sec:exam} warned that a single item can.  Question 20
+(\cref{dp:q20}; bank 7.2, a multiple-answer question, all or nothing)
+was right for 29 per cent of the students. All 18 students who failed only
+objective~7 had question
+20 wrong.  Had every student been given question 20 as right, 68 would
+have passed (52 per cent) instead of 55 (42 per cent); the next
+largest such gains are eight for question 19, seven for question 18
+and six for question 17.  The most
+common wrong answer to question 20, given by 37 students, ticked only
+option~E, the one option that runs in a terminal where the question's
+variables were
+never defined, and that option gives the stem's example value.  One
+hypothesis, which the data cannot confirm, is that these students tested
+the options by pasting them into the terminal without first defining the
+variables.  The item is one of the three calls items reworked after the
+recount (\cref{sec:recount}), so that on the stem's own example every
+option gives the stated value; a student who does not set up the example
+meets a different item.
+
+The author decided on 1 December 2026 that question 20 stands as
+graded, so 55 of the 132 passed.  In the author's view the students had
+Python and the documentation at hand during the exam and can be
+expected to handle a form they have not met before, as they would
+outside the course, and the author judges the item's effect small
+enough to be acceptable on an exam.  After a second review, on
+2 December, the decision stands: in the author's words, \enquote{There
+was nothing wrong with the question.}  The form the question needs, a
+named argument that leaves an earlier parameter at its default value
+(option~A), gets more room in the teaching next round.\footnote{The
+course's issue
+  \url{https://github.com/dbosk/intropy/issues/421}.}  This year it had
+little: in the lecture on functions (\emph{Funktioner}) the example of
+that form is in the lecture notes only, while its slides show only a
+call that names a function's single parameter, and the recap lecture
+mentions the form in its notes.
+
+Question 20 also led to a rule for writing items.  Its closing question
+asks \foreignlanguage{swedish}{\enquote{Vilka av raderna är lämpliga,
+det vill säga ger \texttt{coffee} kaffets temperatur för alla tider och
+rumstemperaturer?}}, which names the result wanted but not what each of
+the stem's names stands for in it.  The author's rule, of 2 December:
+when the options use names that the stem introduces, the closing
+question states the wanted result with every name in its role.  The
+author's model for question 20 reads
+\foreignlanguage{swedish}{\enquote{Vilka av raderna skulle ge
+\texttt{coffee} kaffets temperatur efter \texttt{minutes} minuter i ett
+rum med temperaturen \texttt{room\_temp}?}}  The exam's question is not
+changed; \cref{dp:q20} prints it as given.  On 2 December the 21 banks
+were checked against the rule, and 31 questions in nine banks were
+reworded, in their closing question and their feedback only, with code,
+options and keys unchanged; the 42 questions already given, on this
+exam and on Exempelprov~3, were left as given.  An independent review
+the same day compared every rewording with the item before it, ran
+every option against the new wording and found two problems, both
+fixed that day: one item needed a definition stated in its stem, and
+one rewording had made two options right by dropping a quantifier that
+carried a case no name holds, a first call when the file does not yet
+exist.  That is a limit of the rule: a quantifier stays where it
+carries a case that no name holds.  Whether the wording helps students
+is untested: the next sitting that draws such a question can show it.
+
+Question 12 (\cref{dp:q12}) was right for 76 per cent of the students,
+and nearly all of the wrong answers chose one of the two versions that
+read the whole file and split it at every blank (options B and C).
+Those two work for the stem's only example of a line,
+\texttt{hyra,8000}, whose post is one word, and fail when a post has
+two words, as running them shows.  Some students told the author
+afterwards that they had assumed that a post never contains a blank,
+because the only example did not; that is what students said, and that
+the example misled them is a reading, not a finding.  The author drew a
+rule from it, on 2 December: when a stem shows its data by example, the
+examples must not all share a property that the general case lacks, and
+two or three examples vary over the kinds of data on which the options
+differ.  All 21 banks were audited against it on 2 December, with
+every option run on every proposed example, and the audit found that
+the rule collides with the copy-paste rule of November
+(\cref{sec:paste}), under which the stem's example passes at least two
+options and an unnamed case separates them.  For a function whose
+result depends only on its arguments, every input that separates a
+wrong option from the key is a kind of data; once the examples vary
+over all of them, only the key passes, and pasting the options onto
+the examples finds it. The author then decided, the same day, how far
+the rule reaches: it applies where an example is all that defines a
+format, and where the stem's own rule names several cases but the
+examples show only some, in which case it gets one example per named
+case, with the exact boundaries left unnamed; it does not apply where
+varied examples would leave only the key passing, and those questions
+keep one example. Six questions were revised under it that day, each
+with at least two options still passing every example: two whose only
+example had the accidental property that question~12's had, and four
+whose stem names several cases and whose examples now show one of each.
+Twelve questions where varied examples would leave only the key passing,
+and one whose unnamed case was left out on purpose, keep their examples.
+The audits also found three points of item design that neither rule
+asked for; the author accepted them, and they were made. Across both
+rules 32 of the banks' 199 questions changed that day, with every key
+unchanged; the 42 already given are unchanged, and five trial draws from
+the revised banks, with both draw records on the list to avoid, drew
+none of them again.
+
+The author holds that question 12 was right as given, like question 20:
+with one record per line, reading the file line by line is the plain
+choice, reading the whole file and splitting it at every blank is not a
+sensible one beside it, and the key stands.  The author nevertheless
+entered a credit on 2 December, as a concession to the conditions of
+the sitting, for the few students for whom this question alone decided
+between fail and pass: the stem did not say that blanks must be
+handled, and with little time a student who evaluates the options,
+finds one that works on the example and does not read on is at a
+disadvantage.  By the author's decision the report and the study keep
+the original grading of the sitting, so that credit is in no figure
+here, and every figure, the study's outcome \enquote{as graded}
+included, describes the first grading.
+\Cref{sec:patterns-limits} says how the study's program holds to this.
+The question is not changed
+(\cref{dp:q12} prints it as given), and the examples rule stays as a
+rule for new and reworked questions, a matter of clarity, not the
+repair of an error.
+
+Two other questions show a recognisable misconception in the answers
+chosen.  At question~4 (\cref{dp:q4}, a loop condition), 48 students
+chose the condition that is off by one.  At question 10
+(\cref{dp:q10}, passing a file name as a parameter), 32 wrote the
+parameter's name in quotes, a string instead of the variable.
+
+\mode<article>{\subsection{Time in the sitting}\label{sec:sitting-time}}
+
+The hour was tight.  Of the 132 attempts, 69 used the full hour,
+ending no earlier than five seconds before 60 minutes.  Only 11
+students finished before 55 minutes.  The median attempt took 60 minutes,
+the 10th percentile 56 and the 25th 59.  The first attempts at
+Exempelprov~3, with a median of 48 minutes for those that answered every
+question (\cref{sec:early-time}), underestimated the time, as did the
+reading-time model of \cref{sec:time}.
+
+The students who used the whole hour did worse on the last questions
+than on the first, and worse than the students who finished earlier, as
+\cref{tab:sitting-time} shows.  Slower students may also be the weaker
+ones, so these numbers do not separate time pressure from what the
+students know.  They are consistent with the author's decision to give
+the exam two hours from next year (\cref{sec:time}).
+
+\begin{table}[htbp]
+  \caption{The sitting of 26 November 2026 by the time an attempt took:
+    the share of right answers to questions 1--10 and 15--21, and the
+    share right on question 20.  \emph{Used the full hour}: attempts
+    that ended no earlier than five seconds before 60 minutes.  The
+    groups differ in more than time, so the table does not separate
+    time pressure from ability.}
+  \label{tab:sitting-time}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    Time taken & Students & Questions 1--10 & Questions 15--21 & Question 20 \\
+    \midrule
+    Used the full hour & 69 & 78\,\% & 67\,\% & 20\,\% \\
+    55 minutes to the full hour & 52 & 83\,\% & 72\,\% & 35\,\% \\
+    Under 55 minutes & 11 & 87\,\% & 77\,\% & 55\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{frame}
+  \begin{block}{The sitting, 26 November}
+    \begin{itemize}
+      \item 132 students, one attempt each: 55 passed (42\,\%); median 16
+        right of 21.
+      \item Objective 7 the weakest, 66\,\%: question 20 (bank 7.2,
+        arguments and parameters) right for 29\,\%; all 18 who failed
+        only objective 7 had it wrong.  As right for all: 68 pass (52\,\%).
+      \item 69 of 132 used the full hour; 11 finished before 55
+        minutes.  The practice exam's median, 48, was too low.
+    \end{itemize}
+    Question 20 stands as graded (the author, 1 December); the form
+    it needs gets more room next round.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Two changes before the sitting}
+    \begin{itemize}
+      \item 25 November: a write-and-run question replaced position 4,
+        and was taken back the same day: the hour was already tight.
+      \item 26 November, morning: matching questions show their
+        statements as plain text, so \texttt{<code>} appeared in the exam;
+        two questions became \enquote{check all that are true}.
+    \end{itemize}
+    Preview the real exam in the student view before the sitting.
+  \end{block}
+\end{frame}
+
+\mode<article>{\section{Who passed: an exploratory study}\label{sec:patterns}}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOWorkflow}.
+
+  The study follows the sitting because it asks the question a
+  colleague asks next: what went with passing.  It is kept exploratory
+  in tone throughout, its hypotheses stated before its method, so that
+  the colleagues can see which results were predicted and which were
+  found; the tables are the program's own output, so that no number in
+  the text is computed anywhere else.
+}%
+After the sitting the author asked what went with passing it.  This
+section is an exploratory, correlational study of that question among
+the students who consented to research.  It looks for associations
+worth testing in a later cohort, not for effects: the data are
+observational, so an association between a measure and passing need
+not mean that the measure affects passing, since a common cause can
+produce both.\autocite{Hernan2018,Rohrer2018}  We therefore report
+associations; a causal claim from such data would need causal
+assumptions stated explicitly.\autocite{Grosz2020}  Throughout, a
+measure \enquote{goes with} or \enquote{is associated with} passing,
+nothing more.  The analysis is a literate program in the public research
+repository vt-prog-misconceptions,\footnote{The program is
+  \patternsprogram{};
+  a commit named here by its hash is at
+  \patternscommits{} followed by the hash.}
+and \cref{app:patterns} says how to run it again.
+
+\mode<article>{\subsection{Consent and data}\label{sec:patterns-data}}
+
+Of the 181 students enrolled in the course, 125 answered yes to the
+consent item of the course's background quiz, as
+\cref{tab:patterns-consent} shows; only a yes counts as consent.  The
+students who consented agreed that their quiz and questionnaire
+answers, their hand-ins and their activity in the course material may
+be used in research.  The author decided that this consent covers
+their exam results and lab grades, and that it covers the terminal
+part of the course in the sibling course DD1301's Canvas room: it is
+the same material, kept in a separate room to avoid running it twice.
+That course's other labs are not read.
+
+\input{patterns/consent}
+
+The data come from the course's Canvas room, read after the sitting,
+one source at a time.
+\begin{description}
+  \item[The exam] Passed or not, and the number of questions right of
+    21, for every consenting student who wrote it.
+  \item[Background quiz] Whether the student had programmed before the
+    course, and how confident they were about it, on a scale from 1 to
+    5.
+  \item[Approach to learning] The R-SPQ-2F questionnaire, answered at
+    the start of the course about the student's studying in general.
+    It has 20 items on a five-point scale from \enquote{never or only
+    rarely true of me} to \enquote{always or almost always true of
+    me}; the deep and the surface approach scores are each the sum of
+    ten items, from 10 to 50, and each splits into a motive and a
+    strategy subscale of five items.\autocite[140--141,
+    148--149]{RSPQ2F}
+  \item[Quizzes] A debugging quiz and a terminal quiz at the start of
+    the course; five catch-up concept quizzes (functions and variables,
+    conditionals, data types, repetitions, reading programs), whose
+    mean, the \emph{mid-course concept score}, exists for every
+    consenting student who wrote the exam; and before- and after-quizzes
+    on the later topics.
+  \item[Labs] How many of the seven Python labs and four Excel labs a
+    student passed before the exam; for labs 3 and~6, whether they were
+    handed in before the nominal due date and whether the first
+    version handed in was accepted; for the Excel labs, the same first
+    try.
+  \item[Practice exams] Whether and how often a student tried them,
+    the number of questions right on the first attempt at
+    Exempelprov~3, and the mean over the practice exams tried of the
+    first attempt's questions right.
+  \item[Course material] How many lecture-note documents and video
+    lectures a student made any progress in, and Canvas's counts of
+    page views and participations, all of them running totals read as
+    of the fetch of 26 November, 23:34 (\cref{sec:patterns-limits}).
+  \item[The terminal part] Added after the first results: the terminal
+    pre- and post-quiz and the two terminal tasks, the lab and the
+    guide to getting a terminal, from both Canvas rooms.
+\end{description}
+\Cref{tab:patterns-instruments} gives how many consenting students
+have each measure.
+
+\input{patterns/instruments}
+
+\mode<article>{\subsection{Hypotheses stated in advance}%
+  \label{sec:patterns-hypotheses}}
+
+Four hypotheses were written down, each with a direction, before any
+measure was joined with any exam result.
+\begin{description}
+  \item[H1, approach to learning] Students who report a deeper approach
+    at the start of the course pass more often and answer more
+    questions right; students who report a more surface approach pass
+    less often and answer fewer right.
+  \item[H2, lab work] Students who did more of the labs, handed them in
+    on time, and had them accepted at the first submission rather than
+    after fixes pass more often and answer more right.  The same
+    contrast between getting it right at the first try and getting
+    there through fixes is drawn for the practice exams and the Excel
+    labs.
+  \item[H3, practice exams] Students who used the practice exams, who
+    used them more, and who did better on their first attempt at the
+    third practice exam pass more often and answer more right.
+  \item[H4, prior experience] Students who had programmed before the
+    course, and who were more confident about it, pass more often and
+    answer more right.
+\end{description}
+The hypotheses, the outcomes, the measures and the analysis were
+committed to the repository on 26 November 2026 at 21:22, the evening of
+the sitting, in commit \commitPrereg{}.  That commit fixed the four
+hypotheses and their measures, the two outcome versions, the rule that a
+result must hold in both, and the three models with their predictors.
+Nine more rows, the five parts of the mid-course concept score and the
+four R-SPQ-2F subscales, are tests in the code committed at 21:47 the
+same evening\commitTests{}, the last commit before the first
+results and before the earliest fetch on record, at 22:04; the next
+commit, written in answer to the first results, changes none of the
+measures, tests, $q$-values or models.  The commit of 21:47 and the
+later ones cited here were recreated on 1 December 2026, with the
+same messages, authors and dates, after exact small counts and figures that the
+tables withhold had been found in their text and test fixtures; the
+program tangled from each is identical to the original's, and the
+recreated commits carry signatures made on 1 December.  The
+pre-registration commit is the original.  The original commits had
+been pushed to the public branch on 1 December, before the counts were
+found, and were replaced there afterwards.  The earlier commit names the
+nine rows for description only. Before it, the program's author had read
+Canvas only as aggregates over all students, and had joined no measure
+with an exam result: the shape of the lab histories, the counts of the
+exam's and the practice exams' answer tables, a few quizzes' answer
+tables, and the fields that the probes of the course material return.
+Every measure outside the four hypotheses is exploratory, and is
+labelled so in the tables.
+
+Two questions were added after these results were known, at the
+author's request.  They are not hypotheses: they were not fixed in
+advance, no direction was stated for either, and the tests of each form
+a family of their own, so that no $q$-value of the hypotheses moves.
+\begin{description}
+  \item[A1, school background] Added on 1 and 2 December: is the type
+    of school a student attended, municipal or independent, at
+    grundskola or at gymnasium, the gymnasium programme or a basår
+    associated with passing or with the number right
+    (\cref{sec:patterns-schools})?
+  \item[A2, online participation] Added on 2 December: is being seen in
+    the course's Zoom room during the teaching associated with passing
+    or with the number right (\cref{sec:patterns-zoom})?
+\end{description}
+
+\mode<article>{\subsection{The results at a glance}%
+  \label{sec:patterns-glance}}
+
+\Cref{tab:patterns-glance} gives every question the study asks, the
+hypotheses and the added questions alike, with its result in a phrase
+and a verdict; the sections after it give the method and the details.
+
+\begin{table}[htbp]
+  \caption{The results at a glance, among the consenting students who
+    wrote (102), on the first grading of the exam
+    (\cref{sec:sitting}).  Figures are as graded unless the row says
+    otherwise:
+    rb rank-biserial and RD risk difference against passing, $\rho$
+    Spearman's correlation with the number of questions right.
+    Verdicts: \emph{both, passes the screen}, the interval excludes
+    zero in both outcome versions and $q$ is below 0.05 in both;
+    \emph{both, does not pass the screen}, it excludes zero in both but
+    $q$ is not below 0.05 in both; \emph{one version}, it holds in one
+    version only; \emph{not
+    established}, a post hoc check does not confirm it; \emph{none}, no
+    association found; \emph{withheld}, withheld for disclosure.
+    The sections say \enquote{not robust to multiplicity} for a result
+    that holds in both versions but does not pass the screen.}
+  \label{tab:patterns-glance}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{58pt}
+      >{\raggedright\arraybackslash}p{68pt}
+      >{\raggedright\arraybackslash}p{97pt}
+      >{\raggedright\arraybackslash}p{56pt}
+      >{\raggedright\arraybackslash}p{50pt}}
+    \toprule
+    Question & Measures & Result & Verdict & More \\
+    \midrule
+    H1 approach to learning & deep and surface scores
+      & no interval excludes zero & none & \cref{sec:patterns-results} \\
+    H2 lab work & labs done, before the due date, first try,
+      resubmissions, Excel labs
+      & no interval excludes zero in both versions & none
+      & \cref{sec:patterns-results} \\
+    H3 first attempt at Exempelprov~3 & questions right on it
+      & $\rho$ 0.48; rb 0.38 ($q$ 0.048) & both, passes the screen
+      (passing at the
+      threshold) & \cref{sec:patterns-results} \\
+    H3 first attempts at any practice exam & mean first-attempt result
+      & rb 0.45; $\rho$ 0.42 & both, passes the screen
+      & \cref{sec:patterns-results} \\
+    H3 practising more & attempts, a passed practice exam, start, gain
+      & no association; a passed practice exam with the number right
+      with question~20 credited only & none; one version
+      & \cref{sec:patterns-results} \\
+    H4 prior experience & programmed before & no association & none
+      & \cref{sec:patterns-results} \\
+    H4 confidence & confidence, 1 to 5 & $\rho$ 0.29 ($q$ 0.024)
+      & both, does not pass the screen & \cref{sec:patterns-results} \\
+    Exploratory & debugging quiz, first week & rb 0.41; $\rho$ 0.40
+      & both, passes the screen & \cref{sec:patterns-results} \\
+    Exploratory & mid-course concept score & rb 0.30 ($q$ 0.070)
+      & both, does not pass the screen & \cref{sec:patterns-results} \\
+    Exploratory & the other quizzes, subscales and course material
+      & surface strategy with passing as graded only; one quiz part
+      withheld & none; one version & \cref{sec:patterns-results} \\
+    Terminal part & pre- and post-quiz, lab, guide
+      & the pre-quiz in either room with the number right as graded only
+      & none; one version & \cref{sec:patterns-results} \\
+    A1 grundskola & an independent school at some stage
+      & RD $-0.03$ [$-0.23$, $0.18$] & none
+      & \cref{sec:patterns-schools} \\
+    A1 gymnasium & independent against municipal
+      & RD $-0.21$ by the bootstrap, exact interval [$-0.41$, $0.00$];
+      adjusted odds ratio 0.4 [0.1, 0.9] & not established (passing);
+      one version (number right) & \cref{sec:patterns-schools} \\
+    A1 basår & a basår taken & RD $-0.20$, interval withheld & none
+      & \cref{sec:patterns-schools} \\
+    A1 programme & teknik against naturvetenskap & --- & withheld
+      & \cref{sec:patterns-schools} \\
+    A2 online & seen in Zoom from 26 October, ever, at how many lectures
+      & $\rho$ 0.20 [0.01, 0.39] (primary), but not robust to the two
+      post hoc checks; nothing established for passing
+      & both (number right), not robust to the checks; not established
+      (passing) & \cref{sec:patterns-zoom} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+What to take away.  Of the four hypotheses, the study supports only
+H3, and only in its first-attempt form: how well students did on a
+first attempt at the practice exams goes with the exam, how much they
+practised does not.  Approach to learning, lab work and prior
+experience show no association that holds in both versions and passes
+the multiplicity screen.  Of the exploratory measures, the debugging
+quiz of the first week goes with both outcomes and passes the screen,
+as the first attempts do.  The two added
+questions give leads, not findings: the type of gymnasium and being
+seen online each go with the exam by one method but not by the post hoc
+checks.  Every result is an association in one cohort, on the first
+grading of the exam, to be tested on another cohort before anything is
+concluded.
+
+\mode<article>{\subsection{Method}\label{sec:patterns-method}}
+
+Question 20's decision was pending when the analysis ran
+(\cref{sec:sitting}), so every outcome is computed twice: as graded,
+and with question 20 credited to every student.  A result is stated
+only if it holds in both versions: its 95 per cent interval excludes
+zero, with the same sign, as graded and with question 20 credited.  The
+author has since decided that question 20 stands, so the outcome as
+graded is the final grade; the rule fixed in advance is unchanged, and a
+result is still stated only if it also holds with question 20
+credited.  A further rule leaves the tables as graded as they are;
+with question 20 credited a measure is printed only as far as
+subtracting the two versions cannot give a count of fewer than five
+among the students whose outcome differs between them
+(\cref{sec:patterns-limits}).
+Every test is still computed and stays in its family, so the verdicts
+are those of the full computation.
+
+Each measure is set against passing and against the number of
+questions right.  Against passing, a measure with an order gets the
+rank-biserial correlation: over all pairs of one student who passed
+and one who failed, the share of pairs in which the one who passed has
+the higher value minus the share in which the one who failed has, from
+$-1$ to $1$,\autocite{Cureton1956} which is a linear function of the
+Mann--Whitney $U$;\autocite{Willson1976} the program counts a tie as
+half.  A measure with two values gets the difference in pass rate
+between its two groups.  Against the number right, every measure gets
+Spearman's rank correlation.  Each effect has a percentile bootstrap
+interval from 2000 resamples of the students, bounded by the 2.5th and
+97.5th percentiles of the resampled effects;\autocite{Hesterberg2015}
+percentile intervals can cover less than their nominal 95 per cent in
+small samples,\autocite{Hesterberg2015,Schenker1985,Polansky1999} so
+at our group sizes they are approximate and may be too narrow.
+
+With about 40 measures, some intervals would exclude zero by chance
+alone.  Each association therefore also gets a Benjamini--Hochberg
+$q$-value, which measures significance in terms of the false discovery
+rate, the expected share of false positives among the associations
+flagged.\autocite{BenjaminiHochberg1995,StoreyTibshirani2003}  We use it
+as a flag, not a decision: the procedure's guarantee is proved for
+independent or positively dependent tests, and our measures are
+correlated,\autocite{BenjaminiYekutieli2001,Dobriban2026} and some
+methodologists argue against adjusting exploratory comparisons at
+all.\autocite{Rothman1990}  A result that holds in both versions but has
+$q$ of 0.05 or more in either is called not robust to multiplicity.  The
+$q$-values are computed in two families, a division settled after the
+results had been seen (\cref{sec:patterns-limits}).  The first is the
+39 tests per column in the code committed at 21:47\commitTests{}, before the
+earliest fetch on record: the 30 tested
+measures among those named for testing, and the nine exploratory
+rows.  A test stays in it when its cells are withheld from print, so
+that what can be printed does not decide the correction; 38 of the 39
+are printed as graded.  The second family is the six rows added after
+the results, the terminal part and a sensitivity row, adjusted among
+themselves, so that an addition cannot change the $q$-value of a row
+fixed in advance.  With question 20 credited no $q$-value is printed,
+only whether it is below 0.05 (\cref{sec:patterns-limits}).
+
+Three regression models were fixed in advance, with no data-driven
+choice of predictors, since stepwise selection biases the coefficients
+of the predictors it keeps away from zero, makes nominal $p$-values
+and intervals invalid and gives unstable models, the more so with few
+events per predictor.\autocite{Heinze2018,Steyerberg1999,AustinTu2004}
+Model~A holds prior experience and the deep and surface scores;
+Model~B adds the mid-course concept score and the two measures of
+labs 3 and~6; a separate preparation model, among the students who
+tried the third practice exam, holds the number of practice attempts
+and the first attempt's questions right.  Each is a logistic
+regression for passing and a linear regression for the number right,
+with continuous measures standardised.  A common rule asks for at
+least ten events per predictor in a logistic regression, after a
+simulation study in which coefficients were biased and intervals
+covered poorly below ten;\autocite{Peduzzi1996,Heinze2018} a later
+simulation study found bias and coverage acceptable below ten in a range
+of settings,\autocite{Vittinghoff2007} and a review of the simulation
+studies judges the evidence for the rule weak.\autocite{vanSmeden2016}
+The rarer outcome is passing as graded, 43 of the 102 who wrote, and
+failing with question 20 credited, 48 (\cref{tab:patterns-flow}).
+Model~A's three predictors have about 14 and 16 events each and meet
+the rule in both versions; Model~B's six have about 7 and 8 and do not,
+so Model~B is read with that caution.  The models use complete cases,
+which leave out fewer than five of those who wrote; that changes
+neither conclusion.
+
+\input{patterns/flow}
+
+No measure is split at its median: dichotomising discards information
+and power, at the median about as much as a third of the
+data,\autocite{Cohen1983,AltmanRoyston2006,MacCallum2002} and
+splitting several measures can create spurious
+effects;\autocite{MaxwellDelaney1993} the defence of median splits is
+limited to uncorrelated predictors and is
+disputed.\autocite{Iacobucci2015b,McClelland2015}
+
+A within-student analysis links each topic-specific measure to the
+exam objective it concerns: the concept quizzes and the labs on
+control structures to objective~2, on files to objective~4, and so
+on, one row per student and objective.  With student and objective
+fixed effects, stable differences between students drop out, and what
+is left asks whether a student passed the objectives whose instruments
+they did well on more often than their own other objectives.
+Objectives 1 and~3 have no topic-specific instrument and are left
+out.
+
+A measure not taken counts as missing; a lab not done counts as not done
+and a practice exam not tried as no attempts.  Every count of one to
+four is printed as \enquote{$<5$}, a cell that would let a reader work
+out such a count from a printed total is hidden as well, and a count
+beside a known total is printed as a block of five, such as 98--102,
+when an exact count would give away a small rest.  A statistic of a
+measure with two values is withheld, printed \enquote{---}, when a cell
+of its two-by-two table against passing holds one to four students in
+either version, a rule added after the first run
+(\cref{sec:patterns-limits}); its test still counts in its family.
+Whether a student tried a practice exam at all was never tested, since
+fewer than five of those who wrote did not.
+
+\mode<article>{\subsection{Results}\label{sec:patterns-results}}
+
+Of the 125 consenting students, 102 wrote the exam and 43 of them
+passed as graded (42 per cent), 54 with question 20 credited (53 per
+cent; \cref{tab:patterns-flow}).
+
+\Cref{tab:patterns-bivariate,tab:patterns-bivariate_q20} give every
+association, as graded and with question 20 credited, under the names
+of \cref{tab:patterns-names}.  Per hypothesis, the results are these.
+
+\begin{table}[htbp]
+  \caption{The names that the tables of the study give the measures,
+    and what each name stands for; (0 or 1) marks a measure with two
+    values.}
+  \label{tab:patterns-names}
+  \centering
+  \footnotesize
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.42\linewidth}
+      >{\raggedright\arraybackslash}p{0.5\linewidth}}
+    \toprule
+    Name & Measure \\
+    \midrule
+    \texttt{programmed\_\allowbreak{}before}
+      & programmed before the course (0 or 1) \\
+    \texttt{confidence} & confidence about programming (1 to 5) \\
+    \texttt{deep}, \texttt{surface}
+      & the R-SPQ-2F deep and surface approach scores \\
+    \texttt{deep\_\allowbreak{}motive}, \texttt{deep\_\allowbreak{}strategy}
+      & the deep subscales \\
+    \texttt{surface\_\allowbreak{}motive},
+      \texttt{surface\_\allowbreak{}strategy}
+      & the surface subscales \\
+    \texttt{labs\_\allowbreak{}done}, \texttt{excel\_\allowbreak{}done}
+      & Python labs (0 to 7) and Excel labs (0 to 4) passed before the exam \\
+    \texttt{labs\_\allowbreak{}before\_\allowbreak{}due}
+      & share of labs 3 and~6 handed in before the nominal due date \\
+    \texttt{first\_\allowbreak{}try\_\allowbreak{}labs}
+      & share of labs 3 and~6 whose first version was accepted \\
+    \texttt{excel\_\allowbreak{}first\_\allowbreak{}try}
+      & the same share for the Excel labs \\
+    \texttt{lab\_\allowbreak{}resubmissions}
+      & versions of labs 3 and~6 beyond the first \\
+    \texttt{failed\_\allowbreak{}once}
+      & some version of lab 3 or~6 graded fail (0 or 1) \\
+    \texttt{practice\_\allowbreak{}tried} & tried a practice exam (0 or 1) \\
+    \texttt{practice\_\allowbreak{}attempts}
+      & answered practice-exam attempts \\
+    \texttt{practice\_\allowbreak{}passed}
+      & some attempt met the exam's pass rule (0 or 1) \\
+    \texttt{days\_\allowbreak{}first\_\allowbreak{}practice}
+      & days from the first practice attempt to the exam \\
+    \texttt{ep3\_\allowbreak{}first\_\allowbreak{}right}
+      & questions right on the first attempt at Exempelprov~3 \\
+    \texttt{ep3\_\allowbreak{}first\_\allowbreak{}answered\_\allowbreak{}right}
+      & the same, on the first attempt that answered something \\
+    \texttt{practice\_\allowbreak{}first\_\allowbreak{}right}
+      & mean first-attempt result over the practice exams tried \\
+    \texttt{practice\_\allowbreak{}gain}
+      & best attempt's result minus the first's \\
+    \texttt{debug\_\allowbreak{}pre}, \texttt{terminal\_\allowbreak{}pre}
+      & the debugging and terminal quizzes at the start \\
+    \texttt{concept\_\allowbreak{}mid} & the mid-course concept score \\
+    \texttt{funcvars\_\allowbreak{}after},
+      \texttt{conditionals\_\allowbreak{}after},
+      \texttt{types\_\allowbreak{}after},
+      \texttt{repetitions\_\allowbreak{}after},
+      \texttt{tracing\_\allowbreak{}after}
+      & its five parts \\
+    \texttt{classes\_\allowbreak{}before},
+      \texttt{classes\_\allowbreak{}after},
+      \texttt{classes\_\allowbreak{}gain}
+      & classes and dictionaries before, after, and the difference \\
+    \texttt{containers\_\allowbreak{}after},
+      \texttt{files\_\allowbreak{}before}, \texttt{files\_\allowbreak{}after}
+      & the later topics' quizzes \\
+    \texttt{notes\_\allowbreak{}opened}, \texttt{videos\_\allowbreak{}opened}
+      & lecture notes and videos with any progress \\
+    \texttt{page\_\allowbreak{}views}, \texttt{participations}
+      & Canvas's counts for the course \\
+    \texttt{terminal\_\allowbreak{}pre\_\allowbreak{}any},
+      \texttt{terminal\_\allowbreak{}post\_\allowbreak{}any}
+      & terminal quiz scores from either Canvas room \\
+    \texttt{terminal\_\allowbreak{}post\_\allowbreak{}taken}
+      & took the terminal post-quiz (0 or 1) \\
+    \texttt{terminal\_\allowbreak{}lab\_\allowbreak{}done},
+      \texttt{terminal\_\allowbreak{}guide\_\allowbreak{}done}
+      & the terminal lab and the guide to getting a terminal, first
+        passed before the exam (0 or 1) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{description}
+  \item[H1, approach to learning] Nothing held.  Neither the deep nor
+    the surface score went with passing or with the number right; of
+    the subscales, exploratory rows, surface strategy went with failing
+    as graded only.  That is not unusual: approach scores are generally
+    only weakly related to achievement.\autocite{Choy2012}  In a
+    meta-analysis of nursing students the correlations were .26 for the
+    deep and $-.25$ for the surface approach,\autocite{Takase2021} and in
+    a systematic review of medical and dental studies most results for
+    the deep approach were not significant.\autocite[36]{Roehe2024}
+  \item[H2, lab work] Nothing held: neither the number of labs done,
+    nor handing in before the nominal due date, nor acceptance at the
+    first try, nor the number of resubmissions.
+  \item[H3, practice exams] The first attempts held, the number of
+    attempts did not.  The questions right on the first attempt at
+    Exempelprov~3 (76 students) went with the number right in both
+    versions (Spearman 0.48 and 0.46; $q$ below 0.001 as graded and
+    below 0.05 with question 20 credited): this is the robust
+    association.  They went with passing too (rank-biserial 0.38 in both
+    versions), a result at the threshold: as graded $q$ was 0.048 in the
+    family used, 0.049 over the 30 rows named for testing alone and
+    0.062 over the rows not withheld for a small cell, and with
+    question 20 credited it was below 0.05 under the first two and not
+    under the third, so whether it counts as robust depends on the
+    family.  The mean
+    first-attempt result over the practice exams tried went with
+    passing (0.45 and 0.37; $q$ 0.003 as graded, below 0.05 with
+    question 20 credited) and with the number right (0.42 and 0.40; $q$
+    below 0.001 as graded, below 0.05 with question 20 credited),
+    robustly.  The number of
+    attempts, the gain from the first attempt to the best and how early
+    a student started did not hold.  Having passed a practice exam went
+    with the number right with question 20 credited only, and against
+    passing it does not hold in both versions.  The first attempt that
+    answered something, a sensitivity row in the second family, gives
+    the same picture but is not a test of H3.
+  \item[H4, prior experience] Nothing held in both versions and
+    robustly.  Confidence went with the number right in both versions
+    (Spearman 0.29 and 0.22), but its $q$, 0.024 as graded, is not
+    below 0.05 with question 20 credited, which makes it not robust to
+    multiplicity.  Having programmed
+    before did not hold: against passing it does not hold in both
+    versions, and against the number right its intervals include zero in
+    both.
+\end{description}
+Conclusion: the study supports H3 in its first-attempt form only, and
+finds no association for H1 or H2; for H4 it finds only an association
+of confidence with the number right that is not robust to
+multiplicity.  It shows associations in one cohort, not that any of
+these measures affects passing.
+
+Among the exploratory measures, one held robustly: the debugging quiz at
+the start of the course went with passing (rank-biserial 0.41 and 0.40,
+$q$ 0.004 as graded and below 0.05 with question 20 credited) and
+with the number right ($q$ below 0.001 as graded, below 0.05 with
+question 20 credited).  Two
+more held with passing but were not robust to multiplicity: the
+mid-course concept score (0.30 in both versions; $q$ 0.070 as graded,
+not below 0.05 with question 20 credited)
+and its functions-and-variables part (0.26 and 0.25).  No measure of the
+course material held.  The list of exploratory results is incomplete:
+one exploratory row, a part of the mid-course concept score, can no
+longer be printed under the rule for small cells added after the first
+run, and nothing about it is reported here.
+
+The terminal part asks two things the author wanted to know: in which
+Canvas room the students took the terminal quizzes, and whether
+completing the terminal part goes with passing.  Of the 102
+consenting students who wrote, 86 took the terminal pre-quiz in this
+course's room, seven took it only in the sibling course's room and nine
+in neither (\cref{tab:patterns-terminal}); the split of the rooms by
+exam outcome is withheld, since with the other tables' counts it would
+give small groups' outcomes away.  None of the terminal measures held
+in both versions.  Their rows as graded print in full; with question 20
+credited the association with passing of four of them is withheld for
+disclosure, while their verdicts are computed from the full numbers.
+Conclusion: the study finds no association of the terminal part with
+the exam that holds in both versions; it does not show that the
+terminal part made no difference.
+
+\input{patterns/terminal}
+
+Students who lack a measure could pass at a different rate from those
+who have it, which would bias the complete-case results.
+\Cref{tab:patterns-missing} compares them where the groups are large
+enough to be shown.  Of the differences printed as graded, only the
+files after-quiz has one with a $p$-value below 0.05, 0.22 ($p$ 0.042); with
+question 20 credited its difference is withheld for disclosure, as are
+those of two other instruments.
+
+\input{patterns/missing}
+
+\input{patterns/bivariate_graded}
+\input{patterns/bivariate_q20}
+
+The models add little to this (\cref{tab:patterns-models}).  In
+Models A and~B no predictor holds in both versions: the mid-course
+concept score's odds ratio excludes one as graded only.  In the
+preparation model, the first attempt at Exempelprov~3 goes with the
+number right in both versions, holding the number of attempts
+constant, while more attempts go with fewer questions right as graded
+only.
+
+\input{patterns/models}
+
+The within-student analysis found no association
+(\cref{tab:patterns-within}): in either version the estimates are
+near zero, with intervals on both sides of it.
+
+\input{patterns/within}
+
+\mode<article>{\subsection{School background}\label{sec:patterns-schools}}
+
+At the author's request, on 1 and 2 December, after the main results
+were known, the study also asked whether the schools the students had
+attended are associated with passing.  The part is exploratory
+throughout.  Its four contrasts form a third family of their own, so
+that no $q$-value of the other two moves; their $q$-values, and their
+$p$-values against passing, print only as whether they are below 0.05,
+in both versions, since the exact ones would give a small count away;
+and a contrast is tested only with at least ten writers in each group.
+
+The data are the optional school items of the background quiz: the
+school of each stage, the gymnasium programme and whether the student
+took a basår.  Each school answer was matched to a school in
+Skolverket's register of schools, in a local copy of the register, so
+that no student data were sent anywhere.  An agent without access to
+any outcome first proposed a register school for every distinct answer,
+by rules and by judgement; on 2 December the author, as the coder,
+verified all 413 distinct answers, on a table of school names that
+held no student and no outcome, and the analysis was rerun on that
+coding, which is the primary one; the rule-based matching of
+1 December is kept as a sensitivity resolution.  Whether a school is
+municipal or independent comes from the register; for the few answers
+the registers could not settle, it is the coder's statement.  No school
+is named, and no single school's result is given.  The first plan was
+fixed before any school variable was joined with an
+outcome\commitSchoolPlan{}; the rule-based matching was revised after
+its first run\commitSchoolTiered{}; and the rerun on the verified
+coding was fixed before that coding was joined with any
+outcome\commitSchoolVerified{}.
+
+\Cref{tab:patterns-schools} gives the four contrasts as graded.  Neither
+having attended an independent school during grundskola nor a basår is
+associated with passing or with the number right (the basår's interval
+against passing is withheld).  The contrast between the teknik and the
+naturvetenskap programme is withheld, a cell of its table being small.
+Writers from an independent gymnasium, against those from a municipal
+one ($n$ 95), passed less often as graded, with a bootstrap risk
+difference of $-0.21$ [$-0.42$, $-0.01$], and the study's coarse verdict
+is that this holds in both versions; against the number right it holds
+only with question 20 credited (Spearman $-0.22$ [$-0.41$, $-0.01$],
+against $-0.21$ [$-0.41$, $0.01$] as graded).  In a missing-data
+comparison outside the planned tests, the writers on the teknik or
+naturvetenskap programme passed more often than the others as graded,
+by 0.26 ($p$ 0.018), while the comparison with question 20 credited is
+withheld.
+
+\input{patterns/schools-contrasts-graded}
+
+\mode<article>{\subsubsection{Three follow-ups}\label{sec:schools-followup}}
+
+The author then asked for three follow-ups of the gymnasium contrast,
+fixed before any of them was computed\commitSchoolFollowups{} but
+after every result above was known, so post hoc and outside every
+family.  The bootstrap interval and Fisher's exact test disagree at the
+edge, so the risk difference also got an exact unconditional interval:
+as graded it is [$-0.41$, $0.00$], which reaches zero, and the smallest
+number of writers whose outcome would have to change to bring zero into
+it is therefore zero.  Adjusted for the programme and for having
+programmed before, the contrast's odds ratio for passing as graded is
+0.4 [0.1, 0.9], and its coefficient for the number right is $-1.31$
+[$-2.45$, $-0.17$] as graded and $-1.27$ [$-2.32$, $-0.21$] with
+question 20 credited (\cref{tab:patterns-schools-followup-models}); the
+figures with question 20 credited against passing are withheld.  The
+study reads them thus: the association with passing is not
+established, since its exact interval reaches zero, so the verdict that
+it holds in both versions rested on the bootstrap method; adjusted for
+the programme and prior programming, the association persists.
+
+\input{patterns/schools-followup-models}
+
+The part has its own limits, as the study states them.  It was added
+after the main results were known, and the author verified the coding
+after a first result on the rule-based matching had been seen, though
+on a table that held no student and no outcome; the rule-based row
+covers largely the same students and was seen before the coding was
+done, so its agreement is not a replication.  The verification covers
+which school, and so which type, an answer names as the coder read it;
+it does not cover whether a student attended the school named, nor a
+school a student left out, and an answer naming schools of different
+types counts as mixed.  The type of school stands in for much that it
+does not measure, such as the programme, programming before the course,
+the route and age into the course and the region; only the programme
+and prior programming were adjusted for, and no direction is claimed.
+The comparisons of the writers without a type have little power, and
+what would give a small count away is withheld.
+
+Conclusion: the type of grundskola shows no association with the exam.
+For the type of gymnasium the study has a lead, not a finding: writers
+from an independent gymnasium did worse, the simple comparison of pass
+rates is not established, since its exact interval reaches zero, and
+the difference persists after adjusting for the programme and prior
+programming.  All of it is exploratory and post hoc, to be tested on
+another cohort before anything is concluded.
+
+\mode<article>{\subsection{Online participation}\label{sec:patterns-zoom}}
+
+The second added question, on 2 December, at the author's request and
+after the other results were known, is whether taking part in the
+teaching online, in the course's Zoom room, goes with the exam.  The
+author decided that the students' consent covers their participation
+in the teaching online.  The part is exploratory: its three measures
+form a fourth family of their own, its $q$-values and its $p$-values
+against passing print only as whether they are below 0.05, and no
+direction was stated.  Its plan was fixed before any measure of online
+participation was joined with an outcome\commitZoomPlan{}, and then
+run\commitZoomRun{}.
+
+The measure is \emph{seen online}, not attendance.  A student counts
+as seen at a lecture or an övning when connected to the Zoom room for
+at least ten minutes of it, identified by a KTH e-mail address or by a
+full display name; the measure was prepared by an agent without access
+to any outcome, from the room's usage reports.  The teaching was
+hybrid, and a student in the room is invisible to it: \enquote{not
+seen} mixes students in the room, students absent and students online
+but not identified.  By the author's account, which is recollection,
+not data, some students who came to the room also connected to the
+Zoom room at times, so \enquote{seen} includes some of them.
+Identification was incomplete early in the course and complete from
+about 10 November, when, by the author's account, the room began to
+require authentication; the primary measure therefore counts only the
+teaching from 26 October on, the period least affected.  The three
+measures are being seen from 26 October on (the primary), being seen
+at all, and the number of lectures at which a student was seen
+(\cref{tab:patterns-zoom}); the first is part of the second, so they
+are one finding, not three that confirm each other.
+
+Against the number right, all three hold in both versions and pass the
+multiplicity screen: for the primary measure Spearman's correlation is
+0.20 [0.01, 0.39] as graded and 0.22 [0.02, 0.40] with question 20
+credited.  Against passing, nothing holds in both versions.  The pass
+side of being seen at any time is withheld in both versions by a guard
+for nested measures, added after the planned results were known, for
+disclosure and not chosen by its value; only its verdict is given.
+
+\input{patterns/zoom-contrasts-graded}
+
+\mode<article>{\subsubsection{Three follow-ups}\label{sec:zoom-followup}}
+
+The author asked for three post hoc follow-ups, outside every family
+(\cref{tab:patterns-zoom-followup}), fixed before any of them was
+computed\commitZoomFollowups{}, run\commitZoomFollowupsRun{} and
+read\commitZoomReading{}.  Without the lecture of
+24 November, two days before the exam, the late-period measure's
+correlation with the number right is smaller (0.11 against 0.20 as
+graded; 0.14 against 0.22 with question 20 credited) and its interval
+includes zero; the difference between the two correlations is not
+tested, and their intervals overlap.  Adjusted for labs passed,
+practice-exam attempts and page views, the late-period measure's
+coefficient for the number right, 1.00 [$-0.09$, $2.09$] as graded and
+1.01 [$-0.01$, $2.02$] with question 20 credited, has an interval that
+includes zero in both versions; no unadjusted coefficient is printed
+beside it.  So the late-period association with the number right is
+not robust to either check.  Being seen at the övningar, taken apart,
+goes with the number right (0.21 [0.02, 0.39] in both versions), but
+these figures are exploratory, one of several looks, with no
+$q$-value.
+
+\input{patterns/zoom-followup-graded}
+
+The part has its own limits.  It was added after the other results were
+known.  Being seen online is not attendance, being identified may
+itself go with diligence, and the measure is not the same across the
+course.  Attending the lecture of 24 November may reflect preparing for
+an exam a student already expects to manage, so the direction is open,
+and no cause is claimed.  The thresholds were set by the preparing
+agent and not varied.
+
+Conclusion: being seen online goes with more questions right, one
+finding in three overlapping measures, but the association is not
+robust to the two post hoc checks, and nothing is established for
+passing; it is a lead to be tested with a measure of attendance, not a
+finding.
+
+\mode<article>{\subsection{Deviations and limits}\label{sec:patterns-limits}}
+
+The analysis as run departs from the plan in the following ways, each
+recorded in the program.  Unless an item says otherwise, it was decided
+before the association it concerns was computed; the ones decided after
+the first results had been seen give their date and what they changed.
+The record of the first evening is incomplete: the last commit before
+the first results is the one of 21:47 on 26 November\commitTests{}; the
+earliest fetch on record ended at 22:04 and ran code that had already
+moved on from that commit; and no copy of any fetch before the one of
+23:34 is kept.  The earliest outputs kept, of about 22:35 on a fetch of
+about 22:32, came from code that still carried a change left by a
+mutation test, so their consent table is wrong and is not used; the
+program records the evening in full.  The commits cited below after
+the pre-registration are the recreated ones of 1 December
+(\cref{sec:patterns-hypotheses}).
+
+\input{patterns/lab-history}
+
+\begin{description}
+  \item[First try] The history of every version handed in, with its
+    grade, exists only for labs 3 and~6 and the four Excel labs; the
+    labs graded through FeedbackFruits (0, 1, 2, 4 and~5) keep no such
+    history, so they have no first-try measure
+    (\cref{tab:patterns-lab-history}).  Most resubmissions came before
+    any version was graded, so a resubmission is not always a fix a
+    grader asked for.  A lab whose first version was accepted counts as
+    accepted at the first try even if another version followed.
+  \item[Before the due date] The published due date of labs 3 and~6 was
+    not the deadline that mattered: the labs were presented to an
+    assistant some days later, and most first submissions came after
+    the due date.  The measure is read as \enquote{handed in before the
+    nominal due date}, not as punctuality.  Its renaming from
+    [[labs_on_time]] to [[labs_before_due]] was decided after the first
+    results had been seen, at 23:18 on 26 November\commitReview{}.  The
+    same change seeded each measure's bootstrap from its name, so the
+    renaming changed that row's resamples: its interval bounds differ
+    from those the old name gives by at most 0.012, up to 0.02 as
+    printed, while its estimates, $p$-values and
+    $q$-values are the same and no verdict changed.
+  \item[Running totals] The page views and participations are Canvas's
+    running totals, and the progress in the lecture notes and videos is
+    FeedbackFruits' running record.  They are the counts as of the fetch
+    of 26 November, 23:34, and may include activity after the exam
+    opened at 13:00, where the plan asked for measures taken before the
+    exam.  This is a limit of the data from the start: the earliest
+    fetch on record, at 22:04 on the exam day, could already include
+    such activity, and whether the counts do is not known, since what
+    they held when the exam opened was never read.  To freeze them at
+    the fetch closest to the exam, since every later fetch adds activity
+    after it, was decided on 27 November in the review of the analysis,
+    on the independent reviewer's recommendation, after the results had
+    been seen; on 1 December\commitDecember{} the fetch of 23:34 was
+    identified as the
+    earliest of which a copy is kept.  Against the run before, which
+    read a later fetch, the freeze moved the effects and interval
+    bounds of the page views and participations by at most 0.01, and no
+    verdict changed.
+  \item[The terminal part] The terminal measures from both Canvas rooms
+    were added on 26 November, after the first results had been seen,
+    at the author's request\commitTerminal{}, and are
+    kept out of the hypothesis tests.
+  \item[The terminal clock] A script grades the two terminal tasks every
+    night and enters every grade again, so the grading time in Canvas is
+    that of the latest run, not of the first pass.  A task counts as
+    done by the exam if its first pass in Canvas's gradebook history
+    came before the exam started; for every consenting student this
+    agrees with a snapshot fetched on the evening of the exam, before
+    the next night's run.  The rule was set on 27 November at
+    11:28\commitFamilies{}, after the results had been seen, on the
+    author's information about the script; it changes only the terminal
+    lab's row, which does not hold in both versions.
+  \item[An unanswered first attempt] A first attempt at a practice exam
+    that answered no question, opened and left to run out, counts as
+    missing rather than as zero.  The rule is in the code committed at
+    21:47\commitFetch{}, before the
+    earliest fetch on record.  The
+    sensitivity row that takes instead the first attempt that answered
+    something was added after the first results, at 23:18 on
+    26 November\commitReview{}, and gives the same
+    picture.
+  \item[Robust to multiplicity] The plan used the $q$-values only as a
+    screening flag.  The label \enquote{not robust to multiplicity} for
+    a result that holds but has $q$ of 0.05 or more in either version
+    was added after the first results, at 23:18 on 26
+    November\commitReview{}; it changes no estimate, only how the
+    results are named.
+  \item[Small cells] The rule that withholds the statistics of a
+    measure with two values when its table against passing has a cell
+    of one to four was added after the first results, at 23:18 on
+    26 November\commitReview{}.  Its effect is that
+    one exploratory row can no longer be printed, so the list of
+    exploratory results is incomplete.
+  \item[Missing data] Two rules added after the first results narrow
+    \cref{tab:patterns-missing}, which compares the students with and
+    without an instrument. Since 23:18 on 26 November\commitReview{} it is
+    not computed when the table of having the
+    instrument by passing has a cell of one to four in either version,
+    which removes one comparison that a run of that evening printed;
+    since 08:29 on 27 November\commitMissing{} its counts are
+    withheld where the instrument table prints a range, which hides
+    four instruments' counts.  No test changes by either.
+  \item[Counts beside a total] A rule added after the first results, at
+    22:18 on 26 November\commitCounts{}, prints a count that
+    would give a group of one to four back beside a total printed
+    elsewhere as a range or as \enquote{more than} a value, and the
+    models table no longer repeats the number who passed.  It decides
+    only what is printed; no test result changes by it.
+  \item[Consent without a login] Consenting students whom the course's
+    roster no longer lists have no login to join on and are left out
+    (\cref{tab:patterns-flow}).  This was decided after the first
+    results, which showed them keyed by name, at 22:18 on 26
+    November\commitCounts{}. It changes only counts over all
+    consenting students, and no test, since such students were never
+    among the writers on whom every test is computed.
+  \item[The two versions together] Added on 1
+    December\commitDecember{}, after the
+    results had been seen, on the independent review's finding that
+    subtracting the two versions' tables gave small counts among the
+    writers whose outcome differs between them.  The tables as graded
+    print as before; with question 20 credited, a measure is printed
+    only as far as it cannot be subtracted from them.  This withholds,
+    with question 20 credited, the association with passing of six
+    two-valued measures and one other, and the missing-data difference
+    of three instruments.  Every test is still computed and stays in
+    its family, so no estimate, interval, $q$-value or verdict changes.
+    The same day the same review found that the withheld tests'
+    $p$-values showed through the other rows' $q$-values with question
+    20 credited, which depend on them because the tests stay in their
+    family.  Since then no $q$-value with question 20 credited is
+    printed, only whether it is below 0.05; the rows whose association
+    with passing is withheld in that version state their verdict
+    against passing only as holding or not holding in both versions;
+    and the question-20 logistic term of having programmed before is
+    withheld in Models A and~B.  The marks and verdicts are computed
+    from the full families and the full numbers, so nothing changes.
+    Leaving the withheld tests out of the question-20 families would
+    also have closed the channel, but it would have moved nearly every
+    $q$-value against passing in that version and changed one
+    hypothesis row's label from robust to not robust to multiplicity:
+    what may be printed would have changed the inference.
+  \item[The grading frozen] Added on 2 December\commitFrozenGrading{},
+    after the results had been seen and after the credit for
+    question~12 had been entered in Canvas (\cref{sec:sitting}).  The
+    program now reads the exam from a copy kept as fetched on
+    27 November, before that credit, and stops if the copy is missing
+    or has changed, so a later fetch cannot move an outcome.  It
+    changes no figure: those printed here were already computed from
+    the exam as fetched then.
+  \item[The families] The plan computed the $q$-values over the rows of
+    each table.  Their division into two families
+    (\cref{sec:patterns-method}), and the rule that a test whose
+    statistics are withheld stays in its family, were set on
+    27 November at 11:28, after the results had been seen\commitFamilies{};
+    before, withheld rows were left out. The
+    choice decides the label of one result, the first attempt at
+    Exempelprov~3 against passing, which is therefore given under all
+    three definitions.
+  \item[Withheld] One comparison is withheld for disclosure, a decision
+    made with the terminal part, after the results: the Canvas rooms in
+    which students took the terminal quizzes are not split by exam
+    outcome, since with the other tables' counts that split would give
+    small groups' outcomes away.
+\end{description}
+
+\mode<article>{\subsection{Threats to validity}\label{sec:patterns-threats}}
+
+The consenting students are a subset of those who wrote, and their
+pass rate need not be the cohort's.  Using the practice exams is
+preparation and a sign of motivation at once, and the two cannot be
+told apart here.  Exempelprov~3 shares its banks with the exam and was
+worked through in a lecture (\cref{sec:early}), so a good first
+attempt there may reflect that lecture as well as what a student
+knows.  The exam was speeded, and objectives 6 and~7 always come last
+(\cref{sec:sitting-time}), so a weak result on them may be time as
+much as knowledge.  The points of labs 1 and~2 measure taking part
+more than what was learnt.  The R-SPQ-2F asked about studying in
+general at the start of the course, not about this course.  And
+several of the engagement measures overlap: they are signs of one
+way of taking the course, not separate influences.
+
+The R-SPQ-2F needs its own caution.  In this sample its two approach
+scores were as consistent as in other samples, but one of its four
+subscales was not (\cref{tab:patterns-reliability}).  In the original
+sample Cronbach's alpha was .73 for the deep and .64 for the surface
+scale and .57 to .72 for the subscales;\autocite[142]{RSPQ2F} later
+samples reported .76 to .84 for the deep and .60 to .81 for the
+surface scale.\autocite{Stes2013,MogreAmalba2014}  Our deep (.81) and
+surface (.73) scales and three subscales (.66 to .69) are within these
+ranges, but the surface-strategy subscale (.47) is lower than the .57
+and .58 reported for it in the original and a Ghanaian
+sample.\autocites[142]{RSPQ2F}[Table~1]{MogreAmalba2014}  The
+four-subscale structure has not replicated consistently: analyses have
+favoured a simple two-factor model of deep and surface
+approach,\autocite{Justicia2008,SochaSigler2014} a respecified
+four-factor model,\autocite{ImmekusImbrie2010} or none of the posited
+structure in translation,\autocite{Stes2013,Fryer2012} and interviews
+have questioned whether the items separate deep from surface
+learners.\autocite{Johnson2021}  The deep and surface model itself has
+been criticised for weak evidence and imprecise
+concepts.\autocite{HowieBagnall2013}
+
+\input{patterns/reliability}
+
+\mode<article>{\subsection{What a follow-up could test}%
+  \label{sec:patterns-next}}
+
+The associations found here are hypotheses for the next cohort, and
+some of them can be tested by design rather than observed.
+\begin{description}
+  \item[A two-hour exam] Already decided for next year: does the late
+    part of the exam, and objective~7, still separate the students?
+  \item[Shuffled question order] So that the objectives that come last
+    are not always the same.
+  \item[Encouragement to practise] A randomised encouragement to use
+    the practice exams, which would separate practising from the
+    motivation that goes with it.
+  \item[Question 20's format] Variants of the format of
+    \cref{dp:q20}, given at random
+    to different students, to see whether the format or the topic
+    makes it hard.
+  \item[Diagnostics before and after each topic] So that each topic has
+    a measure before and after it; in this cohort, of the topics after
+    the catch-up quizzes, only classes and dictionaries and files had
+    both (\cref{tab:patterns-instruments}).
+\end{description}
+
+\begin{frame}
+  \begin{block}{Who passed: an exploratory study}
+    \begin{itemize}
+      \item 125 of 181 consented; 102 wrote, 43 passed (42\,\%), 54
+        (53\,\%) with question 20 credited.
+      \item Four hypotheses stated before any join; a result counts only
+        if it holds with and without question 20.
+      \item Held: the first attempt at the practice exams; the
+        debugging quiz of the first week.
+      \item Did not hold: approach to learning, lab work, number of
+        practice attempts; prior experience not robustly.
+      \item Added later: school type and being seen online give leads,
+        not findings.
+    \end{itemize}
+    Associations in one cohort, not effects.
+  \end{block}
+\end{frame}
+
+\begin{frame}
+  \begin{block}{Who passed: the results at a glance}
+    \begin{itemize}
+      \item Holds and passes the screen: the first attempts at the
+        practice exams; the debugging quiz of the first week.
+      \item Holds, does not pass the screen: confidence with the number
+        right; the mid-course concept score.
+      \item None: approach to learning, lab work, practising more, prior
+        experience, the terminal part.
+      \item Leads only: the type of gymnasium; being seen online.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\section{Lessons}
+\label{sec:lessons}
+
+The lessons are this case's experience: what happened here, in one
+course and one session, not general findings.  The first is the one the
+results already show.
+
+Every defect found by running sat in an item that someone had written
+and read, meaning the program to work.  Running it costs a second.
+
+The next lesson concerns the orchestrator itself.
+
+\begin{frame}
+  \begin{exercise}\label{ex:orchestrator}
+    Two bugs had been reported in the banks.  The orchestrator ran the
+    code of both questions, found it correct, and told the author that the
+    reports were false.  They were true.  How could that happen?
+  \end{exercise}
+\end{frame}
+
+\leavevmode\ltnote{%
+  The orchestrator's mistake is told as a try-first question
+  (\cref{ex:orchestrator}) because a check that ran code reads as final;
+  guessing the cause lets the colleagues find for themselves that the
+  evidence came from the wrong version of the bank.
+}%
+The orchestrator had run the code --- of the wrong version.
+
+\begin{frame}
+  \begin{solution}[A claim is a hypothesis, including your own]
+    The orchestrator had run an older export, from May 2025, in which the
+    code was still correct; the bank had been edited since.  A rewriter,
+    who matched the questions by their identifiers and ran the live
+    export, showed that both bugs were real.
+  \end{solution}
+  \begin{block}{Numbering lies; identifiers don't}
+    A report numbered the questions after a January export; the November
+    export ordered them differently.  Match by identifier.
+  \end{block}
+\end{frame}
+
+What caught the mistake was not more care by the orchestrator but a second
+agent that checked the same claim independently, from the live data.  A
+related mistake came from the numbering: a comparison report numbered the
+questions after an export from January, and the November export ordered
+them differently, so several claims that looked wrong were right claims
+about another question.
+
+In this case the rewriters checked their own work thoroughly, and the
+reviewers still found six majors: cues, wording, a made-up personal
+identity number and an item that tested the wrong objective.  None was a
+wrong key.  Here, at least, the defects that got past the authors' own
+checks were of the kinds that running the code does not show.
+
+The practice exams taught one more lesson (\cref{sec:early-items}).  In
+question 18 of Exempelprov~3 the key and the distractor chosen most often
+differ only when the same song is added to a playlist twice, that is,
+only under a definition of a playlist's total length that the course
+never gives.  A student who chose the distractor was tested on guessing
+the item writer's definition, not on the learning objective.  The author
+made it a rule for writing items: no answer may hinge on a definition the
+course does not give.  Either the stem states the definition, or the case
+that separates the options is one the course defines.  The item stays as
+it is for now; the rule applies to new and reworked items.
+
+The sitting itself added two more (\cref{sec:sitting}).  On its morning,
+code markup appeared as plain text in two questions, because Canvas shows
+the statements of a matching question as text; checks by export could not
+have shown it, and a preview of the real exam in the student view could.
+And the hour was tighter than the practice attempts had suggested: half
+of the students used all of it.
+
+Questions 12 and 20 of the sitting added three, as the author read
+them (\cref{sec:sitting}).  An example can teach the domain as well
+as the task: here some students told the author that they had taken the
+only example's one-word post for a rule.  A question should say what
+every name in it is for, not ask which lines are suitable.  And the
+copy-paste rule and varied examples pull against each other: examples
+that vary over every kind of data leave only the key passing.
+
+The study of who passed (\cref{sec:patterns}) adds a lesson about
+practising, in this cohort and as an association only: how many
+attempts a student made at the practice exams did not go with passing,
+but how well they did on their first attempts did.  The questionnaires
+of the first
+week, on approach to learning and prior experience, said little; the
+debugging quiz of the same week, an exploratory measure rather than a
+hypothesis, said more.
+
+\begin{frame}
+  \mode<presentation>{\footnotesize}%
+  \begin{block}{Run it, don't read it}
+    Every key, every distractor and every claim in the feedback was
+    executed: that found the crashing keys, the wrong keys and the
+    options that can never work.
+  \end{block}
+  \begin{block}{Independent review found more}
+    The rewriters ran everything; the reviewers still found six majors:
+    cues, wording, a made-up personal identity number, an item testing
+    the wrong objective.  None was a wrong key.
+  \end{block}
+  \begin{block}{The author decides; the agents prepare the decision}
+    Ten open points of style went to the author with evidence and a
+    recommendation.
+  \end{block}
+  \begin{block}{Define what the item asks}
+    No answer may hinge on a definition the course does not give
+    (Exempelprov~3, question 18).
+  \end{block}
+\end{frame}
+
+Cues are a design problem, not a typo, and they can be measured.  One
+rewriter tested a dozen guessing rules, of the kind a test-wise student
+uses, against a bank; the best of them solved two items of nine.
+
+The tools failed silently more than once.  [[canvaslms quizzes create]]
+exits with status 0 even when Canvas rejected an item, saying
+\enquote{N failed} only on its last line.  Canvas rejects a
+multiple-answer item with one particular property.  And KTH's web firewall
+answers 403 to a fill-in item whose regular expression alternates between
+two kinds of quotes.
+
+\begin{frame}
+  \mode<presentation>{\footnotesize}%
+  \begin{block}{Silent failures in the tools}
+    \begin{itemize}
+      \item \texttt{quizzes create} exits 0 when Canvas rejected an item.
+      \item Canvas rejects a multiple-answer item with one particular
+        property.
+      \item The web firewall answers 403 to a fill-in pattern that
+        alternates between two kinds of quotes.
+    \end{itemize}
+    Read the output, and verify by export.
+  \end{block}
+  \begin{block}{Privacy and a public repository}
+    \begin{itemize}
+      \item Exam content in a folder git ignores.
+      \item Every diff scanned against all the text in the banks.
+      \item The drawing program refuses to write where git would track.
+      \item A review still found a made-up personal identity number and
+        real-looking user names in the banks.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+The course repository is public, so exam content never entered it: the
+banks live in a folder git ignores, every diff was scanned for any text
+from the banks before it was committed, and the drawing program refuses to
+write where git would track.  One review still found a made-up personal
+identity number and real-looking user names in the banks themselves.
+
+Ten points of style were genuinely open in the course material.  Each went
+to the author with its evidence and a recommendation; the remaining
+questions followed the recommendation and were logged.
+
+Last, a small tool earned a literate program and a review.  The reviews
+of the drawing program found real bugs: a record could be overwritten,
+outputs could land where git tracks them, and a quiz file could be written
+without its record.
+
+
+
+\section[AI items]{What is known about AI-written exam items}
+\label{sec:ai-items}
+
+\leavevmode\ltnote{%
+  Placed after the lessons so that the colleagues meet the literature
+  with this case's experience fresh, and can see where the two agree
+  and where the case has not yet done what the studies ask for.  The
+  claims are kept at the strength of \cref{app:llm-items}.
+}%
+In this case agents wrote, ran and reviewed the items, and the author
+decided.  Research on exam items written or reviewed by language models
+is young, mostly from medical education, and moves with the
+models.\footnote{The scientific basis is in \cref{app:llm-items}, which
+asks how good such items are, which flaws they have, and how well
+language models review items.}  It gives a mixed answer on quality.  When
+experts or a rubric rate the items, items from the stronger models come
+out comparable to human-written ones in some studies: in a network
+meta-analysis, though with very low certainty,\autocite{Riehm2026} and
+for multiple-choice items in Python courses.\autocite[7]{Doughty2024}
+When the items meet real students, they were in several studies easier
+and less discriminating than the teachers' own, among them two studies of
+computing courses,\autocite{Er2026,Ouh2026} and in one preprint lecturers
+still picked them for almost half of a mock exam.\autocite{Cummins2026}
+
+That generated items have flaws is well supported: several correct
+options, cues to the key, a bias towards one answer
+position,\autocites[7]{Doughty2024}{Gundam2026} and every study
+we found asks for expert review.  One study bears directly on a workflow
+like ours.  With a team of AI agents drafting and teachers deciding, the
+items carried more flaws than the teachers' own, and the authors saw
+automation bias: \textcquote[1]{Menze2026}{teachers accepted AI drafts
+with minimal critical engagement}.  Language models as reviewers agree
+with experts well on surface flaws and only fairly on flaws that need
+judgement, where simple rules do about as well; the studies treat them
+as a screening aid, not a replacement for an expert.%
+\autocite{Moore2023,Aydin2026,Gundam2026,Balepur2026}
+
+\begin{frame}
+  \begin{block}{What studies of AI-written items find}
+    \begin{itemize}
+      \item Rated quality: comparable to human items in some studies.
+      \item With real students: often easier and less discriminating.
+      \item Flaws such as several correct options and cues are common;
+        every study asks for expert review.
+      \item Agents drafting, teachers deciding: more flaws, through
+        automation bias.
+      \item Language models as reviewers: a screening aid, not a
+        replacement.
+    \end{itemize}
+  \end{block}
+  \begin{block}{This case}
+    Done: everything run, independent reviewers, cues measured, decisions
+    with evidence.  Not yet: the author's own structured review, and the
+    item statistics after the sitting.
+  \end{block}
+\end{frame}
+
+The automation-bias result describes the risk of this case's workflow,
+and what we did against it is this case's experience, not a finding.  No
+item was accepted because it read well: every key, distractor and order
+was run; three reviewers who had not written the items ran everything
+with their own harnesses and read the change logs only after forming
+their own view; cues were measured rather than judged; and every open
+point went to the author with its evidence.  Two things the studies ask
+for are not yet done.  The author's own structured review of the
+rewritten banks is still to come; a list of what to look at first in
+each bank, collected from the rewriters' reports, is ready for it.  And
+the item statistics after the first sitting, where several studies found
+generated items weaker, will show whether the rewritten items measure as
+well as they read; the practice exams give a first, self-selected look
+(\cref{sec:early}), and the first sitting the first numbers from the
+exam itself (\cref{sec:sitting}).
+
+
+\mode<article>{\section{The rest of the week}\label{sec:rest}}
+
+The banks were one part of the session.  The others prepared the sitting
+itself.  The order of the points had been reversed in January 2026, so
+that objective~1 no longer sat in the units; we found the commit, restored
+the order $10^{L-1}$ and fixed the grading script, through pull requests
+with independent reviews.  The exam's IP ranges were set from the booked
+rooms (with \texttt{kthutils iprange}), and students with extra time from
+Funka got it (codes R0, +50\,\%, and R1, +25\,\%) through
+\texttt{canvaslms}.  Both were then automated in a \texttt{setup} command
+of the grading script, which reads the schedule, the rooms, the registered
+students and the Funka lists, and verifies what Canvas saved.
+
+\begin{frame}
+  \begin{block}{The rest of the week}
+    \begin{itemize}
+      \item Points order: restored $10^{L-1}$ (reversed in January) and
+        fixed the grading script.
+      \item IP ranges from the booked rooms; extra time for Funka (R0
+        +50\,\%, R1 +25\,\%).
+      \item Both automated in a \texttt{setup} command that verifies what
+        Canvas saved.
+      \item An independent practice exam, written without the banks.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+One agent wrote an independent exam from the course material alone,
+without ever seeing the banks, and a second compared it with them
+(\cref{sec:comparison}).  It became a practice exam,
+\foreignlanguage{swedish}{\emph{Exempelprov 2}}, with feedback on every
+option, placed unpublished in the course for the author's review and
+later published for the students (\cref{sec:early}); it is printed in
+full in \cref{sec:ep2}.  Its feedback was the model for the
+feedback in the banks.
+
+
+\section[You]{Doing this in your own course}
+\label{sec:own-course}
+
+\leavevmode\ltnote{%
+  Relevant learning objectives: \cref{RapportLOAdapt}.
+
+  The report ends on what the colleague would do, sorted into prepare,
+  decide and never delegate, so that the lessons become a plan.  The
+  last list is the one that matters most and is kept shortest.
+}%
+If you want to do this in a course of your own, our experience from
+this one case comes down to three lists: what we needed to have prepared
+before any agent started, what the author decided as the work went, and
+what we would never delegate.  They are what worked here, not a tested
+recipe.
+
+\begin{frame}
+  \begin{block}{Prepare}
+    The course material where an agent can read it (live coding too); an
+    export of the banks and a converter verified by a round trip; a
+    sandbox course; a place outside the repository for exam content, and
+    a leak scan for every commit.
+  \end{block}
+  \begin{block}{Decide}
+    Open points of style; how to draw and avoid repeats; scoring; what
+    the feedback says; what the exam's tools answer for the student.
+  \end{block}
+  \begin{block}{Never delegate}
+    The decisions; the privacy rules; the final read of the exam.
+  \end{block}
+\end{frame}
+
+In this case the preparation is what let the agents check rather than
+guess: the course material as evidence of style, the platform as the test
+of a converted or rewritten bank, and a place for exam content that the
+repository never sees.
+
+Here the decisions were the author's, and an agent prepared each of
+them with evidence and a recommendation.
+
+The agents did the work and checked it thoroughly; that did not make
+them responsible for the exam.  The author made the decisions and set the
+privacy rules, and the example exam was created for the author to read
+before the sitting.
+
+\begin{frame}
+  \begin{summary}
+    In short:
+    \begin{itemize}
+      \item A defective item decides a digit for the students who draw it.
+      \item Run it, try every order, measure the bank, see it as a
+        student does --- and ask what the exam's terminal answers for
+        the student.
+      \item Here, agents prepared and verified, independent agents
+        checked them, and the author decided.
+    \end{itemize}
+  \end{summary}
+\end{frame}
