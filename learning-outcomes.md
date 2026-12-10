@@ -40,7 +40,13 @@ that none of the codes above covers gets a new code here (author,
   read and what was left unread, also when a language model assists,
 - Lo14: back a claim with a verbatim quotation from a source read in full
   text, and draw a conclusion no stronger than the sources, with
-  reservations.
+  reservations,
+- Lo15: explain what an algorithm is and recognise algorithms outside
+  programming,
+- Lo16: explain what a program and a programming language are, and why
+  what we write must be translated for the processor,
+- Lo17: tell the editor, the file and the running program apart, and run
+  a program interactively and as a saved file from the terminal.
 
 
 # Revised learning outcomes
