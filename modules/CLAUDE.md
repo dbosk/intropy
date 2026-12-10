@@ -90,9 +90,13 @@ Inmatning, felhantering och styrstrukturer`); upload a new version there
 `Äldre versioner` (author, 2026-09-22: "It's getting a bit crowded in the
 root") — a version with ink only once its comments are fully addressed
 in a newer version (the `remarkable` skill, versioned review workflow,
-step 2). Learning
-objectives carry the week page's Lo-codes in a comment
-(`learning-outcomes.md`, `vecka.md`).
+step 2). Every learning
+objective carries a Lo-code in a comment before it (`% Lo08 (design
+interactive programs)`), the week page's codes (`learning-outcomes.md` at
+the repository root, `vecka.md`); an objective the course plan's codes do
+not cover gets a new code, added to `learning-outcomes.md` under
+"Learning outcomes not derived from the course plan" (author, 2026-12-10;
+the method chapter's Lo12--Lo14 were the first).
 
 ## Course-specific rules
 
