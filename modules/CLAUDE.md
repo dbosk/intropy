@@ -211,8 +211,10 @@ Backed so far (question → answer):
   and checking against a register reduce the errors but leave several
   kinds, among them sources that exist but do not say what they are
   cited for, found only by comparing the source with the claim
-  (people, or model judges checked against people, agreeing only in
-  part).  Mostly medicine and law, many preprints; the screen of
+  (people, or model judges checked against people, with mixed
+  agreement); a human still reads every cited source because the
+  author answers for the content, not because the checkers are always
+  worse.  Mostly medicine and law, many preprints; the screen of
   36,808 records was done by a language model and AI agents and is
   not yet reviewed by the author.
 - *Funktioner* `app:srp`: SRP → Martin 2003 (not 2000), established, "one
