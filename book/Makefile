@@ -172,6 +172,12 @@ check-xref: ${DECK_TEX}
 # the teacher edition itself does not read the export.
 bok.pdf: | check-xref
 
+# make -j would build the two editions at once, but they share ltxobj/
+# (the minted cache, PythonTeX's files), and the student edition is
+# checked against the export the teacher edition writes.  So the targets
+# here run one at a time even under -j.
+.NOTPARALLEL:
+
 .PHONY: clean
 clean:
 	${RM} bok.pdf bok-larare.pdf ltnotes.bib ${VOLUMES}

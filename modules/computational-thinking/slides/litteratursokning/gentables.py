@@ -50,7 +50,10 @@ CITED = ["WaltersWilder2023", "ChelliEtAl2024", "Topaz2026BiomedRefs",
          "RaoEtAl2026URLs", "WuEtAl2024SourceCheckup",
          "LiuEtAl2023Verifiability", "VenkitEtAl2025DeepTRACE",
          "BuchmannGurevych2026", "WaltersChenToni2026"]
-
+# Other ids under which the sessions hold a cited work: the preprint's
+# DOI where the bib entry now gives the published version's DOI and
+# title (Wu et al. were found as arXiv:2402.02008 by S3, S3a and M4).
+ALIASES = {"WuEtAl2024SourceCheckup": ["10.48550/arxiv.2402.02008"]}
 
 PART = 4000
 # The deciders, shortened in the audit CSVs (README.md gives the names).
@@ -66,7 +69,7 @@ def norm(title):
 
 
 def cited_ids(bibtext):
-    """Map each cited key to its (DOI, normalised title)."""
+    """Map each cited key to its (DOIs, normalised title)."""
     ids = {}
     for key in CITED:
         m = re.search(r"@\w+\{" + key + r",(.*?)\n\}", bibtext, re.S)
@@ -75,8 +78,9 @@ def cited_ids(bibtext):
         body = m.group(1)
         doi = re.search(r"doi\s*=\s*\{([^}]*)\}", body, re.I)
         title = re.search(r"title\s*=\s*\{(.*?)\},\s*\n", body, re.S)
-        ids[key] = (doi.group(1).lower() if doi else None,
-                    norm(re.sub(r"[{}]", "", title.group(1))))
+        dois = {doi.group(1).lower()} if doi else set()
+        dois.update(ALIASES.get(key, []))
+        ids[key] = (dois, norm(re.sub(r"[{}]", "", title.group(1))))
     return ids
 
 
@@ -114,8 +118,8 @@ def main():
                     count["soft"] += 1
             paper = x.get("paper") or {}
             doi = (paper.get("doi") or "").lower()
-            for key, (cdoi, ctitle) in cited.items():
-                if (cdoi and doi == cdoi) or norm(paper.get("title")) == ctitle:
+            for key, (cdois, ctitle) in cited.items():
+                if doi in cdois or norm(paper.get("title")) == ctitle:
                     found[key].add((code, SHORT.get(cat, "?")))
             authors = paper.get("authors") or []
             audit.append({
