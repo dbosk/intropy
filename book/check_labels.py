@@ -3,7 +3,7 @@
 
 Every deck builds standalone, where its labels only have to be unique within
 the deck.  The book puts all decks into one document, so a label such as
-`app:verifiera` defined in two decks makes every `\\cref` to it resolve to
+`sec:fortsatt` defined in two decks makes every `\\cref` to it resolve to
 whichever definition LaTeX saw last.  LaTeX only warns about that, so this
 script turns it into a build failure, and says which decks collide.
 
@@ -18,7 +18,18 @@ then scans each deck's sources for
 - noweb's chunk labels in the woven `contents.tex` (`NW<prefix>-...`), which
   collide when two decks are woven under the same file name.
 
+The shared method chapter, `modules/metodkapitel.tex`, which the book and
+every deck's notes include, is scanned as one more owner, so a deck label
+that clashes with one of its labels fails too.
+
+It reads the woven `contents.tex`, not `contents.nw`, so it fails when a
+deck's `contents.tex` is missing or older than its `contents.nw`: a stale
+weave would hide a label renamed in the source.  `make check-labels` and
+`make check-xref` weave the decks first; run directly, weave them
+yourself (`make -C <deck> contents.tex`).
+
 Usage: check_labels.py [book-body.tex]
+       check_labels.py -h | --help
 """
 
 import pathlib
@@ -32,8 +43,12 @@ RESTATABLE = re.compile(r"\\begin\{restatable\}(?:\[[^\]]*\])?\{[^}]*\}\{([^}]*)
 NOWEB = re.compile(r"\\sublabel\{([^}]*)\}")
 SIDECAPTION = re.compile(r"\\begin\{sidecaption\}\s*(?:\[[^\]]*\])?\s*\{")
 # The deck's sources as the book reads them.  contents.tex is woven from
-# contents.nw, so it carries the deck's own labels and noweb's.
+# contents.nw, so it carries the deck's own labels and noweb's; the
+# foundation chapters are bilagor/*.tex, listed in sokprotokoll.tex.
 SOURCES = ["abstract.tex", "contents.tex", "sokprotokoll.tex"]
+FOUNDATION = "bilagor/*.tex"
+# The shared method chapter, relative to modules/.
+METHOD = "metodkapitel.tex"
 
 
 def strip_comments(text):
@@ -55,22 +70,36 @@ def sidecaption_labels(text):
     return labels
 
 
+def file_labels(path, found):
+    """Add {label: kind} for the labels one source file defines."""
+    text = strip_comments(path.read_text(encoding="utf-8"))
+    for label in LABEL.findall(text) + sidecaption_labels(text):
+        found[label] = "label"
+    for label in RESTATABLE.findall(text):
+        found["\\" + label] = "restatable"
+    for label in NOWEB.findall(text):
+        found[label] = "noweb chunk"
+    return found
+
+
 def deck_labels(deck):
     """Return {label: kind} for one deck directory."""
     found = {}
-    for name in SOURCES:
-        path = deck / name
+    paths = [deck / name for name in SOURCES]
+    paths += sorted(deck.glob(FOUNDATION))
+    for path in paths:
+        name = path.name
         if not path.exists():
             if name == "contents.tex":
                 sys.exit(f"{path}: not woven yet; run make -C {deck} first")
             continue
-        text = strip_comments(path.read_text(encoding="utf-8"))
-        for label in LABEL.findall(text) + sidecaption_labels(text):
-            found[label] = "label"
-        for label in RESTATABLE.findall(text):
-            found["\\" + label] = "restatable"
-        for label in NOWEB.findall(text):
-            found[label] = "noweb chunk"
+        if name == "contents.tex":
+            source = deck / "contents.nw"
+            if (source.exists()
+                    and path.stat().st_mtime < source.stat().st_mtime):
+                sys.exit(f"{path}: older than contents.nw; run "
+                         f"make -C {deck} contents.tex first")
+        file_labels(path, found)
     return found
 
 
@@ -80,6 +109,9 @@ def modules_dir(body):
 
 
 def main():
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return 0
     body = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "book-body.tex")
     decks = DECK.findall(strip_comments(body.read_text(encoding="utf-8")))
     owners = defaultdict(list)
@@ -88,6 +120,10 @@ def main():
         for label, kind in deck_labels(modules_dir(body) / deck).items():
             owners[label].append(deck)
             kinds[label] = kind
+    method = modules_dir(body) / METHOD
+    for label, kind in file_labels(method, {}).items():
+        owners[label].append(METHOD)
+        kinds[label] = kind
     clashes = {label: where for label, where in owners.items()
                if len(where) > 1}
     for label in sorted(clashes):

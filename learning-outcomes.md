@@ -27,6 +27,28 @@ To be able to do this the students must learn to
 - Lo11: review others' programs.
 
 
+# Learning outcomes not derived from the course plan
+
+Every learning objective in the material carries a Lo-code.  An objective
+that none of the codes above covers gets a new code here (author,
+2026-12-10).  The students should be able to
+
+- Lo12: turn a claim in teaching material into a question that can be
+  tested, and decide which kind of source can answer it,
+- Lo13: search the research literature for what bears on the question,
+  for and against, screen the hits and report what was searched, what was
+  read and what was left unread, also when a language model assists,
+- Lo14: back a claim with a verbatim quotation from a source read in full
+  text, and draw a conclusion no stronger than the sources, with
+  reservations,
+- Lo15: explain what an algorithm is and recognise algorithms outside
+  programming,
+- Lo16: explain what a program and a programming language are, and why
+  what we write must be translated for the processor,
+- Lo17: tell the editor, the file and the running program apart, and run
+  a program interactively and as a saved file from the terminal.
+
+
 # Revised learning outcomes
 
 The students should be able to

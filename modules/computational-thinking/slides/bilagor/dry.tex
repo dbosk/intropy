@@ -1,0 +1,301 @@
+\chapter{Är det bra att inte upprepa sig?}
+\label{app:dry}
+\chapterprecis{Författaren har ännu inte granskat resultaten i det här
+  kapitlet i sin helhet.}
+
+När handdisken i \cref{sec:stegvis-forfining} skrivs om med en funktion
+säger vi att det är \emph{bra} att inte skriva samma steg tre gånger:
+kopior som måste ändras tillsammans är en risk, och principen kallas DRY,
+\foreignlanguage{english}{Don't Repeat Yourself}, efter Hunt och
+Thomas\autocite{HuntThomas1999}.  Det är två påståenden --- ett om
+ursprung och ett om att principen håller --- så frågan är: \emph{är det
+bra att inte upprepa sig i ett program, och kommer principen från Hunt
+och Thomas?}  Lägg märke till styrkan i det första ledet.  Materialet
+säger att upprepning är en \emph{risk}, inte att den alltid är fel.  Det
+är den styrkan som ska prövas.  \Cref{sec:dry-metod} beskriver
+sökningen, \cref{sec:dry-resultat} vad den fann,
+\cref{sec:dry-diskussion} vad som begränsar svaret,
+\cref{sec:dry-slutsats} ger det och \cref{sec:dry-fortsatt} säger vad
+som återstår att undersöka; \cref{tab:sok-dry} sist i kapitlet
+listar samtliga träffar.
+
+\section{Metod}
+\label{sec:dry-metod}
+
+Ursprungsfrågan prövades som känt dokument
+(\cref{sec:metod-sok}).  Boken
+bekräftades i två bibliotekskataloger, och formuleringen lästes i
+förlagets eget utdrag ur jubileumsutgåvan\autocite{ThomasHunt2019}, som
+själv hänvisar tillbaka till första upplagan som den plats där DRY först
+publicerades.  Utdraget saknar sidnummer, så principen anges med
+avsnittets namn och tipsets nummer, inte med sida; 1999 års tryckning har
+inte lästs.
+
+Att principen \emph{håller} är en empirisk fråga och söktes tvåsidigt
+2026-09-02 med verktyget \texttt{scholar} mot fem databaser: OpenAlex,
+DBLP, Web of Science, Scopus och IEEE Xplore.  Semantic Scholar avvisade
+sin nyckel och saknas därför helt.  Varje fråga --- fyra stödfrågor och fem motfrågor --- ställdes
+till alla fem databaserna med samma nyckelord: som boolesk fritext till
+OpenAlex och IEEE, som \texttt{TS=(\dots)} till Web of Science, som
+\texttt{TITLE-ABS-KEY(\dots)} till Scopus och som ren ordlista till DBLP.
+Motfrågorna använder samma begrepp som stödfrågorna --- \emph{code
+clones}, \emph{code duplication}, \emph{code clone}, \emph{duplicated
+code} --- och därtill principens eget namn.  \Cref{tab:dry-queries} visar
+frågorna och antalet träffar per databas.  En strukturerad översikt som
+dök upp i motsökningen hämtades sedan som känt dokument på sin titel.
+
+% Author's note (verification and reproduction): see the block above the
+% hit-list \input at the end of this chapter.
+% [b]: tabellen hamnar nederst på avsnitt E.2:s första sida.  E.2 bär
+% många litteraturhänvisningar, fler än en sidas marginal rymmer bredvid
+% en hel sida text; nederst tar tabellen text, och därmed markörer, från
+% sidan.  Överst tog den i stället marginal ovanför avsnittets första
+% markör.  En not (Islam m.fl.) hamnar ändå på sidan efter.
+\begin{table}[b]
+  \centering
+  \caption{Sökfrågor och antal träffar per databas, 2026-09-02,
+    verktyget \texttt{scholar}.  S = stödfråga, M = motfråga, K = känt
+    dokument.  Databaser: OpenAlex (OA; inte
+    \foreignlanguage{english}{open access}), DBLP, IEEE Xplore (IEEE),
+    Web of Science (WoS), Scopus.  Högst 40 träffar hämtades per databas
+    och fråga, så 40 betyder \enquote{minst 40}.  I de här sökningarna
+    gav DBLP träffar bara på S3 och K1 och 0 på alla de andra frågorna.  Web of
+    Science fick nyckelorden som
+    \texttt{TS=(\dots)}, Scopus som \texttt{TITLE-ABS-KEY(\dots)},
+    OpenAlex och IEEE som boolesk fritext och DBLP som
+    ordlista.}
+  \label{tab:dry-queries}
+  \footnotesize
+  \begin{tabular}{@{}lp{0.5\linewidth}rrrrr@{}}
+    \toprule
+    & Nyckelord & OA & DBLP & IEEE & WoS & Scopus \\
+    \midrule
+    S1 & \enquote{code clones} inconsistent changes faults
+       & 40 & 0 & 14 & 2 & 4 \\
+    S2 & \enquote{code duplication} maintenance defects
+       & 39 & 0 & 2 & 1 & 1 \\
+    S3 & patterns cloning software
+       & 40 & 1 & 40 & 40 & 40 \\
+    S4 & (\enquote{don't repeat yourself} eller \enquote{DRY principle})
+         software
+       & 39 & 0 & 7 & 6 & 14 \\
+    \midrule
+    M1 & \enquote{code clones} (beneficial, harmless eller
+         \enquote{considered harmful})
+       & 40 & 0 & 40 & 19 & 31 \\
+    M2 & \enquote{code duplication} (beneficial, harmless eller
+         \enquote{considered harmful})
+       & 40 & 0 & 2 & 6 & 10 \\
+    M3 & \enquote{code clone} (stable, \enquote{never change}, benign
+         eller \enquote{not harmful})
+       & 40 & 0 & 12 & 13 & 30 \\
+    M4 & \enquote{duplicated code} (beneficial, intentional eller stable)
+       & 40 & 0 & 1 & 3 & 4 \\
+    M5 & (\enquote{don't repeat yourself} eller \enquote{DRY principle})
+         (criticism, critique eller limitations)
+       & 37 & 0 & 0 & 0 & 1 \\
+    \midrule
+    K1 & \enquote{harmfulness of code duplication} (titel)
+       & 20 & 1 & 0 & 0 & 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Sammanlagt gav sökningarna 731 poster.  Alla klassades: först med en
+språkmodell mot en beskrivning av frågan och fyra kategorier --- stöder
+påståendet, kvalificerar eller motsäger det, angränsande delämne, annat
+ämne --- och sedan av en AI-agent: varje post som modellen satt i den andra
+kategorin, och varje post med konfidens under 0,7, lästes, och 53 beslut
+ändrades.  De källor som citeras i det här kapitlet lästes i fulltext,
+med ett undantag som anges.  Hur varje källa hittades och verifierades
+är antecknat på det sätt \cref{sec:metod-fulltext} beskriver.  En
+kontroll av träfflistan fann fyra poster som är olika databasers
+versioner av ett arbete som redan står i listan; de är märkta
+\enquote{dubblettpost} av agenten i skälkolumnen, men räknas fortfarande var
+för
+sig i siffrorna i tabellhuvudet.
+
+\section{Resultat}
+\label{sec:dry-resultat}
+
+\paragraph{Ursprung.}  Principen och namnet kommer från
+\textcite{HuntThomas1999}, i avsnittet \enquote{The Evils of
+Duplication} --- tips 11 i första upplagan, tips 15 i
+jubileumsutgåvan\autocite{ThomasHunt2019}: \enquote{Every piece of
+knowledge must have a single, unambiguous, authoritative representation
+within a system}.  Skälet materialet ger är författarnas eget:
+\enquote{If you change one, you have to remember to change the others
+\ldots\ It isn't a question of whether you'll remember: it's a question
+of when you'll forget.}  Tillskrivningen bekräftas oberoende i
+forskningslitteraturen: \textcite[avsn.~I]{Wagner2016Clones} inleder sin studie
+med att \textcquote[avsn.~I]{Wagner2016Clones}{Hunt and Thomas [1]
+introduced the DRY principle in software engineering}.  Motsökningen på
+namnet fann inget som tillskriver principen någon tidigare.
+
+\paragraph{Hur väl belagt?}  Mindre entydigt än man kunde vänta, och
+det är själva resultatet.  Den starkaste enskilda studien är
+\textcite[avsn.~9]{Juergens2009Clones}: fem system i industri och öppen källkod,
+där systemens egna utvecklare bedömde varje inkonsekvent ändrad kopia,
+med slutsatsen att \textcquote[avsn.~9]{Juergens2009Clones}{nearly every
+second unintentionally inconsistent change to a clone leads to a fault}.
+Två senare studier pekar åt samma håll: \textcite{Barbour2011Clones}
+finner att sent synkroniserade kopior är
+\textcquote{Barbour2011Clones}{more harmful to software systems} än
+andra klonhistorier, och \textcite{Islam2017Clones} att
+\textcquote{Islam2017Clones}{clone code appears to be more bug-prone
+than non-clone code}.  Men tre studier som efter sina titlar ser ut att
+stödja påståendet visar sig vid läsning kvalificera det.
+\textcite{Bettenburg2010Clones} mäter på utgåvenivå --- det som når
+användaren --- och finner att \textcquote{Bettenburg2010Clones}{clones
+do not have a significant impact on the post-release quality of the
+studied systems}; bara en till fyra procent av klonhistorierna gav fel i
+en utgåva.  \textcite[avsn.~VII]{Selim2010Clones} finner att
+\textcquote[avsn.~VII]{Selim2010Clones}{cloned code is not always more
+risky than non-cloned code; the risk seems to be system dependent}.  Och
+\textcite[avsn.~VIII.A]{Wagner2016Clones} --- med en av författarna från 2009 års
+studie --- finner i tre industrisystem att bara 17 procent av de
+inkonsekventa klongrupperna innehöll ett dokumenterat fel:
+\textcquote[avsn.~VIII.A]{Wagner2016Clones}{not negligible but type-3
+clones are not a major source of faults in these systems}, vilket
+författarna tillskriver att utvecklarna kände till sina kloner.  En
+fjärde studie, \textcite{Mondal2011Clones}, är en fyrsidig
+forskningsplan som inte rapporterar något resultat och räknas därför
+inte.  Den enda strukturerade översikten av just frågan,
+\textcite[avsn.~4]{Hordijk2009Review}, drog slutsatsen att
+\textcquote[avsn.~4]{Hordijk2009Review}{a direct link between
+duplication and changeability has not been proven yet, but not rejected
+either}, och att \textcquote[avsn.~4]{Hordijk2009Review}{there are but
+few studies aimed at the question whether clones really are harmful}.
+Översikten är från våren 2009 och väger alltså inte in Juergens med
+fleras studie från samma år, men de senare studierna visar att bilden
+förblivit blandad.
+
+\paragraph{Kritik.}  Den starka formen --- upprepning är alltid fel ---
+överlever inte motsökningen, och det från tre håll.
+\textcite{KapserGodfrey2008} fann att så mycket som 71 procent av
+kopiorna i ett system kunde anses ha en positiv effekt på
+underhållbarheten, och att kopiering ofta används som
+\textcquote[645]{KapserGodfrey2008}{a principled engineering tool}.
+\textcite{Krinke2008Stability} fann på en annan väg att kopierad kod
+ändras \emph{mer sällan} än annan kod.  Och \textcite{Arcanjo2026DRY}
+rapporterar att Linuxkärnans underhållare medvetet tolererar viss
+upprepning och talar om \enquote{dogmatic adherence to DRY}; den källan
+har bara kunnat läsas i sammanfattning, eftersom förlaget nekade
+fulltexten, och används därför bara för just den punkten.  Motsökningen
+är inte tunn: M1 ensam gav 40, 40, 19 och 31 träffar i fyra databaser.
+
+\section{Diskussion och begränsningar}
+\label{sec:dry-diskussion}
+
+Fyra saker begränsar svaret.  Semantic Scholar saknas, så täckningen
+vilar på fem databaser.  Träffantalen i
+\cref{tab:dry-queries} är tak, inte totaler, och fältsyntaxen i Web of
+Science och Scopus är mycket snävare än fritext: S1 ger 40 träffar i
+OpenAlex men två i Web of Science, för där måste alla fyra orden stå i
+ämnesfältet.  Principens eget namn går knappt att söka på: M5 gav noll i
+IEEE, Web of Science och DBLP och en träff i Scopus, så en tom
+motsökning på \emph{namnet} bevisar ingenting --- invändningarna finns,
+indexerade under \emph{code clones} och \emph{code duplication}, vilket
+är just vad M1--M4 fann.  Fem ytterligare relevanta studier som motsökningen fann
+har inte lästs i fulltext och citeras därför inte; de står i
+\cref{tab:sok-dry} som stöd respektive kvalificering.
+
+\section{Slutsats}
+\label{sec:dry-slutsats}
+
+Ja på båda frågorna, med ett förbehåll som är starkare än det först
+såg ut.  Principen är Hunt och Thomas, och mekanismen är verklig och
+mätbar i ändringsögonblicket: när kopior ändras inkonsekvent uppstår
+fel.  Men om felen når den färdiga produkten beror på systemet och på om
+utvecklarna vet om sina kopior, och den enda översikten kallar sambandet
+varken bevisat eller motbevisat.  Litteraturen stöder alltså inte DRY
+som en absolut regel --- kopiering är ibland avsiktlig, ibland stabil och
+ibland ofarlig --- men även kritikerna erkänner risken: Kapser och
+Godfrey noterar att också de kopior de försvarar
+\textcquote[avsn.~4.6]{KapserGodfrey2008}{were not considered to be free
+of maintenance risk either}, och Juergens med flera skriver att problemet
+uppstår \enquote{unless special care is taken}.  Påståendet håller
+alltså i den form materialet ger det, och bara i den: upprepning är en
+risk man tar på sig medvetet, inte en synd.  Lärdomen för den som själv
+ska kontrollera ett påstående: styrkan i formuleringen avgör vad som
+behöver beläggas.
+
+\section{Fortsatt arbete}
+\label{sec:dry-fortsatt}
+
+\Cref{sec:dry-diskussion} räknar upp begränsningarna; det här avsnittet
+säger vad som skulle göras åt dem.  Ursprungsledet vilar på förlagets
+utdrag ur jubileumsutgåvan\autocite{ThomasHunt2019}, som saknar
+sidnummer; 1999 års tryckning\autocite{HuntThomas1999} står kvar att
+läsa, och först då kan citatet få en sida och formuleringarna jämföras
+mellan upplagorna.  Studien av Linuxkärnans
+underhållare\autocite{Arcanjo2026DRY} är läst i sammanfattning, eftersom
+förlaget nekade fulltexten, och används därför bara för att viss
+upprepning tolereras medvetet; fulltexten skulle visa hur underhållarna
+skiljer den upprepningen från den som ställer till skada.  Fem
+ytterligare studier som motsökningen fann står bara som rader i
+\cref{tab:sok-dry}, och att läsa dem skulle visa om den blandade bilden
+är lika jämn som de citerade studierna ger intryck av.  Den enda
+strukturerade översikten\autocite{Hordijk2009Review} är dessutom från
+2009: någon nyare översikt av samma fråga kom inte fram, men en sökning
+under klonlitteraturens egna ord vore värd att göra innan slutsatsen
+får stå oemotsagd.
+
+För ett säkrare svar saknas nybörjarens situation helt.  Varje studie
+kapitlet bygger på gäller yrkessystem på tiotusentals rader som
+underhålls av lag, medan materialet talar om tre kopior av tre rader i
+ett program en enda person skriver på en kväll.  Ingen har mätt vad
+upprepning kostar där, och ingen har prövat om den som tidigt lär sig
+bryta ut det upprepade skriver bättre program senare.  Det som skulle
+avgöra saken är en ny strukturerad översikt som väger in studierna efter
+2009, och ett kontrollerat försök i en nybörjarkurs där uppgiften är en
+ändring som rör alla kopior.  Visade ett sådant försök ingen skillnad
+borde materialet motivera utbrytningen med läsbarhet i stället för med
+risk; visade det en skillnad kan riskargumentet vila på belägg i stället
+för på författarnas eget resonemang.
+
+\section{Träffar som rör påståendet}
+\label{sec:dry-traffar}
+
+\Cref{tab:sok-dry} listar de poster som rör påståendet --- citerade,
+stödjande och kvalificerande --- med skälet till varje beslut; de
+angränsande och de felträffar som uteslöts anges som antal i
+tabelltexten, och antalet träffar per fråga står i \cref{tab:dry-queries}.
+% Author's note (verification and reproduction):
+%   scholar session : dry-principle
+%   exports         : litteratursokning/dry-principle.{csv,bib,tex}
+%   searched        : 2026-09-02; providers openalex dblp wos scopus ieee
+%                     (s2: key rejected, HTTP 403 -- absent); limit 40 per
+%                     provider and query; the exact string sent to each
+%                     provider is in the session export
+%   classification  : scholar llm context + scholar llm classify
+%                     --no-examples, model github_copilot/gpt-5.4; 53 human
+%                     overrides via scholar sessions decide (read: every
+%                     qualifies-claim row, every row with confidence < 0.7)
+%   hit-list table  : scholar sessions export dry-principle -f table
+%                     --bearing-only --lang sv --label sok-dry
+%                     --track "DRY-principen"
+%                     --theme clones-faults="klonfel vid inkonsekvent ändring"
+%                     --theme clones-faults-weak="svag kloneffekt, utvecklarna kände till klonerna"
+%                     --theme clones-faults-systemdependent="kloneffekten systemberoende"
+%                     --theme clones-no-postrelease-impact="ingen effekt på utgåvenivå"
+%                     --theme clones-research-plan="forskningsplan utan resultat"
+%                     --theme clones-evidence-review="strukturerad översikt av beläggen"
+%                     --theme clones-beneficial="kloning som avsiktligt verktyg"
+%                     --theme clones-stable="klonad kod ändras mer sällan"
+%                     --theme dry-practitioners="praktikers syn på DRY"
+%                     -o litteratursokning/dry-principle-full
+%                     (scholar >= the 2026-09-02 build; the skill's
+%                     scripts/session_table.py --csv ... is the fallback)
+%   provenance      : ltnotes.bib, keys HuntThomas1999 ThomasHunt2019
+%                     Juergens2009Clones Barbour2011Clones Islam2017Clones
+%                     Bettenburg2010Clones Selim2010Clones Wagner2016Clones
+%                     Mondal2011Clones Hordijk2009Review KapserGodfrey2008
+%                     Krinke2008Stability Arcanjo2026DRY (blocks CLAIM /
+%                     FOUND-VIA / PICKED / QUOTE / VERIFIED / COUNTER / DATE)
+%   known items     : HuntThomas1999 (1999 trade book, no DOI, not indexed),
+%                     ThomasHunt2019 (publisher excerpt
+%                     media.pragprog.com/titles/tpp20/dry.pdf, read 2026-09-02),
+%                     Hordijk2009Review (retrieved by title after the
+%                     counter-search surfaced its tech-report version)
+\input{litteratursokning/dry-principle-full}

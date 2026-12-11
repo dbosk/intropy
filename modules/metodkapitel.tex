@@ -1,0 +1,486 @@
+% The method chapter every deck shares: how a claim is checked against the
+% research literature.  It opens the course book's last part, Den
+% vetenskapliga grunden, and every deck's standalone notes include it
+% before their own foundation chapters (bokxref.sty, \bokgrund; linked
+% into each deck as metodkapitel.tex).  Its sources are in
+% metodkapitel.bib, which bokxref.sty adds to every deck's bibliography
+% and the book merges into its own.
+%
+% Written 2026-11-18 from Algoritmiskt tänkande's bilaga A, with what the
+% other 25 decks' method appendices said about the method itself and A
+% did not: reusing a check (sec:metod-aterbruk), sources read only in
+% abstract, the database's own syntax, the field's vocabulary, the
+% language's documentation and the run as sources, a known document's
+% counter-search, advice as a claim of benefit, claims that fail or are
+% not checked, the caveats of misconception studies, the claims tables,
+% and the wider use of language models.  The decks' own claims, tables
+% and Fortsatt arbete moved to the closing section of each deck's text
+% chapter (Svaren, med förbehåll).  The author has not reviewed this
+% chapter yet.
+%
+% Revised 2026-11-27 from the author's ink on v23, p. 743: learning
+% objectives; a compound claim (small reusable functions) as the example
+% of a claim that can be checked but not easily, pointing to app:dry and
+% app:srp at their strength; the focus on going through the literature,
+% with screening in tiers (sec:metod-sok) and the check of agents'
+% screening (sec:metod-sprakmodeller), stated as this book's experience.
+\chapter{Att kontrollera ett påstående}
+\label{app:verifiera}
+% In the book, the chapter's own table of contents (book/preamble.tex).
+\ifdefined\bokmetodtoc\bokmetodtoc\fi
+
+% The chapter's learning objectives (author, ink on v23 p. 743: "the
+% scientific method and, particularly, researching the scientific
+% literature"), in the decks' form (abstract.tex).  The course's
+% outcomes Lo01--Lo11 name none on research, so the chapter's codes are
+% the ones added for it (Lo12--Lo14, learning-outcomes.md, author,
+% 2026-12-10).
+\ifcsname c@lo\endcsname\setcounter{lo}{0}\fi
+\emph{Lärandemål}
+Efter detta kapitel ska studenten kunna:
+% Lo12 (turn a claim into a testable question)
+\begin{restatable}{lo}{MetodLOQuestion}\label{MetodLOQuestion}%
+  Göra ett påstående ur ett läromedel till en fråga som går att pröva,
+  och avgöra vilken sorts källa som kan besvara den.
+\end{restatable}
+% Lo13 (search the literature, screen and report)
+\begin{restatable}{lo}{MetodLOSearch}\label{MetodLOSearch}%
+  Söka igenom forskningslitteraturen efter det som rör frågan, åt båda
+  hållen, gå igenom träffarna och redovisa vad som söktes, vad som lästes
+  och vad som inte hanns med, också när en språkmodell hjälper till.
+\end{restatable}
+% Lo14 (back a claim, conclude no stronger than the sources)
+\begin{restatable}{lo}{MetodLOConclude}\label{MetodLOConclude}%
+  Belägga ett påstående med ett ordagrant citat ur en källa som lästs i
+  fulltext, och dra en slutsats som inte är starkare än källorna, med
+  förbehåll.
+\end{restatable}
+
+Bokens kapitel gör, som allt undervisningsmaterial, en rad påståenden.
+De flesta handlar om vad Python gör, och sådana påståenden ska du inte
+tro på, du ska prova dem: skriv programmet och kör det.  Men en del
+handlar om vad forskningen säger --- var en princip kommer ifrån, att den
+är etablerad, att nybörjare ofta missförstår något, att ett visst sätt
+att skriva program lönar sig --- och sådana påståenden kan ingen körning
+avgöra.  Hur vet man om de stämmer?  Samma fråga möter dig varje gång du
+läser en lärobok, en webbsida eller ett svar från en språkmodell --- och
+varje gång du själv ska skriva en rapport.
+
+En del sådana påståenden är sammansatta.  Ta rådet att dela upp koden i
+små funktioner som går att återanvända, med motiveringen att det ger
+färre fel och kod som är lättare att läsa och att ändra.  Också det går
+att pröva, bara inte enkelt.  Man kunde låta programmerare arbeta med
+samma program i två versioner, en uppdelad i funktioner och en utan, och
+mäta hur många fel de gör när de inför samma ändring, hur lång tid den
+tar och hur väl de kan förklara vad koden gör.  Eller man kunde följa
+riktiga projekt över tid och räkna de fel som uppstod när bara en av
+flera kopior av samma kod ändrades.  Varje del av påståendet --- fel,
+läsbarhet, ändringar --- behöver då sin egen mätning.  Det är ett stort
+arbete, och därför lönar det sig att läsa forskningslitteraturen först:
+någon kan redan ha gjort det.  Den här boken prövar en del av just den
+frågan i \xcref{app:dry}: att kopior som ändras olika ger fel är belagt,
+men om felen når den färdiga produkten beror på systemet, så att
+upprepning är en risk man tar medvetet och inte en regel utan undantag;
+läsbarheten prövas inte där.  Och att varje funktion ska ha ett enda ansvar är
+etablerat som praktik, men vad som räknas som ett ansvar är en bedömning
+(\xcref{app:srp}).
+
+Det här kapitlet beskriver en arbetsgång för att kontrollera ett
+påstående mot forskningslitteraturen, och tyngdpunkten ligger på hur man
+går igenom litteraturen: hur man hittar allt som rör frågan, hur man kan
+veta att man inte har missat något, och hur en språkmodell kan hjälpa
+till (\cref{sec:metod-sok,sec:metod-sprakmodeller}).  Arbetsgången har
+tre led: att
+\emph{finna} de källor som kan avgöra saken
+(\cref{sec:metod-fraga,sec:metod-kallor,sec:metod-sok}), att
+\emph{verifiera} att de säger det de påstås säga, och att
+\emph{registrera} hur det gick till, så att någon annan kan följa spåret
+(\cref{sec:metod-fulltext}); därefter hur ett svar som redan finns
+används, hur slutsatsen dras och vad en språkmodell får göra
+(\cref{sec:metod-aterbruk,sec:metod-slutsats,sec:metod-sprakmodeller}).  I
+boken följs det här kapitlet av ett
+kapitel per fråga, där arbetsgången visas genomförd.  Vart och ett börjar
+med en rad om vilket kapitel som gör påståendet, ställer påståendet som
+en fråga och kan läsas fristående från resten av boken.  Kapitlen med
+föreläsningarna och
+övningarna slutar i sin tur vart och ett med ett avsnitt, \emph{Svaren,
+med förbehåll}, som ställer kapitlets påståenden bredvid varandra och
+säger var vart och ett är kontrollerat (\cref{sec:metod-slutsats}).
+
+\section{Gör påståendet till en fråga}
+\label{sec:metod-fraga}
+
+Ett påstående går att kontrollera först när det är tydligt vad som skulle
+kunna visa att det är \emph{fel}.  Formulera det därför som en fråga med
+ett svar: \enquote{härrör stegvis förfining från Wirth?} kan besvaras
+med ja eller nej, medan \enquote{stegvis förfining är viktigt} inte kan
+det: ingen tänkbar källa skulle visa att det är fel, eftersom
+\enquote{viktigt} är ett omdöme och inte ett faktum.  Den som säger så
+kan mena något annat, till exempel \enquote{leder stegvis förfining
+till bättre program?} --- och det är en fråga som kan få svaret nej, och
+därför kan prövas.
+
+Det gäller också råd.  Ett råd --- att du ska skriva ett program på ett
+visst sätt --- påstår samtidigt att det blir bättre så, och det är ett
+påstående om verkligheten som kan prövas som andra.  Varje gång ett
+undervisningsmaterial säger \enquote{det här är bättre} har det gjort
+ett sådant påstående, och här prövas det som andra påståenden.
+
+Ofta döljer sig flera påståenden i ett.  \enquote{En etablerad metod som
+härrör från Wirth} är två frågor --- \emph{ursprung} och
+\emph{etablering} --- och de kräver olika slags källor.  Att idén står
+i en viss källa visar den källan själv; att den står där \emph{först}
+kräver att man också letar efter äldre.  Etableringen kräver att man ser
+efter hur fältet faktiskt använder idén,
+och lika mycket vad fältet har invänt mot den.  En källa som säger att
+principen är bra bevisar bara att någon tycker det.
+
+\section{Välj rätt sorts källa}
+\label{sec:metod-kallor}
+
+Olika frågor besvaras av olika källor.
+\begin{description}
+  \item[Uppslagsverk] för vad ett ord \emph{betyder}.  Definitionen av
+    algoritm i \xcref{sec:algoritmer} kommer från Nationalencyklopedin,
+    och därför står både källan och datumet i fotnoten: uppslagsverk
+    ändras.
+  \item[Primärkällan] för var en idé \emph{kommer ifrån}.  Vill man veta
+    om en metod härrör från Wirth läser man Wirths artikel, inte en
+    lärobok som återger den.  Finns flera utgåvor läser vi originalet; går
+    det inte att få tag på, säger vi vilken utgåva som lästes.
+  \item[Dokumentationen] för vad ett språk, ett format eller en
+    konvention \emph{säger}.  Vad Python lovar står i språkets egen
+    dokumentation, vad en teknisk standard kräver står i
+    standarddokumentet, och vad en stilguide som PEP~8 säger avgörs av
+    den själv.  Sådana dokument ges ut av dem som ansvarar för språket,
+    formatet eller konventionen, inte som forskningsartiklar, och de
+    hämtas där de ges ut, med datum.  Även
+    dokumentationens uppgifter har förutsättningar, och de följer med
+    uppgiften: att en operation är snabb gäller den implementation och
+    det fall som dokumentationen anger, och ett riktigt påstående som
+    används i fel skala blir ett felaktigt råd.
+    Dokumentationen säger dessutom vad som gäller, inte att ett råd som
+    bygger på det lönar sig.
+  \item[Programmet självt] för vad det \emph{gör}.  Ett påstående om hur
+    ett program beter sig kontrolleras genom att köra det.  Men en
+    körning visar \emph{ett} fall --- vad just den datorn gjorde just då
+    --- medan ett påstående om en regel gäller alla fall.  Att något
+    fungerade en gång är inte detsamma som att det är garanterat, och de
+    två blandas inte ihop.  Vad som är garanterat står i
+    dokumentationen.
+  \item[Översikter] (\foreignlanguage{english}{reviews}) för om något är
+    \emph{etablerat}, eller för vad forskningen \emph{sammantaget} säger.
+    I det här materialet väger en översikt som redovisar hur studierna
+    söktes och valdes ut, eller en metaanalys, tyngre än en enskild
+    studie.
+  \item[Enskilda studier] för ett specifikt resultat --- med förbehållet
+    att en enskild studie bara visar att något observerats en gång.
+\end{description}
+Var man hittar dem: universitetsbibliotekets söktjänst, och databaser som
+Scopus, Web of Science, IEEE Xplore, ACM Digital Library, DBLP (datalogi)
+och OpenAlex (öppen), och Google Scholar.  I de kapitel som redovisar en
+sökning användes kommandoradsverktyget
+\texttt{scholar}\footnote{Paketet \texttt{scholarcli} på PyPI:
+  \url{https://pypi.org/project/scholarcli/}.}, som ställer samma fråga
+till flera databaser på en gång och sparar allt som hände i en
+\emph{session}.
+
+\section{Sök så att du kan ha fel}
+\label{sec:metod-sok}
+
+Sök \emph{ämnesdrivet} --- på begrepp, inte på de författare du redan
+känner till: en sökning på kända namn kan bara hitta det du redan väntar
+dig.  Sökningarna i kapitlen är ställda på begrepp; där ett namn ingår i
+en fråga är namnet frågans ämne, som när frågan gäller var en idé kommer
+ifrån.  En källa som bara går att nå som känt dokument --- en äldre
+tidskrift, en konferensrapport utan \textsc{doi}, en bok --- ska anges
+som sådan, med skälet.
+
+Några praktiska regler:
+\begin{itemize}
+  \item Ställ flera frågor om samma begrepp, med olika ord för det, i
+    stället för att lita på en enda formulering.
+  \item Ställ \emph{samma} frågor i alla databaser, och sök begreppets
+    alla namn åt båda hållen.  En motsökning som bara prövat ett av
+    namnen, i en av databaserna, säger inte att invändningar saknas.
+  \item Översätt frågan till varje databas.  I sökningarna här gav en
+    lång boolesk fråga noll träffar i DBLP även när databasen \emph{hade}
+    rätt artikel: i \xcref{app:catchall} gav samma begrepp som kort
+    ordlista träffar, bland dem artikeln som stöder påståendet.  Noll
+    träffar är då inte ett svar, utan en fråga som ställdes fel och ska
+    ställas om.
+  \item Sök med fältets ord, inte bara med praktikerns.  Praktikerns ord
+    är inte alltid det ord forskningen indexerar under: litteraturen om brott
+    mot principen om ett enda ansvar står under \enquote{god class} och
+    \enquote{design smell}, inte under \enquote{SRP violation}, och det
+    var just den översättningen som avgjorde svaret i \xcref{app:srp}.
+  \item Fråga från olika håll.  En algoritms beståndsdelar
+    (\xcref{app:sokprotokoll}) söktes i tre \emph{spår} ---
+    strukturerad programmering, beräkningstänkande och
+    programmeringsundervisning i allmänhet --- och i det här materialet
+    räknas ett svar som starkare när oberoende spår landar i det.
+  \item Sök också efter \emph{invändningar}: lägg till ord som
+    \enquote{critique}, \enquote{limitations} eller \enquote{failure}.  Här
+    räknas ett påstående som överlevt en motsökning som starkare belagt
+    än ett som aldrig prövats, och en invändning som hittas blir ett
+    \emph{förbehåll} i
+    svaret, inte ett nederlag: i \xcref{app:stegvis-forfining} gav
+    motsökningen förbehållet att stegvis förfining är förenklad som
+    fullständig designmetod.
+  \item En källa man vet finns kan saknas i en databas, som en källa i
+    \xcref{app:nyborjare}.  Då hämtas den som \emph{känt dokument}: man vet
+    att den finns och slår upp den
+    direkt.  Det är i sin ordning, bara det sägs.  För ett känt dokument
+    motsvaras motsökningen av att läsa också det som talar emot
+    påståendet \emph{i samma dokument}.
+\end{itemize}
+
+En bred sökning ger ofta tusentals träffar, och alla kan inte läsas.
+Sätt ändå inget tak på sökningen, så att du vet hur många träffarna är,
+och gå sedan igenom dem i lager:
+\begin{itemize}
+  \item Läs först ett första lager: de första hundra träffarna för varje
+    fråga i varje databas som ordnar träffarna efter relevans, och de
+    kända studier som frågan måste hitta.
+  \item Pröva om något saknas.  Ställ frågan i vanliga meningar till en
+    sökning efter betydelse, som letar efter innebörden och inte efter
+    orden, och se efter om den hittar arbeten som rör frågan men som dina
+    sökningar missade.  Gör den det, ändra sökfrågornas ord --- på
+    begrepp, inte på det saknade arbetets titel --- tills sökningarna
+    hittar dem, och läs det de då ger.
+  \item Räkna resten och läs ett slumpurval av det, så att du kan säga
+    något om vad som finns där.
+  \item Säg vad som inte lästes.
+\end{itemize}
+Lagret avgör vad som läses först, inte vad som finns: att du slutade
+läsa betyder inte att resten saknar betydelse, och därför sägs det.  Hur
+väl det fungerar har boken bara sin egen erfarenhet av, och den räcker
+inte för att avgöra saken.  I \xcref{app:sprakmodeller-kallor}
+sorterades alla 36\,808 träffar.  Av kapitlets sexton citerade verk kom
+fyra bara med de frågor som formulerades om efter sökningen efter
+betydelse.  Två kom först med en fråga som lades till när de saknades:
+\textcite{LiuEtAl2023Verifiability}, som bara den frågan gav, och
+\textcite{WuEtAl2024SourceCheckup}, som annars bara de omformulerade
+frågorna gav.  Utan de prövningarna hade de sex inte funnits bland
+träffarna alls.  Om de övriga tio hade legat i ett första lager går
+inte att visa, eftersom träffarnas plats i databasernas svar inte
+sparades.
+
+\section{Läs i fulltext, och skriv ner hur}
+\label{sec:metod-fulltext}
+
+En träff i en databas är inte ett belägg.  Sammanfattningen
+(\foreignlanguage{english}{abstract}) räcker inte heller: belägget är
+det ställe i texten som visar det som påstås.  Läs hela texten och leta
+upp \emph{det ställe} som styrker påståendet --- ett ordagrant citat med
+sida eller, där sidor saknas, avsnitt.  Hittar du inget sådant ställe stöder
+källan inte påståendet,
+hur passande titeln än är.  En titel är inte ett belägg: en studie som
+efter sin titel ser ut att stödja ett påstående kan vid läsning visa sig
+kvalificera det, eller sakna resultat.  Räkna aldrig en källa du inte
+läst som belägg, och räkna den bara för det du läst i den.
+
+Ibland går fulltexten inte att nå: den ligger bakom en betalvägg, den
+öppna kopian svarar med ett fel, eller dokumentet har dragits tillbaka
+från webben.  Då får källan bära bara det som står i sammanfattningen,
+påståendet skrivs inte starkare än så, och anteckningen säger att bara
+sammanfattningen är läst.  En källa som lästs i fulltext tidigare men
+inte längre går att nå används bara för sitt allmänna resultat, utan
+sidhänvisning och utan siffror; har den dragits tillbaka sägs vilken
+kopia som lästes.  Det är vad förbehållen i en slutsats är till för: att
+säga vad källan bär, inte vad den skulle kunna bära.
+
+Skriv sedan ner hur du gick till väga, så att någon annan kan följa
+spåret.  I det här materialet står den anteckningen som en kommentar
+ovanför varje post i litteraturlistans källfil, med fasta fält:
+\begin{description}
+  \item[\texttt{CLAIM}] vilket påstående källan ska styrka;
+  \item[\texttt{FOUND-VIA}] hur den hittades --- sökfråga och databas,
+    eller \enquote{känt dokument};
+  \item[\texttt{PICKED}] varför just den, framför andra träffar;
+  \item[\texttt{QUOTE}] det ordagranna citatet, med sida eller avsnitt;
+  \item[\texttt{VERIFIED}] att fulltexten lästs, och var --- eller att
+    bara sammanfattningen gick att läsa;
+  \item[\texttt{COUNTER}] motsökningen: frågan som skulle ha hittat
+    invändningarna, och vad den gav (fältet saknas ännu i en del poster);
+  \item[\texttt{DATE}] när.
+\end{description}
+Det ser byråkratiskt ut.  Anteckningen finns för att frågan
+\enquote{hur vet du det?} ska gå att besvara också om ett år.
+
+\section{Använd det som redan är kontrollerat}
+\label{sec:metod-aterbruk}
+
+Ibland är påståendet redan kontrollerat, av någon annan eller i ett annat
+kapitel.  Leta därför först efter ett belägg i det du redan har; det är
+den första frågan att ställa.  Då görs
+inte sökningen om, men hur svaret återanvänds beror på vem som
+kontrollerade det.
+
+Är det ett av bokens egna kapitel som har prövat påståendet, och passar
+prövningen påståendet precis --- samma påstående, lika brett och lika
+starkt --- återanvänds den: samma källa citeras, och anteckningen om hur
+den hittades och lästes följer med till det nya kapitlets
+litteraturlista, med egna rader om varifrån anteckningen är kopierad,
+vilket kapitel som bär prövningen och vad källan används till här.  Den
+ursprungliga anteckningen står kvar, märkt med namnet på kapitlet som
+läste källan i stället för \enquote{här}, så att det går att se vem som
+har gjort vad; utan de raderna hade det sett ut som om det nya kapitlet
+självt hade läst allt, och det hade varit osant.  Texten pekar på
+kapitlet, med en mening om vad det faktiskt besvarar, så att du vet vad
+du får om du går dit.  Det är inte en genväg utan hur ett kunskapsläge
+ska användas: samma påstående prövas en gång, och den prövningen får bära
+överallt där påståendet dyker upp.  Men det ställer ett krav: påståendet
+får inte växa på vägen.  Det är samma tanke som principen att inte
+upprepa sig i ett program, tillämpad på litteraturen.  Skiljer sig
+påståendet här i räckvidd eller styrka från det som prövades, och är det
+inte klart att källan gäller också för det, läses källan om för det nya
+påståendet, och anteckningen säger det.
+
+Är det någon annan som har kontrollerat påståendet --- en
+forskningsartikel, en översikt, ett annat läromedel --- är källan inte
+kontrollerad bara för att den citerats där.  Då kopieras anteckningen om
+hur källan hittades, den kompletteras med hur källan hämtades hit, och
+citatet läses om i originalet.  I kursens material var det vid sådan
+omläsning som felaktiga sidhänvisningar upptäcktes.
+
+\section{Dra slutsatsen --- med förbehåll}
+\label{sec:metod-slutsats}
+
+Svaret skrivs ut tillsammans med det som talar emot, och det kan bli
+\enquote{ja, med förbehåll}: stegvis förfining är Wirths, men är som
+fullständig designmetod förenklad (\xcref{app:stegvis-forfining}); att
+upprepa sig är en risk man kan ta medvetet, och att inte upprepa sig är
+ingen regel utan undantag (\xcref{app:dry}).
+Förbehållen är inte svagheter i svaret.  De \emph{är} svaret, och de
+avgör hur påståendet används i materialet: det står så starkt som
+källorna bär, och inte starkare.  När du själv motiverar ett val i din
+kod --- till exempel när du granskar en kurskamrats lösning --- duger
+samma måttstock: säg vad du vet, hur du vet det, och vad du inte vet.
+
+Ett förbehåll gäller alla påståenden om vad nybörjare missförstår.  En
+dokumenterad
+missuppfattning är dokumenterad hos \emph{några} studenter, i
+\emph{några} studier --- inte hos alla, och inte nödvändigtvis här.
+Vi använder sådana resultat som skäl att \emph{visa} en kontrast,
+inte som påståenden om vad just du tror.  Och flera av de studier
+materialet citerar är gjorda i andra språk än Python och i andra skolformer,
+vilket gör dem
+till anledningar att undersöka saken, inte till bevis.
+
+Ett påstående kan också få svaret nej, eller sakna belägg.  Då skrivs
+texten om så att den säger det källorna bär, eller så stryks påståendet.
+Ett rimligt påstående utan belägg är fortfarande ett påstående utan
+belägg, och det döljs inte: det står under \emph{Fortsatt arbete} i
+avsnittet \emph{Svaren, med förbehåll} i det kapitel som först gör
+påståendet, och ett senare kapitel som gör det igen hänvisar dit, så att
+du kan se skillnaden mellan ett påstående med och utan belägg.
+Varje kapitel som redovisar en sökning säger också, under rubriken
+\emph{Fortsatt arbete}, vad just den sökningen lämnade ogjort, och vad
+som skulle behöva undersökas för ett säkrare svar.
+
+Avsnittet \emph{Svaren, med förbehåll} i slutet av varje kapitel med en
+föreläsning eller övning samlar kapitlets påståenden i en tabell, främst
+de som ingen körning avgör, och säger var vart och ett är kontrollerat:
+i ett av kapitlen som visar arbetsgången genomförd; i en primärkälla
+eller i dokumentationen, när påståendet gäller
+vad ett dokument säger och dokumentet därför avgör saken; i en körning i
+texten, när det gäller vad Python gör --- eller att det ännu inte är
+prövat.  Det som kontrolleras på annat sätt än genom en sökning räknas
+upp lika noga som det som söks fram.  \enquote{Med förbehåll} betyder att
+svaret gäller med de inskränkningar som det kapitlets slutsats räknar
+upp.
+\ifbool{ltnote}{%
+  I lärarutgåvan står också de påståenden som bara lärarnoterna gör,
+  oftast i rader och avsnitt som bara lärarutgåvan visar; de kontrolleras
+  på samma sätt som de andra.%
+}{}
+
+\section{En anmärkning om språkmodeller}
+\label{sec:metod-sprakmodeller}
+
+En sökning kan ge hundratals träffar; sökningarna i
+\xcref{app:python-tolkat} gav 204.  I alla 37 kapitel som redovisar en
+sökning användes en språkmodell för att \emph{sortera} träffarna ---
+hör träffen till ämnet över huvud taget, och åt vilket håll pekar den?
+--- och kapitlets metod säger det.  I alla kapitel som citerar källor
+var det också en språkmodell, i form av en AI-agent, som hämtade
+dokumenten, läste dem, letade upp citaten och skrev anteckningarna om
+källorna, också när en källa lästes i författarens exemplar på
+läsplattan.  Citaten är hämtade ur källornas text, inte ur modellens
+minne.  Lägg märke till arbetsfördelningen: modellen sorterade, letade,
+läste och skrev utkast, men varje
+källa som citeras ska läsas och väljas av en människa, och även
+sorteringen ska bekräftas av en människa.  En modell som sorterar efter
+sammanfattningar kan ta miste: i sökningen i \xcref{app:moduler} visade
+sig den enda träff modellen ville behålla som en studie av moduler, när
+artikeln lästes, handla om variabler, slingor och funktioner.  Därför ska
+modellens klassning redovisas, så att den kan ifrågasättas, och att den
+mänskliga granskningen inte är avslutad anges i början av varje
+kapitel om den vetenskapliga grunden efter det här.  Använd gärna
+språkmodeller för att hitta och sortera, men låt dem aldrig vara det
+sista ledet.  Skälet
+är inte att de alltid gör fler fel än en människa, utan att det är du
+själv som står till svars för innehållet.
+
+När en språkmodell eller en agent går igenom träffarna ska varje post få
+sitt eget skäl, med orden ur posten som avgör saken, och sin egen
+säkerhet.  Det går att kontrollera i efterhand: ett skript kan leta efter
+skäl som delas av många poster, efter skäl som följer en mall med
+postens titel ifylld, och efter samma säkerhet på alla rader.  I
+\xcref{app:sprakmodeller-kallor} fann en sådan kontroll att några av
+agenternas filer hade ett och samma allmänna skäl på de flesta raderna;
+de posterna sorterades om, och några av dem visade sig röra påståendet.
+
+Modellen följer samma arbetsgång som det här kapitlet beskriver.  Den
+får arbetsgången som en skriven instruktion, en \emph{färdighet}
+(\foreignlanguage{english}{skill}) med namnet
+\texttt{backing-\allowbreak claims},
+som är öppet publicerad.\footnote{%
+  \url{https://github.com/dbosk/claude-skills}, katalogen
+  \texttt{backing-claims}.}  Där står bland annat att varje påstående
+ska sökas åt båda hållen med samma frågor i alla databaser, att en källa
+aldrig får citeras ur minnet, ur sin titel eller ur en träfflista utan
+ska öppnas och läsas, och att citatet ska vara ordagrant och bära
+påståendet i den omfattning och med den styrka det har.
+
+Det behövs.  När språkmodeller ombeds ange vetenskapliga källor ur
+minnet hittar de på referenser eller återger verkliga fel, och hur
+ofta beror på modell, år och ämne: i en studie var 55~procent av
+GPT-3.5:s och 18~procent av GPT-4:s referenser
+påhittade\autocite{WaltersWilder2023}, i en annan hade mellan 28,6
+och 91,4~procent av chattbottarnas referenser fel i minst två av
+titel, förstaförfattare och utgivningsår\autocite[7]{ChelliEtAl2024}.
+Sådana referenser har börjat synas i publicerade artiklar om
+datavetenskapens didaktik\autocite{Denny2026ComputingEd}.  Att låta
+modellen söka och hämta källorna, eller kontrollera varje referens
+mot ett register, har i flera studier minskat felen men inte tagit
+bort dem\autocite{MageshEtAl2025LegalRAG}.  Kvar blir fel av flera
+slag: med sökning var bara hälften av modellernas Bib\TeX-poster helt
+korrekta\autocite{RaoCallisonBurch2026BibTeX}, och källor som finns
+säger inte alltid det de anförs för\autocite{WuEtAl2024SourceCheckup}.
+Fel av det sista slaget syns bara när någon jämför källan med
+påståendet.\footnote{%
+  Hur ofta modellerna hittar på referenser och hur mycket verktygen
+  hjälper, med sökningen bakom och dess förbehåll, finns i
+  \xcref{app:sprakmodeller-kallor}.}
+
+Verktygen registrerar arbetet medan det görs.  Sökverktyget
+\texttt{scholar} sparar varje fråga och vilken databas den ställdes
+till, och för varje träff vem som sorterade den: en språkmodell, en
+agent eller en människa.  Ovanför varje källa i källfilen står en
+anteckning om hur den hittades (\texttt{FOUND-VIA}), vilket citat som
+bär påståendet (\texttt{QUOTE}), om fulltexten eller bara
+sammanfattningen lästes (\texttt{VERIFIED}) och vad motsökningen gav
+(\texttt{COUNTER}), och ett skript i färdigheten underkänner en källfil
+där en sådan uppgift saknas.  Bokens egna källfiler klarar ännu inte
+alla det skriptet: i en del poster saknas fortfarande någon av
+uppgifterna.  Träfflistorna, i kapitlen eller i filer bredvid dem,
+skrivs ut ur de sparade sökningarna.  Det säger inget om att modellen har gjort
+rätt,
+men det gör varje steg möjligt att pröva: en människa kan ställa samma
+fråga igen, slå upp citatet på den angivna sidan eller läsa de träffar
+modellen sorterade bort, utan att göra om hela sökningen.  Det är den
+granskningen som återstår, och därför inleds varje kapitel om den
+vetenskapliga grunden efter det här med att författaren ännu inte har granskat
+resultaten i sin helhet.

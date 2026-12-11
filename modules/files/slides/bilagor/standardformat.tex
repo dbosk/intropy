@@ -1,0 +1,347 @@
+\chapter{Är ett etablerat format säkrare än ett eget?}
+\label{app:standardformat}
+\chapterprecis{Författaren har ännu inte granskat resultaten i det här
+  kapitlet i sin helhet.}
+
+I \cref{sec:csv} och \cref{sec:json} byter materialet ut den egna
+tolkningen med \mintinline{python}|split(",")| mot modulerna
+\mintinline{python}{csv} och \mintinline{python}{json}, och säger att det
+oftast är bättre att använda ett format som redan finns än att uppfinna
+ett eget.  Att CSV inte är en standard och att modulen hanterar de
+specialfall RFC:n beskriver redovisas i \cref{app:format}.  Här prövas
+rådet: påståendet att ett etablerat format, läst med en färdig modul,
+ger färre fel än en egen tolkning, och att filerna då fungerar med andra
+program.  Frågan har tre delar: \emph{är egen tolkning en känd
+felkälla?}, \emph{har färdig, återanvänd kod färre fel än egen?} och
+\emph{finns det invändningar --- att filerna i ett etablerat format ändå
+skiljer sig åt, att olika program läser dem olika, eller att den färdiga
+koden har egna brister?}  Det som prövas är ett råd, inte att egen
+tolkning alltid är fel.  \Cref{sec:sf-metod} beskriver sökningen,
+\cref{sec:sf-resultat} vad den fann, \cref{sec:sf-diskussion} vad som
+begränsar svaret, \cref{sec:sf-slutsats} ger svaret och
+\cref{sec:sf-fortsatt} säger vad som återstår; \cref{tab:sok-standardformat}
+sist i kapitlet listar de träffar som rör påståendet.
+
+\section{Metod}
+\label{sec:sf-metod}
+
+Frågan söktes ämnesdrivet och tvåsidigt den 22 oktober 2026 med
+verktyget \texttt{scholar}, mot samma databaser och med samma bortfall
+som i \cref{sec:rg-metod}: DBLP och Semantic Scholar kunde inte
+genomsökas.  Frågorna byggdes av grupper av nyckelord, var och en en
+OR-lista:
+\begin{description}
+  \item[CSV/JSON] CSV, \enquote{comma-separated values}, JSON;
+  \item[Tolkning] parser, parsers, parsing;
+  \item[Fel] errors, bugs, vulnerabilities, robustness;
+  \item[Egen] \enquote{ad hoc}, \enquote{ad-hoc}, \enquote{hand-written},
+    handwritten, \enquote{shotgun parser}, \enquote{input handling},
+    \enquote{input validation};
+  \item[Återanvändning] \enquote{software reuse}, \enquote{library
+    reuse}, \enquote{code reuse}, \enquote{standard library};
+  \item[Kvalitet] defects, \enquote{defect density}, reliability,
+    quality, robustness;
+  \item[Format] \enquote{file format}, \enquote{file formats},
+    \enquote{data format}, \enquote{data formats}, \enquote{data
+    interchange};
+  \item[Standard] standard, standards, standardization, standardized;
+  \item[Avvikelse] inconsistent, inconsistency, differential,
+    differentials, ambiguity, ambiguous, dialect, dialects, messy,
+    \enquote{non-compliant}, deviations, interoperability.
+\end{description}
+Stödfrågorna söker fel i tolkning av CSV och JSON, egen tolkning som
+felkälla, återanvänd kods kvalitet och standardformat som väg till
+samverkan mellan program.  Motfrågorna använder samma grupper och söker
+avvikelser mellan filer och tolkare, fördelar med egen tolkning,
+risker med återanvänd kod och problem med standarder, och en sista
+fråga söker formelinjektion, en känd säkerhetsrisk med CSV-filer.
+\Cref{tab:sok-queries-standardformat} visar frågorna och antalet
+träffar per databas.  Dessutom lästes RFC~8259, som redan används i
+\cref{app:format}, en gång till som känt dokument, nu efter det den
+själv säger om samverkan mellan tolkare.
+
+% Author's note (verification and reproduction): see the block above the
+% hit-list \input at the end of this chapter.  The query table is
+% transcribed from the per-provider hit counts scholar recorded
+% (scholar sessions show w45-standardformat; one search per provider).
+\begin{table}[!b]
+  \caption{Sökfrågor och antal träffar per databas, etablerat format
+    mot egen tolkning, 22 oktober 2026, verktyget \texttt{scholar}.  S =
+    stödfråga, M = motfråga; nyckelordsgrupperna står i
+    \cref{sec:sf-metod}.  Databaser: OpenAlex (OA; inte
+    \foreignlanguage{english}{open access}), IEEE Xplore (IEEE), Web of
+    Science (WoS), Scopus och arXiv.  Högst 40 träffar hämtades per
+    databas och fråga, så 40 betyder \enquote{minst 40}.  Web of Science
+    fick frågan som \texttt{TS=(\dots)}, Scopus som
+    \texttt{TITLE-ABS-KEY(\dots)}, OpenAlex, IEEE och arXiv som boolesk
+    fritext.  DBLP och Semantic Scholar kunde inte genomsökas och
+    saknas.}
+  \label{tab:sok-queries-standardformat}
+  \centering\footnotesize
+  \begin{tabular}{@{}lp{0.5\linewidth}rrrrr@{}}
+    \toprule
+    & Nyckelord & OA & IEEE & WoS & Scopus & arXiv \\
+    \midrule
+    S1 & CSV/JSON \textsc{and} Tolkning \textsc{and} Fel
+       & 40 & 40 & 40 & 40 & 32 \\
+    S2 & Egen \textsc{and} Tolkning \textsc{and} (Fel \textsc{or}
+         security) & 40 & 40 & 40 & 40 & 25 \\
+    S3 & Återanvändning \textsc{and} Kvalitet & 40 & 40 & 40 & 40 & 40 \\
+    S4 & Format \textsc{and} Standard \textsc{and} (interoperability
+         \textsc{or} compatibility \textsc{or} robustness)
+       & 40 & 37 & 40 & 40 & 40 \\
+    \midrule
+    M1 & CSV/JSON \textsc{and} Tolkning \textsc{and} Avvikelse
+       & 40 & 40 & 40 & 39 & 20 \\
+    M2 & Egen \textsc{and} Tolkning \textsc{and} (advantages \textsc{or}
+         benefits \textsc{or} performance \textsc{or} \enquote{error
+         recovery} \textsc{or} \enquote{error messages})
+       & 40 & 40 & 40 & 40 & 27 \\
+    M3 & Återanvändning \textsc{and} (vulnerabilities \textsc{or}
+         \enquote{security risks} \textsc{or} \enquote{negative
+         effects} \textsc{or} drawbacks \textsc{or} risks \textsc{or}
+         bugs) & 40 & 40 & 40 & 40 & 40 \\
+    M4 & Format \textsc{and} Standard \textsc{and} (problems \textsc{or}
+         limitations \textsc{or} \enquote{non-conformance} \textsc{or}
+         deviations \textsc{or} criticism \textsc{or} ambiguity)
+       & 40 & 38 & 40 & 40 & 40 \\
+    M5 & (CSV \textsc{or} \enquote{comma-separated values} \textsc{or}
+         spreadsheet \textsc{or} spreadsheets) \textsc{and}
+         (\enquote{formula injection} \textsc{or} \enquote{CSV
+         injection}) & 24 & 0 & 1 & 1 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Sammanlagt lämnade databaserna 1\,564 poster, vilket efter
+sammanslagning av dubbletter blir 1\,145 arbeten.  De klassades av en
+språkmodell på samma sätt som i \cref{sec:rg-metod}.  Modellen räknade
+nästan 300 arbeten som stöd, de flesta beskrivningar av ett
+standardformat för ett visst
+ämnesområde --- medicin, astronomi, geodata --- som säger att formatet
+underlättar utbyte men inte mäter det; när en AI-agent granskade
+klassningen räknades de som angränsande.  Detsamma gällde arbeten om
+sårbarheter i beroenden
+mellan programpaket i allmänhet, som inte jämför återanvänd kod med egen.
+Av de citerade arbetena lästes Momot med flera i författarnas eget
+exemplar, Mohagheghi och Conradi, Gkortzis med flera (2019), van den
+Burg med flera (i förtrycket på arXiv), Vitagliano med flera, Döhmen med flera, Möller med
+flera, Karl med flera och Schröder med flera i fulltext; de övriga
+lästes i sammanfattning, och det sägs vid var och en.
+
+\section{Resultat}
+\label{sec:sf-resultat}
+
+\paragraph{Är egen tolkning en känd felkälla?}  Ja, men beläggen kommer
+från forskning om säkerhet och programanalys, inte från nybörjarprogram.
+Det materialet gör med \mintinline{python}|split(",")| har ett namn i
+litteraturen: en \emph{ad hoc-tolkare}, \textcquote{Schroder2023AdHoc}{pieces of code that use common string
+functions like split, trim, or slice to effectively perform parsing}, och sådan kod
+finns överallt: \textcquote{Schroder2023AdHoc}{ad hoc parsing is
+ubiquitous---yet poorly understood}.  Schröder och Cito skriver att
+sådana tolkare \textcquote{SchroderCito2025}{are often intertwined with
+application logic and can result in subtle semantic bugs}
+(sammanfattning).  Inom säkerhetsforskningen kallas mönstret att
+kontrollera indata lite här och där i stället för att först tolka dem
+helt för \emph{shotgun parsing}: \textcquote{Momot2016Turrets}{a
+programming antipattern whereby parsing and input-validating code is
+mixed with and spread across processing code}.  Momot med flera gick
+igenom 47 sårbarheter i krypteringsbiblioteket OpenSSL och uppskattar
+att 35 av dem, 74,5~procent, hade undvikits med en tolkning byggd efter
+deras principer, och att 13 av dem främst berodde på shotgun
+parsing\autocite{Momot2016Turrets}.  Underwood och Locasto beskriver
+ostrukturerad hantering av indata som en betydande säkerhetsrisk och
+mätte hur långt obearbetade indata sprids i 55 appar; i de flesta nådde
+de inte långt, men i några mycket långt\autocite{Underwood2016Shotgun}
+(sammanfattning).
+
+\paragraph{Har färdig kod färre fel?}  Oftast, i industriella studier.
+Mohagheghi och Conradi gick igenom de industriella studier av
+återanvändning som publicerats 1994--2005 och fann att
+\textcquote[471]{MohagheghiConradi2007}{Systematic software reuse is
+significantly related to lower problem (defect, fault or error) density
+in five studies}, men också att \textcquote[471]{MohagheghiConradi2007}{Evidence
+from industry is sparse and combining results was done by
+vote-counting}.  I en av de studierna, på ett stort
+telekommunikationssystem, hade återanvända komponenter lägre feltäthet
+än övriga\autocite{Mohagheghi2004Reuse} (sammanfattning), och i en
+tidigare studie av åtta system minskade återanvändningen både
+feltätheten och omarbetet\autocite{Basili1996Reuse} (sammanfattning).
+
+\paragraph{Invändningar.}  Fyra slag, och de begränsar påståendet mer än
+de motsäger det.
+
+Återanvänd kod är inte felfri.  En fallstudie av ett återanvänt ramverk
+fann att det hade mycket lägre feltäthet än det ena programmet som
+använde det men något högre än det andra, och att skillnaden kunde bero
+på annat än återanvändningen\autocite{Gupta2009Reuse} (sammanfattning).
+Två studier av sårbarheter i projekt med öppen källkod drar samma
+slutsats med nästan samma ord: återanvändning är
+\textcquote[187]{Gkortzis2019Reuse}{neither a frightening werewolf
+introducing an excessive number of vulnerabilities nor a silver bullet
+for avoiding them}\autocite[se även][]{Gkortzis2021Reuse}.
+
+Filer i ett etablerat format följer inte alltid formatet.  Van den Burg
+med flera skriver om CSV att \textcquote{vandenBurg2019CSV}{formatting
+standards for CSV files are not followed consistently}; de fann 39
+olika varianter i sitt material och att Pythons inbyggda gissning av
+varianten \textcquote{vandenBurg2019CSV}{is not robust against many
+real-world CSV files}.  Vitagliano med flera gick igenom 3\,712 verkliga
+CSV-filer, och \textcquote[1872]{Vitagliano2023Pollock}{one of four csv
+files [\dots] uses a field delimiter different from comma}; när filerna
+avvek i hur citattecken skyddas kunde bara 2 av 16 läsprogram läsa in
+hela innehållet\autocite[1876]{Vitagliano2023Pollock}.  Döhmen med flera
+visar att CSV, \textcquote{Dohmen2017CSV}{a very simple format}, ger
+\textcquote{Dohmen2017CSV}{a surprisingly large amount of ambiguities in
+its parsing and interpretation}.
+
+Olika program läser samma format olika.  JSON-standarden säger själv att
+erfarenheten \textcquote{RFC8259}{has revealed certain patterns that,
+while allowed by its specifications, have caused interoperability
+problems}, till exempel att när namnen i ett objekt inte är unika
+\textcquote{RFC8259}{the behavior of software that receives such an
+object is unpredictable}.  Möller med flera jämförde 22 tolkare av JSON
+och fann skillnader \textcquote[1117]{Moller2024JSON}{ranging from minor
+inconsistencies in the representation of numbers and strings to severe
+confusions in the handling of object keys and values}.  Detsamma gäller
+äldre standarder: Richter och Clark beskriver hur JPEG i praktiken
+avviker från standardens dokument\autocite{Richter2018JPEG}
+(sammanfattning).
+
+Den färdiga koden skyddar inte mot allt.  En CSV-fil kan innehålla en
+formel som kalkylprogrammet utför när filen öppnas.  Karl med flera
+granskade fyra bibliotek för att skriva CSV och fann att
+\textcquote[239]{Karl2025Formula}{none of them do so by default or even
+offer optional escaping}: programmet som skriver filen måste skydda sig
+självt.  Pythons modul \mintinline{python}{csv} ingår inte i deras
+granskning, men den gör likadant: \mintinline{python}|csv.writer| skriver
+fältet \mintinline{text}|=1+1| oförändrat.
+
+Motfrågan om fördelar med egen tolkning (M2) gav arbeten om
+handskrivna tolkare i kompilatorer, där de väljs för snabbhet och bättre
+felmeddelanden; inget av dem gäller läsning av datafiler.
+
+\section{Diskussion och begränsningar}
+\label{sec:sf-diskussion}
+
+Beläggen är indirekta.  Ingen studie jämför det materialet jämför: en
+nybörjares egen tolkning av en CSV-fil med modulen
+\mintinline{python}{csv}.  Säkerhetsforskningen om ad hoc-tolkning
+handlar om nätverksprotokoll och bibliotek, och den mest konkreta
+siffran --- andelen sårbarheter i OpenSSL som hade undvikits --- är
+författarnas egen uppskattning, gjord av förespråkare för den metod de
+uppskattar.  Studierna av återanvändning är få, industriella och äldre,
+och de gäller återanvändning av komponenter i allmänhet, inte
+standardbibliotek.  Fem av de citerade arbetena är lästa i
+sammanfattning.  Formelinjektionen är granskad i fyra Java-bibliotek;
+att Pythons modul beter sig likadant är prövat med en körning, inte i
+en källa.
+
+\section{Slutsats}
+\label{sec:sf-slutsats}
+
+Delvis.  Att läsa ett etablerat format med en färdig modul i stället för
+med egen tolkning har stöd, men indirekt: egen, utspridd tolkning är en
+känd felkälla\autocite{Momot2016Turrets,SchroderCito2025}, och
+återanvänd kod har i industriella studier oftast färre
+fel\autocite[471]{MohagheghiConradi2007}, med förbehållet att beläggen
+är få och att återanvänd kod har egna brister\autocite[187]{Gkortzis2019Reuse}.
+Att ett etablerat format gör programmen \emph{kompatibla} med andra
+program har däremot inte stöd som en garanti: verkliga CSV-filer följer
+ofta inte RFC:n\autocite{vandenBurg2019CSV}\autocite[1872]{Vitagliano2023Pollock},
+olika tolkare av JSON läser samma fil olika\autocite[1117]{Moller2024JSON},
+och modulerna skyddar inte mot formler i CSV-filer\autocite[239]{Karl2025Formula}.
+Materialet säger därför att det \emph{oftast} är bättre att använda ett
+format som redan finns, att modulen hanterar de specialfall vår egen
+tolkning missar --- vilket \cref{app:format} redovisar och övningarna
+i \cref{sec:csv} låter läsaren pröva --- och att
+ett etablerat format inte garanterar att alla program läser filen
+likadant.  Det säger inte att modulen är \enquote{väl testad} eller att
+den gör programmet \enquote{mycket säkrare}.
+
+\section{Fortsatt arbete}
+\label{sec:sf-fortsatt}
+
+Fem av de citerade arbetena lästes bara i sammanfattning: Schröder och
+Cito\autocite{SchroderCito2025}, Underwood och
+Locasto\autocite{Underwood2016Shotgun}, Mohagheghi med
+flera\autocite{Mohagheghi2004Reuse}, Basili med
+flera\autocite{Basili1996Reuse} och Gupta med flera\autocite{Gupta2009Reuse};
+Gkortzis med fleras tidskriftsartikel\autocite{Gkortzis2021Reuse} lästes
+likaså i sammanfattning, medan konferensversionen lästes i fulltext.
+Förlagens utgåvor nås via ett bibliotek.  DBLP och Semantic Scholar
+kunde inte genomsökas, och sökningen efter fördelar med egen tolkning
+(M2) fångade kompilatorlitteraturen men ingen studie av datafiler.
+
+Fältet saknar den undersökning som skulle avgöra frågan för just det här
+materialet: ett experiment där nybörjare läser samma verkliga CSV-filer
+med egen tolkning och med modulen \mintinline{python}{csv}, och där
+felen räknas.  En enklare början vore att gå igenom de CSV-filer kursens
+övningar använder och räkna hur ofta specialfallen --- kommatecken och
+citattecken i fält, andra skiljetecken --- förekommer.  Visar den
+räkningen att specialfallen är sällsynta i sådana filer, bör materialet
+motivera modulen med att den är kortare att använda snarare än med att
+den ger färre fel; visar experimentet att den egna tolkningen ger
+betydligt fler fel, kan materialet säga det rakt ut.
+
+\section{Träffar som rör påståendet}
+\label{sec:sf-traffar}
+
+\Cref{tab:sok-standardformat} listar de träffar ur sökningen som rör
+påståendet, med skälet till varje inkludering.
+
+% Author's note (verification and reproduction):
+%   scholar session : w45-standardformat
+%   exports         : litteratursokning/standardformat.csv,
+%                     litteratursokning/standardformat-full.tex
+%   searched        : 2026-10-22; providers openalex ieee wos scopus
+%                     arxiv, one scholar search per provider and query
+%                     (dblp: anti-bot page, non-JSON reply HTTP 202;
+%                     s2: key rejected HTTP 403); limit 40 per provider
+%                     and query; wos got TS=(<query>), scopus
+%                     TITLE-ABS-KEY(<query>), openalex/ieee/arxiv the
+%                     boolean string; the query strings are in the
+%                     session (and scratchpad queries-standardformat.txt)
+%   known items     : RFC8259 (re-read 2026-10-22,
+%                     https://www.rfc-editor.org/rfc/rfc8259.txt, sec.
+%                     1.3 and 4); the formula check: Python 3.14.4,
+%                     csv.writer(...).writerow(["=1+1", ...]) wrote
+%                     '=1+1,...' unescaped
+%   classification  : scholar llm context + scholar llm classify
+%                     --no-examples (model openai-codex/gpt-5.6-sol),
+%                     then human review of every kept row (474) and every
+%                     row with confidence < 0.7 (11) via scholar
+%                     sessions decide; 438 LLM keeps discarded as
+%                     adjacent (motivation
+%                     no-evidence-on-the-benefit-or-its-limits), two as
+%                     duplicate-record-of-cited-source; superseded
+%                     category tags removed by editing the session file
+%                     (backup w45-standardformat-before-tagfix.json);
+%                     Gupta2009Reuse moved from sf-reuse to
+%                     sf-reuse-limits after reading its abstract
+%   theme tags      : sf-adhoc sf-reuse sf-reuse-limits sf-csv-messy
+%                     sf-json sf-injection sf-implementations
+%   hit-list table  : scholar sessions export w45-standardformat -f table
+%                     --bearing-only --lang sv --label sok-standardformat
+%                     --track "Etablerat format och färdig modul i
+%                     stället för egen tolkning"
+%                     --theme sf-adhoc="egen tolkning som felkälla"
+%                     --theme sf-reuse="återanvänd kod har färre fel"
+%                     --theme sf-reuse-limits="förbehåll:
+%                     återanvändningens nytta är blandad"
+%                     --theme sf-csv-messy="förbehåll: CSV-filer följer
+%                     inte RFC:n" --theme sf-json="förbehåll:
+%                     JSON-tolkare tolkar olika" --theme
+%                     sf-injection="förbehåll: formelinjektion" --theme
+%                     sf-implementations="förbehåll: implementationer
+%                     avviker från standarden"
+%                     -o litteratursokning/standardformat-full
+%   provenance      : ltnotes.bib, keys Schroder2023AdHoc
+%                     SchroderCito2025 Momot2016Turrets
+%                     Underwood2016Shotgun MohagheghiConradi2007
+%                     Mohagheghi2004Reuse Basili1996Reuse Gupta2009Reuse
+%                     Gkortzis2019Reuse Gkortzis2021Reuse
+%                     vandenBurg2019CSV Vitagliano2023Pollock
+%                     Dohmen2017CSV Moller2024JSON Richter2018JPEG
+%                     Karl2025Formula RFC8259
+\input{litteratursokning/standardformat-full}

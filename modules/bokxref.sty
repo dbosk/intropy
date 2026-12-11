@@ -1,0 +1,206 @@
+% bokxref.sty: one deck's notes with the course book's numbers.
+%
+% The course book (book/) binds every deck as one chapter and gathers the
+% decks' foundation chapters (the shared method chapter, then one chapter
+% per backed claim) in its last part, "Den vetenskapliga grunden".  A deck
+% points to another deck's chapter or section with \xcref (\xCref at the
+% start of a sentence), never with the other deck's name and an appendix
+% letter.
+%
+% In the book (option book) every deck is part of one document, so \xcref
+% is \cref.  A deck built on its own reads the labels the book exported at
+% its last build (book/bok-xref.tex, committed, made by
+% book/export_xref.py): its text chapter, the method chapter and its own
+% foundation chapters get the book's numbers, and \xcref{app:kiss} prints
+% "kapitel <n>", the book's number of that chapter, for a label the deck
+% does not define itself.  Page numbers
+% are the deck's own.  Without the export, or for a deck the book does not
+% bind yet, the notes look as they did before the book: chapter 1, the
+% foundation chapters as appendices A, B, ..., and a pointer to another
+% deck prints ??.  The fallback is for a checkout without the export:
+% its wording is mixed (the prose says "kapitlet", a pointer to the
+% deck's own foundation chapter "bilaga B"), and that is accepted.
+%
+% A deck's notes.tex:
+%
+%   \bokdeck{<module>/<deck>}{<title>}   % the text chapter's heading
+%   \input{contents.tex}
+%   \bokgrund                            % the method chapter
+%   \input{sokprotokoll.tex}             % \grundkapitel{<file>} lines
+%
+% sokprotokoll.tex holds nothing but \grundkapitel lines (and comments),
+% one per foundation chapter in bilagor/<file>.tex: the book reads it to
+% learn the deck's chapters.  \grundkapitel[ltnote]{<file>} is a chapter of
+% the teacher's edition only; the book puts it after all the others, so
+% that the two editions number every other chapter alike.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{bokxref}[2026/11/18 v1.0 Cross-deck references with the
+  course book's numbers]
+\RequirePackage{etoolbox}
+\RequirePackage{refcount}
+\newif\ifbokxref@book
+\DeclareOption{book}{\bokxref@booktrue}
+\ProcessOptions\relax
+
+% The line under a foundation chapter's heading that names the chapter
+% whose claim it backs: "Påståendet görs i kapitel 4, Funktioner."  It is
+% set by memoir's \afterchaptertitle, so it belongs to the heading: the
+% chapter's precis follows it (without memoir's pull-up, which would put
+% the precis on top of the line), then the text.  #1 the text chapter's
+% label, #2 its title.  Local, and the caller keeps it to one chapter;
+% the patched \afterchaptertitle restores the original after one heading,
+% and a second \bokxref@claimline before a heading only replaces the line.
+\newcommand\bokxref@claimline[2]{%
+  \ifx\afterchaptertitle\bokxref@patchedafterchaptertitle\else
+    \let\bokxref@afterchaptertitle\afterchaptertitle
+  \fi
+  \def\bokxref@line{Påståendet görs i \xcref{#1}, \emph{#2}.}%
+  \let\afterchaptertitle\bokxref@patchedafterchaptertitle
+  \prechapterprecisshift=0pt\relax}
+% \bokpastaende{<label>}{<title>}: the same line for a foundation chapter
+% whose claim is made somewhere other than its deck's text chapter (the
+% shared method chapter, say).  Written at the top of the chapter file,
+% before \chapter, it replaces the line \grundkapitel or the book set.
+\newcommand\bokpastaende{\bokxref@claimline}
+\newcommand\bokxref@patchedafterchaptertitle{%
+  \bokxref@afterchaptertitle
+  \noindent{\normalfont\normalsize\bokxref@line}\par\nobreak
+  \medskip
+  \let\afterchaptertitle\bokxref@afterchaptertitle}
+
+\ifbokxref@book
+  \NewDocumentCommand\xcref{m}{\cref{#1}}
+  \NewDocumentCommand\xCref{m}{\Cref{#1}}
+  % The export's records in the book's own .aux (book/preamble.tex
+  % writes them).
+  \newcommand\bokxrefgrund[3]{}
+  % The rest is for a deck's standalone notes.  Not an \else branch: TeX
+  % would have to skip it, and the conditionals it defines (\ifbokxref@...)
+  % do not exist yet, so their \fi's would not match.
+  \expandafter\endinput
+\fi
+
+% The exported labels, relative to a deck directory
+% modules/<module>/<deck>.
+\providecommand\bokxreffile{../../../book/bok-xref.tex}
+% The sources the shared method chapter cites (metodkapitel.bib, linked
+% into each deck beside metodkapitel.tex).  The book merges them into its
+% own bibliography instead (book/Makefile).  bokxref is loaded after
+% biblatex in every deck's preamble.
+\ifdefined\addbibresource
+  \addbibresource{metodkapitel.bib}
+\fi
+% Without the export, the log says "No file ...", as \input does for a
+% missing file: latexmk records the file as missing, and reruns pdflatex
+% once it appears, which \InputIfFileExists alone would not make it do.
+\AtBeginDocument{%
+  \InputIfFileExists{\bokxreffile}{}
+    {\typeout{No file \bokxreffile.}%
+     \PackageWarningNoLine{bokxref}{%
+      No \bokxreffile: the notes keep their own\MessageBreak
+      numbering, and references to other decks print ??.\MessageBreak
+      Build the book (make -C book) to export its labels}}}
+% The exported labels carry the prefix bok-, so they never clash with
+% the deck's own, which win: the deck's .aux has them with the same
+% numbers once \bokdeck has run, and a hyperlink.  A label neither
+% defines stays as it is, so cleveref prints ?? and warns.
+\newcommand\bokxref@one[1]{%
+  \ifcsdef{r@#1}{#1}{\ifcsdef{r@bok-#1}{bok-#1}{#1}}}
+\newif\ifbokxref@other
+\newcommand\bokxref@list[1]{%
+  \def\bokxref@labels{}%
+  \def\bokxref@sep{}%
+  \bokxref@otherfalse
+  \forcsvlist{\bokxref@add}{#1}}
+\newcommand\bokxref@add[1]{%
+  \ifcsdef{r@#1}{}{\ifcsdef{r@bok-#1}{\bokxref@othertrue}{}}%
+  \edef\bokxref@labels{\bokxref@labels\bokxref@sep\bokxref@one{#1}}%
+  \def\bokxref@sep{,}}
+% Starred, without a hyperlink, when a label is the book's: its target
+% is not in this PDF.
+\newcommand\bokxref@cref[2]{%
+  \bokxref@list{#2}%
+  \ifbokxref@other
+    \expandafter#1\expandafter*\expandafter{\bokxref@labels}%
+  \else
+    \expandafter#1\expandafter{\bokxref@labels}%
+  \fi}
+\NewDocumentCommand\xcref{m}{\bokxref@cref\cref{#1}}
+\NewDocumentCommand\xCref{m}{\bokxref@cref\Cref{#1}}
+
+% \bokxrefgrund{<deck>}{<file>}{<number>}: the export's record of one
+% foundation chapter, bilagor/<file>.tex of <deck>, as chapter <number>.
+\newcommand\bokxrefgrund[3]{\csgdef{bokxref@g@#1/#2}{#3}}
+
+% The book's numbering of the didactic environments within the chapter,
+% "Övningsuppgift 4.3", as book/preamble.tex sets it for the book.
+\newcommand\bokxref@numberwithinchapter{%
+  \@for\bokxref@ctr:={exercise,example,question,activity,definition,%
+      idea,assumption,theorem,lemma,corollary,syntax}\do{%
+    \ifcsname c@\bokxref@ctr\endcsname
+      \counterwithin{\bokxref@ctr}{chapter}%
+      \expandafter\xdef\csname theH\bokxref@ctr\endcsname{%
+        \noexpand\theHchapter.\noexpand\arabic{\bokxref@ctr}}%
+    \fi}}
+
+% \bokdeck{<module>/<deck>}{<title>}: the text chapter, as the book's
+% \deck heads it: numbered as in the book when the export has the deck,
+% labelled book:<module>/<deck> as in the book.
+\newif\ifbokxref@numbered
+\newcommand\bokxref@deck{}
+\newcommand\bokxref@title{}
+\newcommand\bokdeck[2]{%
+  \def\bokxref@deck{#1}%
+  \def\bokxref@title{#2}%
+  \IfRefUndefinedExpandable{bok-book:#1}
+    {\bokxref@numberedfalse
+     \PackageWarningNoLine{bokxref}{%
+       Deck #1 is not in the book's exported labels:\MessageBreak
+       the notes keep their own numbering}}
+    {\bokxref@numberedtrue
+     \setcounter{chapter}{\numexpr\getrefnumber{bok-book:#1}-1\relax}%
+     \bokxref@numberwithinchapter}%
+  \chapter{#2}%
+  \label{book:#1}}
+
+% \bokgrund, after the text chapter: the method chapter, which every
+% deck shares (metodkapitel.tex, linked into the deck from modules/).
+% With the book's numbers the foundation chapters are chapters, as in
+% the book; without them, appendices.
+\newcommand\bokgrund{%
+  \ifbokxref@numbered
+    \IfRefUndefinedExpandable{bok-app:verifiera}
+      {\PackageWarningNoLine{bokxref}{%
+        The method chapter is not in the book's exported labels}}
+      {\setcounter{chapter}{%
+        \numexpr\getrefnumber{bok-app:verifiera}-1\relax}}%
+  \else
+    \appendix
+    % Appendix chapters are the "appendix" cref type ("bilaga").
+    \crefalias{chapter}{appendix}%
+  \fi
+  \input{metodkapitel.tex}}
+
+% \grundkapitel[ltnote]{<file>}: one foundation chapter,
+% bilagor/<file>.tex, under the line naming the deck's chapter, and
+% numbered as in the book.  With [ltnote], in the teacher's edition
+% only.
+\NewDocumentCommand\grundkapitel{om}{%
+  \IfValueTF{#1}
+    {\ifbool{ltnote}{\bokxref@grund{#2}}{}}
+    {\bokxref@grund{#2}}}
+\newcommand\bokxref@grund[1]{%
+  \begingroup
+  \ifbokxref@numbered
+    \ifcsdef{bokxref@g@\bokxref@deck/#1}
+      {\setcounter{chapter}{%
+        \numexpr\csuse{bokxref@g@\bokxref@deck/#1}-1\relax}}
+      {\PackageWarningNoLine{bokxref}{%
+        bilagor/#1.tex is not in the book's exported labels:\MessageBreak
+        its number is not the book's.  Rebuild the book}}%
+  \fi
+  \bokxref@claimline{book:\bokxref@deck}{\bokxref@title}%
+  \input{bilagor/#1}%
+  \endgroup}
+
+\endinput
