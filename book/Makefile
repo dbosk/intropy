@@ -1,5 +1,7 @@
 .PHONY: all
-all: bok-larare.pdf bok.pdf bok-xref.tex
+# In this order: the student edition is checked against the export the
+# teacher edition makes (check-xref, below).
+all: bok-larare.pdf bok-xref.tex bok.pdf
 
 # The decks the book binds, read from the \deck lines of book-body.tex, so
 # there is one list: a \deck{<module>/<deck>}{...} line, or, when \deck has
@@ -150,6 +152,8 @@ volumes: ${VOLUMES}
 bok-xref.tex: bok-larare.pdf export_xref.py
 	python3 export_xref.py ltxobj/bok-larare.aux book-body.tex > $@.tmp \
 	  || { ${RM} $@.tmp; exit 1; }
+	python3 check_xref.py book-body.tex $@.tmp \
+	  || { ${RM} $@.tmp; exit 1; }
 	mv $@.tmp $@
 
 # The export still fits the sources: no deck moved, no foundation chapter
@@ -158,6 +162,15 @@ bok-xref.tex: bok-larare.pdf export_xref.py
 .PHONY: check-xref
 check-xref: ${DECK_TEX}
 	python3 check_xref.py book-body.tex bok-xref.tex
+
+# Both editions are checked.  The student edition before it is built,
+# against the committed export.  The teacher edition after it is built,
+# when its export is checked before it replaces bok-xref.tex (above): a
+# moved deck or a new foundation chapter makes the committed export stale
+# until the teacher edition is rebuilt, so a check before that build
+# would block the build that mends it.  In the book \xcref is \cref, so
+# the teacher edition itself does not read the export.
+bok.pdf: | check-xref
 
 .PHONY: clean
 clean:

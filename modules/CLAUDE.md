@@ -32,8 +32,13 @@ claims table and *Fortsatt arbete* close its own text chapter, in a
 section "Svaren, med förbehåll" (author, 2026-11-18). Volume 2 starts at
 that part (`\bokvolym` in `book-body.tex`). A deck's notes print the
 book's numbers from `book/bok-xref.tex`: after a book build that moves a
-number, commit the new export (`make -C book bok-xref.tex`) and run
-`make -C book check-xref`.
+number, commit the new export (`make -C book bok-xref.tex`, which checks
+it with `check_xref.py` before it replaces the committed one) and run
+`make -C book check-xref`; the student edition runs that check before
+it builds, so build the teacher edition and its export first (`make -C
+book`). `modules/bokxref.sty`, which every deck and the book load, needs
+the `refcount` package (`\getrefnumber`, for the exported numbers); a
+TeX installation without it fails every deck's notes.
 
 Canonical deck titles, used when one deck names another in prose (a
 pointer to another deck's chapter or section is not prose: it follows
@@ -197,7 +202,19 @@ Backed so far (question → answer):
   started, a simplification as a full design method; `app:literate-programming`: literate
   programming → Knuth's, noweb is Ramsey's form, never dominant; `app:dry`: DRY →
   Hunt and Thomas, the risk is real when copies change inconsistently,
-  but no absolute rule (both origin and benefit are covered).
+  but no absolute rule (both origin and benefit are covered);
+  `app:sprakmodeller-kallor` (backs the method chapter's
+  §27.7): do language models invent sources, and do tools help? →
+  yes: asked from memory they invent references and get real ones
+  wrong, from none in running text to nearly all depending on model,
+  year, field and prompt, falling with newer models; search, retrieval
+  and checking against a register reduce the errors but leave several
+  kinds, among them sources that exist but do not say what they are
+  cited for, found only by comparing the source with the claim
+  (people, or model judges checked against people, agreeing only in
+  part).  Mostly medicine and law, many preprints; the screen of
+  36,808 records was done by a language model and AI agents and is
+  not yet reviewed by the author.
 - *Funktioner* `app:srp`: SRP → Martin 2003 (not 2000), established, "one
   responsibility" is a judgement; `app:kiss`: KISS → NOT Kelly Johnson's (in
   print 1958, attribution rests on a memoir), simplicity as a design

@@ -18,6 +18,10 @@ then scans each deck's sources for
 - noweb's chunk labels in the woven `contents.tex` (`NW<prefix>-...`), which
   collide when two decks are woven under the same file name.
 
+The shared method chapter, `modules/metodkapitel.tex`, which the book and
+every deck's notes include, is scanned as one more owner, so a deck label
+that clashes with one of its labels fails too.
+
 It reads the woven `contents.tex`, not `contents.nw`, so it fails when a
 deck's `contents.tex` is missing or older than its `contents.nw`: a stale
 weave would hide a label renamed in the source.  `make check-labels` and
@@ -25,6 +29,7 @@ weave would hide a label renamed in the source.  `make check-labels` and
 yourself (`make -C <deck> contents.tex`).
 
 Usage: check_labels.py [book-body.tex]
+       check_labels.py -h | --help
 """
 
 import pathlib
@@ -42,6 +47,8 @@ SIDECAPTION = re.compile(r"\\begin\{sidecaption\}\s*(?:\[[^\]]*\])?\s*\{")
 # foundation chapters are bilagor/*.tex, listed in sokprotokoll.tex.
 SOURCES = ["abstract.tex", "contents.tex", "sokprotokoll.tex"]
 FOUNDATION = "bilagor/*.tex"
+# The shared method chapter, relative to modules/.
+METHOD = "metodkapitel.tex"
 
 
 def strip_comments(text):
@@ -63,6 +70,18 @@ def sidecaption_labels(text):
     return labels
 
 
+def file_labels(path, found):
+    """Add {label: kind} for the labels one source file defines."""
+    text = strip_comments(path.read_text(encoding="utf-8"))
+    for label in LABEL.findall(text) + sidecaption_labels(text):
+        found[label] = "label"
+    for label in RESTATABLE.findall(text):
+        found["\\" + label] = "restatable"
+    for label in NOWEB.findall(text):
+        found[label] = "noweb chunk"
+    return found
+
+
 def deck_labels(deck):
     """Return {label: kind} for one deck directory."""
     found = {}
@@ -80,13 +99,7 @@ def deck_labels(deck):
                     and path.stat().st_mtime < source.stat().st_mtime):
                 sys.exit(f"{path}: older than contents.nw; run "
                          f"make -C {deck} contents.tex first")
-        text = strip_comments(path.read_text(encoding="utf-8"))
-        for label in LABEL.findall(text) + sidecaption_labels(text):
-            found[label] = "label"
-        for label in RESTATABLE.findall(text):
-            found["\\" + label] = "restatable"
-        for label in NOWEB.findall(text):
-            found[label] = "noweb chunk"
+        file_labels(path, found)
     return found
 
 
@@ -96,6 +109,9 @@ def modules_dir(body):
 
 
 def main():
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return 0
     body = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "book-body.tex")
     decks = DECK.findall(strip_comments(body.read_text(encoding="utf-8")))
     owners = defaultdict(list)
@@ -104,6 +120,10 @@ def main():
         for label, kind in deck_labels(modules_dir(body) / deck).items():
             owners[label].append(deck)
             kinds[label] = kind
+    method = modules_dir(body) / METHOD
+    for label, kind in file_labels(method, {}).items():
+        owners[label].append(METHOD)
+        kinds[label] = kind
     clashes = {label: where for label, where in owners.items()
                if len(where) > 1}
     for label in sorted(clashes):
